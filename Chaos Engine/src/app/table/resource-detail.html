@@ -76,6 +76,16 @@
     </ul>
   }
 
+  @if (host() && r.bond) {
+    <div class="bond-line">
+      <span class="label">Their bond with {{ host()!.name }}</span>
+      @for (e of ownBond(); track e.effect) {
+        <span class="chip" [class.good]="e.good" [class.bad]="!e.good">{{ e.text }}</span>
+      }
+      <span class="why">{{ r.bond.reason }}</span>
+    </div>
+  }
+
   @if (r.canCleanse) {
     <p class="gift">Can cleanse deep corruption</p>
   }
@@ -109,6 +119,14 @@
             </span>
           </button>
           <span class="lends num" title="Power they add">+{{ h.lends ?? 0 }}</span>
+          @if (h.bondEffects.length) {
+            <span class="bond">
+              @for (e of h.bondEffects; track e.effect) {
+                <span class="chip" [class.good]="e.good" [class.bad]="!e.good">{{ e.text }}</span>
+              }
+              <span class="why">{{ h.bond!.reason }}</span>
+            </span>
+          }
           @if (atCastle()) {
             <button type="button" class="part" (click)="detach.emit(h.id)">Part ways</button>
           }

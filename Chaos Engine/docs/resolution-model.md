@@ -116,3 +116,16 @@ Applied to every card that was assigned to an event:
 - **DM screen, per event:** see the target and every harm chance, **reroll**, **force a win or loss**, and edit any harm result before revealing it.
 - **Table screen:** the DM reveals events one at a time for drama. Each reveal shows the d20, the target and the outcome. Harm details are shown after the DM confirms them.
 - Every roll is written to the turn log: event, cards, Power breakdown, d20, target, and harm rolls.
+
+## Bonds (hero with group)
+
+A hero riding with a group may have a **bond** with it (`data/bonds.json`, editable by the DM). While attached:
+
+| Effect | Range | When |
+|---|---|---|
+| Power | −3 to +3 | In every battle, as its own part ("With Uruk"), on top of the hero's capped share |
+| Morale | −2 to +2 | To the group, at the end of every turn they are together (after castle recovery) |
+| Losses | −2 to +2 | Added to the group's threat in its harm roll: + means more dead, − fewer |
+
+A bond changes only the group. The hero's own Power and harm are unchanged. Example: Uruk with a Letheri host is Power +2, morale −1 a turn, more losses. Lether is scarcely out of its war with the K'Chain Che'Malle.
+

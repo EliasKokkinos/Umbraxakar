@@ -83,7 +83,7 @@
           <select aria-label="Attach to a group" [value]="hostTarget()" (change)="hostTarget.set($any($event.target).value)">
             <option value="">Attach to a group…</option>
             @for (h of hostOptions(); track h.id) {
-              <option [value]="h.id" [disabled]="h.full">{{ h.name }} ({{ h.heroes }} of 3 heroes)</option>
+              <option [value]="h.id" [disabled]="h.full">{{ h.name }} ({{ h.heroes }} of 3 heroes){{ h.effects ? ': ' + h.effects : '' }}</option>
             }
           </select>
           <button type="button" class="primary" [disabled]="!hostTarget()" (click)="attachTo()">Attach</button>
@@ -130,6 +130,35 @@
       </section>
     }
   }
+
+  <section class="bonds-section">
+    <h3>Bonds</h3>
+    @if (r.kind === 'group') {
+      @if (groupBonds().length) {
+        <ul class="bond-list">
+          @for (b of groupBonds(); track b.heroId) {
+            <li [class.together]="b.together">
+              <button type="button" class="link" (click)="selectResource.emit(b.heroId)">{{ b.heroName }}</button>
+              @if (b.together) {
+                <span class="tag">with them now</span>
+              }
+              <span class="effects">
+                @for (e of b.effects; track e.effect) {
+                  <span class="chip" [class.good]="e.good" [class.bad]="!e.good">{{ e.text }}</span>
+                }
+              </span>
+              <span class="reason">{{ b.reason }}</span>
+            </li>
+          }
+        </ul>
+        <p class="line quiet">Change a bond from the hero's own page.</p>
+      } @else {
+        <p class="line quiet">No hero has a bond with them: each lends only their usual share.</p>
+      }
+    } @else {
+      <ce-bond-editor [heroId]="r.id" (selectResource)="selectResource.emit($event)" />
+    }
+  </section>
 
   <details class="dm-edit">
     <summary>Change by hand</summary>

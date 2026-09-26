@@ -51,6 +51,7 @@
                 (inspect)="inspectResource($event)"
                 (attachHere)="attach($event.heroId, $event.hostId)"
                 (held)="onHeld($event)"
+                (heroOver)="hoverGroupId.set($event)"
               />
             }
           } @empty {
@@ -139,9 +140,20 @@
         />
       }
 
-      @if (heldHero(); as name) {
+      @if (heldHero(); as h) {
         <div class="odds-bar" role="status" aria-live="polite">
-          <span class="who">Drop {{ name }} on a group to take the field together</span>
+          @if (!h.group) {
+            <span class="who">Drop {{ h.name }} on a group to take the field together</span>
+          } @else if (h.bond) {
+            <span class="who">{{ h.name }} with {{ h.group }}</span>
+            @for (e of h.effects; track e.effect) {
+              <strong class="bond-chip" [class.good]="e.good" [class.bad]="!e.good">{{ e.text }}</strong>
+            }
+            <span class="bond-reason">{{ h.bond.reason }}</span>
+          } @else {
+            <span class="who">{{ h.name }} with {{ h.group }}</span>
+            <span class="needs">no bond between them: the usual share of Power</span>
+          }
         </div>
       }
 

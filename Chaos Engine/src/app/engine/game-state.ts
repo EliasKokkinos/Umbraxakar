@@ -5,9 +5,9 @@ import { canDeploy } from './morale';
 import { effectivePower } from './power';
 import { HeroState, ResourceState, resourcesFromSeed } from './resource-state';
 import { Rng } from './rng';
-import { CastleSeed, Commander, CommanderInfluence, EventsConfig, MapDef, ResolutionConfig, Seed } from './seed-types';
+import { Bond, BondsSeed, CastleSeed, Commander, CommanderInfluence, EventsConfig, MapDef, ResolutionConfig, Seed } from './seed-types';
 
-export const GAME_STATE_VERSION = 6;
+export const GAME_STATE_VERSION = 7;
 
 /** A hero in the Healers' Hall: occupies a slot and the hero until done. */
 export interface Treatment {
@@ -45,6 +45,8 @@ export interface TurnLogEntry {
   civilianDeaths: number;
   routed: string[];
   completed: string[];
+  /** Morale each group took from the heroes riding with it at the turn's end. */
+  bondMorale?: { groupId: string; heroId: string; delta: number }[];
 }
 
 export interface GameState {
@@ -59,6 +61,8 @@ export interface GameState {
   commanderInfluence: Record<string, CommanderInfluence[]>;
   /** Which drawing of the map both screens show; null is the map's own. */
   mapStyle: string | null;
+  /** The DM's own bonds for a hero, replacing the archive's (the seed) for that hero. */
+  heroBonds: Record<string, Bond[]>;
   resources: ResourceState[];
   events: EventsState;
   castle: CastleState;
@@ -71,11 +75,12 @@ export interface Rules {
   events: EventsConfig;
   castle: CastleSeed;
   commanders: Commander[];
+  bonds: BondsSeed;
   map: MapContext;
 }
 
 export function rulesFromSeed(seed: Seed, map: MapContext): Rules {
-  return { resolution: seed.resolutionConfig, events: seed.eventsConfig, castle: seed.castle, commanders: seed.commanders, map };
+  return { resolution: seed.resolutionConfig, events: seed.eventsConfig, castle: seed.castle, commanders: seed.commanders, bonds: seed.bonds ?? {}, map };
 }
 
 export type Result<T = GameState> = { ok: true; state: T } | { ok: false; error: string };
@@ -162,6 +167,7 @@ export function newGame(seed: Seed, rules: Rules, rngSeed: number): GameState {
     commandSway: null,
     commanderInfluence: {},
     mapStyle: null,
+    heroBonds: {},
     resources: resourcesFromSeed(seed.resources),
     events,
     castle: castleFromSeed(seed.castle),

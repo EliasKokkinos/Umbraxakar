@@ -31,9 +31,10 @@ describe('resourceView', () => {
     const v = view(s, 'bluerose-1');
     expect(v.location).toEqual({ kind: 'event', id: 'near', name: near.name });
     expect(v.attached).toEqual([{ id: 'korlat', name: 'Korlat' }]);
-    expect(v.power.parts.map((p) => p.label)).toEqual(['Base', 'Attached heroes', 'Mother Dark']);
-    // Bluerose 6, Korlat (7 + 3 near the temple = 10) lends +4, Mother Dark +3.
-    expect(v.power.total).toBe(13);
+    expect(v.power.parts.map((p) => p.label)).toEqual(['Base', 'Attached heroes', 'With Korlat', 'Mother Dark']);
+    // Bluerose 6, Korlat (7 + 3 near the temple = 10) lends +4, her bond +1, Mother Dark +3.
+    expect(v.power.total).toBe(14);
+    expect(v.bonds).toEqual([expect.objectContaining({ heroId: 'korlat', power: 1, morale: 1, losses: 0 })]);
   });
 
   it('reports the status that matters most', () => {

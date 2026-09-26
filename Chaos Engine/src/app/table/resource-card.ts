@@ -54,6 +54,8 @@ export class ResourceCard {
   readonly attachHere = output<{ heroId: string; hostId: string }>();
   /** The card's id when picked up, null when put down. */
   readonly held = output<string | null>();
+  /** A group card: its id while a hero is held over it, null when the hero leaves. */
+  readonly heroOver = output<string | null>();
 
   private readonly portraits = inject(PortraitStore);
   protected readonly portrait = computed(() => this.portraits.urlFor(this.resource().id, this.resource().image));
@@ -103,10 +105,17 @@ export class ResourceCard {
   protected onDragOver(ev: DragEvent): void {
     if (this.resource().kind !== 'group' || !ev.dataTransfer?.types.includes(HERO_DRAG_TYPE)) return;
     ev.preventDefault();
+    if (!this.dropping()) this.heroOver.emit(this.resource().id);
     this.dropping.set(true);
   }
 
+  protected onDragLeave(): void {
+    if (this.dropping()) this.heroOver.emit(null);
+    this.dropping.set(false);
+  }
+
   protected onDrop(ev: DragEvent): void {
+    if (this.dropping()) this.heroOver.emit(null);
     this.dropping.set(false);
     const heroId = ev.dataTransfer?.getData(HERO_DRAG_TYPE);
     if (!heroId || heroId === this.resource().id) return;

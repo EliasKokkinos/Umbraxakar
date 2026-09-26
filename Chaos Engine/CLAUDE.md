@@ -131,6 +131,7 @@ Record the chosen stack, commands and layout here once the project is scaffolded
   - Several cards combine as best + support.
   - Heroes never die automatically.
   - A resource at Morale 1 refuses to deploy.
+- `bonds.json` holds **bonds**: how a hero changes one particular group while attached to it, by hero id. Each bond has Power (−3..+3, a named part "With Uruk" on top of the capped hero share), morale (−2..+2, applied to the group at the end of every turn they are together, after the castle phase, logged as `bondMorale`) and losses (−2..+2, added to the group's threat in its harm roll, so + means more dead), plus a player-facing reason. The seed was drawn from the archive (DM-only sources left out); the DM rewrites any hero's bonds in the resource inspector (`dm/bond-editor.ts`), stored in `GameState.heroBonds` and read through `bondsOf` in `engine/bonds.ts`. A group's inspector lists every hero bonded to it, and the attach list shows what each bond would do. The table sees bonds between shown heroes and groups only (`tableView.bonds`): a hero held over a group card shows the bond, and the TV panels show bonds in force. A bond reason must never name a locked resource (the leak test catches it).
 - `castle.json` holds the treasury, facilities, actions and costs. The spec is `docs/castle-model.md`. All gold values are placeholders. Every unassigned resource is at the castle. Heroes tagged `healer` add healing slots while they stay home.
 - Spelling: use **Korlat** (Malazan canon), not the archive's "Kolrat".
 

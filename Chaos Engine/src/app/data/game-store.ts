@@ -3,10 +3,11 @@ import { assign, attach, detach, unassign } from '../engine/assignment';
 import { Harm, Outcome } from '../engine/battle';
 import { chooseCommander, removeInfluence, resetInfluence, resolveBlocker, setInfluence } from '../engine/commanders';
 import { setAuraRadius, setMapStyle } from '../engine/dm-edits';
+import { removeBond, resetBonds, setBond } from '../engine/bonds';
 import { GameState, Result, Rules, eventById, newGame, resourceById } from '../engine/game-state';
 import { History, createHistory, push, redo, undo } from '../engine/history';
 import { deserialize, serialize } from '../engine/save';
-import { CommanderInfluence, Seed } from '../engine/seed-types';
+import { Bond, CommanderInfluence, Seed } from '../engine/seed-types';
 import { PendingResolution, commitTurn, rerollBattle, resolveAll } from '../engine/turn';
 import { PERSISTENCE } from './persistence';
 import { TurnSnapshots } from './turn-snapshots';
@@ -157,6 +158,18 @@ export class GameStore {
   setMapStyle(styleId: string | null): boolean {
     const name = this.rules.map.map.styles?.find((st) => st.id === styleId)?.name ?? 'the usual map';
     return this.act(`Show ${name}`, (s, r) => setMapStyle(s, styleId, r));
+  }
+
+  setBond(heroId: string, bond: Bond): boolean {
+    return this.act(`Set ${this.nameOf(heroId)}'s bond with ${this.nameOf(bond.groupId)}`, (s, r) => setBond(s, heroId, bond, r));
+  }
+
+  removeBond(heroId: string, groupId: string): boolean {
+    return this.act(`Remove ${this.nameOf(heroId)}'s bond with ${this.nameOf(groupId)}`, (s, r) => removeBond(s, heroId, groupId, r));
+  }
+
+  resetBonds(heroId: string): boolean {
+    return this.act(`Restore ${this.nameOf(heroId)}'s bonds from the archive`, (s) => resetBonds(s, heroId));
   }
 
   private commanderName(id: string): string {

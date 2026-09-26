@@ -13,7 +13,7 @@
   (dragstart)="onDragStart($event)"
   (dragend)="onDragEnd()"
   (dragover)="onDragOver($event)"
-  (dragleave)="dropping.set(false)"
+  (dragleave)="onDragLeave()"
   (drop)="onDrop($event)"
   (click)="inspect.emit(r.id)"
   (keydown.enter)="inspect.emit(r.id)"

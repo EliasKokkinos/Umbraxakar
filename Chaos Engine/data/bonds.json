@@ -1,0 +1,59 @@
+{
+  "uruk": [
+    { "groupId": "letheri-army-1", "power": 2, "morale": -1, "losses": 1, "reason": "Lether is scarcely out of its war with the K'Chain Che'Malle. A Marauder in the ranks is as much a terror to them as a weapon." },
+    { "groupId": "letheri-army-2", "power": 2, "morale": -1, "losses": 1, "reason": "Lether is scarcely out of its war with the K'Chain Che'Malle. A Marauder in the ranks is as much a terror to them as a weapon." },
+    { "groupId": "githyanki", "power": 2, "morale": -2, "losses": 1, "reason": "They were slaves in the Matriarch's fortress and built their whole craft to kill his kind. They will fight beside him, and hate every hour of it." },
+    { "groupId": "umbraxakar-1", "power": 1, "morale": -1, "losses": 0, "reason": "The Umbraxakar came back into the world to fight the K'Chain Che'Malle. To march beside one sits ill with them." },
+    { "groupId": "umbraxakar-2", "power": 1, "morale": -1, "losses": 0, "reason": "The Umbraxakar came back into the world to fight the K'Chain Che'Malle. To march beside one sits ill with them." },
+    { "groupId": "seguleh", "power": 1, "morale": 1, "losses": 0, "reason": "The Seguleh count the K'Chain a worthier challenge than most, and fight the harder to be seen beside one." }
+  ],
+  "silchas-ruin": [
+    { "groupId": "bluerose-1", "power": 1, "morale": 1, "losses": -1, "reason": "Silchas Ruin leads the Bluerose, and he spends no rider's life on a hopeless order." },
+    { "groupId": "bluerose-2", "power": 1, "morale": 1, "losses": -1, "reason": "Silchas Ruin leads the Bluerose, and he spends no rider's life on a hopeless order." }
+  ],
+  "korlat": [
+    { "groupId": "bluerose-1", "power": 1, "morale": 1, "losses": 0, "reason": "Korlat is second-in-command of the Bluerose, and the riders follow her without a word." },
+    { "groupId": "bluerose-2", "power": 1, "morale": 1, "losses": 0, "reason": "Korlat is second-in-command of the Bluerose, and the riders follow her without a word." }
+  ],
+  "anomander-rake": [
+    { "groupId": "bluerose-1", "power": 1, "morale": 2, "losses": -1, "reason": "They were Anomander's people before anything else." },
+    { "groupId": "bluerose-2", "power": 1, "morale": 2, "losses": -1, "reason": "They were Anomander's people before anything else." },
+    { "groupId": "avowed-prince", "power": 0, "morale": 1, "losses": 0, "reason": "His name alone once rallied the Avowed." },
+    { "groupId": "avowed-avernus", "power": 0, "morale": 1, "losses": 0, "reason": "His name alone once rallied the Avowed." },
+    { "groupId": "seguleh", "power": 0, "morale": -1, "losses": 0, "reason": "He holds the Seguleh Seventh rank and has never claimed the mask: to them, an insult of the highest order." }
+  ],
+  "trull-sengar": [
+    { "groupId": "bluerose-1", "power": 0, "morale": 1, "losses": 0, "reason": "Trull rode for years disguised as one of the Bluerose, and they count him their own." },
+    { "groupId": "bluerose-2", "power": 0, "morale": 1, "losses": 0, "reason": "Trull rode for years disguised as one of the Bluerose, and they count him their own." }
+  ],
+  "sanjuro-sawa": [
+    { "groupId": "malazan-legion-1", "power": 1, "morale": 1, "losses": -1, "reason": "Sanjuro trains the Royal Guard and plans the Empire's battles; the legions fight as he taught them." },
+    { "groupId": "malazan-legion-2", "power": 1, "morale": 1, "losses": -1, "reason": "Sanjuro trains the Royal Guard and plans the Empire's battles; the legions fight as he taught them." },
+    { "groupId": "malazan-legion-3", "power": 1, "morale": 1, "losses": -1, "reason": "Sanjuro trains the Royal Guard and plans the Empire's battles; the legions fight as he taught them." },
+    { "groupId": "bridgeburners", "power": 1, "morale": 1, "losses": -1, "reason": "He ordered the defence of Goss, where the Bridgeburners held the line." }
+  ],
+  "john-ahl117": [
+    { "groupId": "bridgeburners", "power": 2, "morale": 0, "losses": -1, "reason": "John and the Bridgeburners make the Moranth munitions between them." },
+    { "groupId": "letheri-fleet", "power": 2, "morale": 0, "losses": -1, "reason": "Moranth munitions multiply what the fleet's own guns can do." }
+  ],
+  "kazz-davore": [
+    { "groupId": "githyanki", "power": 1, "morale": 1, "losses": 0, "reason": "Their prince and their voice among the powers, pledged to them without condition." },
+    { "groupId": "bridgeburners", "power": 0, "morale": -1, "losses": 0, "reason": "He has not forgiven the Bridgeburner who bombed the fortress against the promise made." },
+    { "groupId": "avowed-prince", "power": 0, "morale": 1, "losses": 0, "reason": "The Avowed are sworn to Hood, and Kazz is Hood's Destriant." },
+    { "groupId": "avowed-avernus", "power": 0, "morale": 1, "losses": 0, "reason": "The Avowed are sworn to Hood, and Kazz is Hood's Destriant." }
+  ],
+  "shimmer": [
+    { "groupId": "avowed-prince", "power": 1, "morale": 1, "losses": -1, "reason": "Shimmer is the Avowed's field commander." },
+    { "groupId": "avowed-avernus", "power": 1, "morale": 1, "losses": -1, "reason": "Shimmer is the Avowed's field commander." }
+  ],
+  "blues": [
+    { "groupId": "avowed-prince", "power": 1, "morale": 1, "losses": 0, "reason": "High Mage and Weapon Master of the Second Company." }
+  ],
+  "cowl": [
+    { "groupId": "avowed-prince", "power": 0, "morale": 1, "losses": 0, "reason": "Hood's High Priest stands outside their chain of command, but never apart from them." },
+    { "groupId": "avowed-avernus", "power": 0, "morale": 1, "losses": 0, "reason": "Hood's High Priest stands outside their chain of command, but never apart from them." }
+  ],
+  "d-dhampir": [
+    { "groupId": "avowed-avernus", "power": 1, "morale": 1, "losses": -1, "reason": "The thirty in Avernus are barely holding, and it is D they hold to." }
+  ]
+}

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { PortraitStore } from '../data/portrait-store';
 import { MAX_ATTACHED } from '../engine/assignment';
-import { ResourceView } from '../engine/views';
+import { ResourceView, bondEffects } from '../engine/views';
 import { signed } from '../shared/format';
 import { HERO_DRAG_TYPE } from '../shared/map-board';
 import { MoraleMarks } from '../shared/morale-marks';
@@ -81,6 +81,11 @@ export class ResourceDetail {
     return { text: 'At the castle: attach them to a group to take the field', tone: 'ready' };
   });
 
+  protected readonly ownBond = computed(() => {
+    const b = this.resource().bond;
+    return b ? bondEffects(b) : [];
+  });
+
   protected readonly moraleWord = computed(() => MORALE_WORDS[this.resource().morale] ?? '');
 
   /** Every part after the base, as signed modifiers. */
@@ -114,6 +119,7 @@ export class ResourceDetail {
       portrait: this.portraits.urlFor(h.id, h.image),
       monogram: monogram(h.name),
       hue: factionHue(h.faction),
+      bondEffects: h.bond ? bondEffects(h.bond) : [],
     })),
   );
 

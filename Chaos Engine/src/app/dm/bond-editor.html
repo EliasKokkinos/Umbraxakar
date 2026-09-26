@@ -1,0 +1,75 @@
+<p class="hint">How each group changes while this hero rides with it. Morale moves at the end of every turn they spend together; losses weigh on the group's harm roll.</p>
+
+@if (rows().length) {
+  <ul class="bonds" aria-label="Bonds">
+    @for (b of rows(); track b.groupId) {
+      <li [class.locked]="b.locked" [class.together]="b.together">
+        <div class="head">
+          <button type="button" class="link name" (click)="selectResource.emit(b.groupId)">{{ b.name }}</button>
+          @if (b.together) {
+            <span class="tag">riding with them</span>
+          } @else if (b.locked) {
+            <span class="tag quiet">not yet in play</span>
+          }
+          <button type="button" class="remove" [attr.aria-label]="'Remove the bond with ' + b.name" (click)="remove(b.groupId)">×</button>
+        </div>
+        <div class="effects">
+          @for (e of effects; track e.key) {
+            <label>
+              <span>{{ e.label }}</span>
+              <select
+                class="num"
+                [class.up]="e.key === 'losses' ? b[e.key] < 0 : b[e.key] > 0"
+                [class.down]="e.key === 'losses' ? b[e.key] > 0 : b[e.key] < 0"
+                (change)="change(b, e.key, $any($event.target).value)"
+              >
+                @for (n of e.values; track n) {
+                  <option [value]="n" [selected]="n === b[e.key]">{{ signed(n) }}</option>
+                }
+              </select>
+            </label>
+          }
+        </div>
+        <input
+          class="reason"
+          type="text"
+          [value]="b.reason"
+          [attr.aria-label]="'Why, for ' + b.name"
+          (change)="change(b, 'reason', $any($event.target).value)"
+          (keydown.enter)="$any($event.target).blur()"
+        />
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="hint">No bonds: they lend their usual share to any group.</p>
+}
+
+<form class="add" [formGroup]="form" (ngSubmit)="add()">
+  <select formControlName="groupId" aria-label="Group">
+    <option value="" disabled>A bond with…</option>
+    @for (g of choices(); track g.id) {
+      <option [value]="g.id">{{ g.name }}</option>
+    }
+  </select>
+  <div class="effects">
+    @for (e of effects; track e.key) {
+      <label>
+        <span>{{ e.label }}</span>
+        <select class="num" [formControlName]="e.key">
+          @for (n of e.values; track n) {
+            <option [ngValue]="n">{{ signed(n) }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+  <div class="field-row">
+    <input class="reason" type="text" formControlName="reason" placeholder="Why: the table shows this" aria-label="Why" />
+    <button type="submit" class="primary" [disabled]="!canAdd()">Add</button>
+  </div>
+</form>
+
+@if (edited()) {
+  <button type="button" class="link restore" (click)="reset()">Restore the archive's bonds</button>
+}

@@ -548,3 +548,27 @@
     font-size: 1.3rem;
   }
 }
+
+// A hero held over a group: what their bond would do, good in verdigris, bad in oxblood.
+.bond-chip {
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--ce-rule);
+  border-radius: 999px;
+  font-size: 0.95rem;
+
+  &.good {
+    border-color: color-mix(in srgb, var(--ce-verdigris) 55%, var(--ce-rule));
+    color: var(--ce-verdigris);
+  }
+
+  &.bad {
+    border-color: color-mix(in srgb, var(--ce-oxblood) 55%, var(--ce-rule));
+    color: #e3a19e;
+  }
+}
+
+.bond-reason {
+  flex-basis: 100%;
+  color: var(--ce-ash);
+  font-size: 0.9rem;
+}

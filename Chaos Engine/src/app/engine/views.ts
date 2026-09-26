@@ -5,6 +5,7 @@ import { EventState } from './event-state';
 import { auraRadiusOf, inTempleAura } from './events';
 import { GameState, Rules, allEvents, attachedTo, eventById, eventOf, isOccupied, resourceById } from './game-state';
 import { canDeploy } from './morale';
+import { activeBonds, bondBetween } from './bonds';
 import { PowerBreakdown, effectivePower } from './power';
 import { InjurySeverity, ResourceState } from './resource-state';
 
@@ -24,6 +25,10 @@ export interface ResourceView {
   attached: { id: string; name: string }[];
   /** For a hero riding with a group: the Power they add to it (before the group's cap). */
   lends?: number;
+  /** For a hero riding with a group: their bond with it, if they have one. */
+  bond?: { power: number; morale: number; losses: number; reason: string };
+  /** For a group: the bonds in force, one per attached hero who has one. */
+  bonds?: { heroId: string; heroName: string; power: number; morale: number; losses: number; reason: string }[];
   injuries: InjurySeverity[];
   number?: number;
   maxNumber?: number;
@@ -40,6 +45,7 @@ function powerInPlace(state: GameState, r: ResourceState, rules: Rules): PowerBr
   return effectivePower(r, {
     cfg: rules.resolution,
     attached: r.attachedTo ? [] : attachedTo(state, r.id),
+    bonds: r.kind === 'group' ? activeBonds(state, r.id, rules) : [],
     inTempleAura: inAura,
     templeBonus: rules.events.temple.tisteAndiiPowerBonus,
     templeBonusTag: rules.events.temple.bonusTag,
@@ -75,7 +81,15 @@ export function resourceView(state: GameState, r: ResourceState, rules: Rules): 
     image: r.image,
   };
   if (r.kind === 'group') Object.assign(view, { number: r.number, maxNumber: r.maxNumber, injured: r.injured });
-  if (r.attachedTo) view.lends = Math.ceil(view.power.total / rules.resolution.power.attachedHeroShare);
+  if (r.attachedTo) {
+    view.lends = Math.ceil(view.power.total / rules.resolution.power.attachedHeroShare);
+    const b = bondBetween(state, r.id, r.attachedTo, rules);
+    if (b) view.bond = { power: b.power, morale: b.morale, losses: b.losses, reason: b.reason };
+  }
+  if (r.kind === 'group') {
+    const bonds = activeBonds(state, r.id, rules);
+    if (bonds.length) view.bonds = bonds.map(({ groupId: _g, ...b }) => b);
+  }
   return view;
 }
 
@@ -183,6 +197,8 @@ export interface TurnReport {
   routed: string[];
   harm: string[];
   completed: string[];
+  /** Morale the groups took from the heroes riding with them. */
+  bonds: string[];
 }
 
 /** The most recent turn, in names rather than ids. */
@@ -209,5 +225,29 @@ export function lastTurnReport(state: GameState, rules: Rules): TurnReport | nul
     routed: names(last.routed),
     harm: Object.values(last.battles).flatMap((b) => harmLines(state, b)),
     completed,
+    bonds: (last.bondMorale ?? []).map(
+      (b) => `${nameOf(state, b.groupId)}: morale ${b.delta > 0 ? '+' + b.delta : '−' + -b.delta} with ${nameOf(state, b.heroId)}`,
+    ),
   };
+}
+
+export interface BondEffectText {
+  effect: 'power' | 'morale' | 'losses';
+  text: string;
+  /** True when it helps the group. */
+  good: boolean;
+}
+
+const signedText = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
+
+/** What a bond does, as short phrases: "Power +2", "Morale −1 a turn", "More losses". */
+export function bondEffects(b: { power: number; morale: number; losses: number }): BondEffectText[] {
+  const out: BondEffectText[] = [];
+  if (b.power) out.push({ effect: 'power', text: `Power ${signedText(b.power)}`, good: b.power > 0 });
+  if (b.morale) out.push({ effect: 'morale', text: `Morale ${signedText(b.morale)} a turn`, good: b.morale > 0 });
+  if (b.losses) {
+    const far = Math.abs(b.losses) > 1 ? 'Far ' : '';
+    out.push({ effect: 'losses', text: `${far}${b.losses > 0 ? 'more' : 'fewer'} losses`.replace(/^./, (c) => c.toUpperCase()), good: b.losses < 0 });
+  }
+  return out;
 }

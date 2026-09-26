@@ -92,11 +92,13 @@ export function portal(overrides: Partial<PortalState> = {}): PortalState {
 // ---------------------------------------------------------------- full-game fixtures
 import castleSeed from '../../../data/castle.json';
 import commandersSeed from '../../../data/commanders.json';
+import bondsSeed from '../../../data/bonds.json';
 import { Rules, rulesFromSeed } from './game-state';
 import { Seed } from './seed-types';
 
 export const SEED = {
   commanders: commandersSeed,
+  bonds: bondsSeed,
   resources,
   temples: templesSeed,
   map: mapSeed,

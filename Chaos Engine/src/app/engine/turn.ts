@@ -5,6 +5,7 @@ import { EventState } from './event-state';
 import { EventBattle, auraRadiusOf, inTempleAura, runEventPhase } from './events';
 import { GameState, Rules, allEvents, attachedTo, resourceById } from './game-state';
 import { applyBattleResult } from './morale';
+import { activeBonds, applyBondMorale } from './bonds';
 import { ResourceState } from './resource-state';
 import { Rng } from './rng';
 
@@ -15,10 +16,10 @@ export interface PendingResolution {
   rngState: number;
 }
 
-function cardsAt(state: GameState, event: EventState): Card[] {
+function cardsAt(state: GameState, event: EventState, rules: Rules): Card[] {
   return event.assigned.flatMap((hostId) => {
     const host = resourceById(state, hostId);
-    return host ? [{ host, attached: attachedTo(state, hostId) }] : [];
+    return host ? [{ host, attached: attachedTo(state, hostId), bonds: activeBonds(state, hostId, rules) }] : [];
   });
 }
 
@@ -31,7 +32,7 @@ export function battleInputFor(state: GameState, event: EventState, rules: Rules
   return {
     difficulty: eventDifficulty(event),
     legendary: event.type === 'chaos-portal' && event.legendary,
-    cards: cardsAt(state, event),
+    cards: cardsAt(state, event, rules),
     inTempleAura: inTempleAura(event.position, state.events.temples, rules.events, rules.map.map, auraRadiusOf(state.events, rules.events)),
     templeBonus: rules.events.temple.tisteAndiiPowerBonus,
     templeBonusTag: rules.events.temple.bonusTag,
@@ -67,7 +68,7 @@ export function commitTurn(state: GameState, pending: PendingResolution, rules: 
   const eventBattles: Record<string, EventBattle> = {};
   for (const [eventId, result] of Object.entries(pending.battles)) {
     const event = allEvents(state).find((e) => e.id === eventId)!;
-    const fought = cardsAt(state, event).flatMap((c) => [c.host, ...c.attached]);
+    const fought = cardsAt(state, event, rules).flatMap((c) => [c.host, ...c.attached]);
     fought.forEach((r) => deployed.add(r.id));
     const updated = new Map(applyBattleResult(fought, result, rules.resolution).map((r) => [r.id, r]));
     resources = resources.map((r) => updated.get(r.id) ?? r);
@@ -94,6 +95,10 @@ export function commitTurn(state: GameState, pending: PendingResolution, rules: 
   const castle = runCastlePhase(next, { deployed }, rules);
   next = castle.state;
 
+  // Last, each group feels the heroes riding with it.
+  const bonded = applyBondMorale(next, rules);
+  next = bonded.state;
+
   if (routed.size) {
     const drop = <T extends EventState>(e: T): T => ({ ...e, assigned: e.assigned.filter((id) => !routed.has(id)) });
     next = { ...next, events: { ...next.events, portals: next.events.portals.map(drop), temples: next.events.temples.map(drop) } };
@@ -112,6 +117,7 @@ export function commitTurn(state: GameState, pending: PendingResolution, rules: 
         civilianDeaths: events.civilianDeaths - state.events.civilianDeaths,
         routed: [...routed],
         completed: castle.completed,
+        bondMorale: bonded.changes,
       },
     ],
   };

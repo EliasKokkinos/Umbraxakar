@@ -5,13 +5,15 @@ import { makePortrait } from '../shared/portrait';
 import { forgeArms, heal, recruit, recruitCapacity, serveWine, train } from '../engine/castle';
 import { ResourcePatch, removeResource, updateResource } from '../engine/dm-edits';
 import { isAtCastle, resourceById } from '../engine/game-state';
-import { eventOptionsFor, resourceView } from '../engine/views';
+import { bondEffects, eventOptionsFor, resourceView } from '../engine/views';
+import { bondBetween, bondsWithGroup } from '../engine/bonds';
+import { BondEditor } from './bond-editor';
 import { fmt, signed } from '../shared/format';
 import { MoraleMarks } from '../shared/morale-marks';
 
 @Component({
   selector: 'ce-resource-inspector',
-  imports: [MoraleMarks],
+  imports: [MoraleMarks, BondEditor],
   templateUrl: './resource-inspector.html',
   styleUrl: './inspector.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,8 +48,23 @@ export class ResourceInspector {
       .filter((r) => r.kind === 'group' && !r.locked && isAtCastle(s, r.id))
       .map((g) => {
         const heroes = s.resources.filter((h) => h.attachedTo === g.id).length;
-        return { id: g.id, name: g.name, heroes, full: heroes >= 3 };
+        // What riding with this group would mean, so the choice is made with open eyes.
+        const bond = bondBetween(s, this.resourceId(), g.id, this.store.rules);
+        const effects = bond ? bondEffects(bond).map((e) => e.text).join(', ') : '';
+        return { id: g.id, name: g.name, heroes, full: heroes >= 3, effects };
       });
+  });
+
+  /** For a group: every hero with a bond to it, those riding with it first. */
+  protected readonly groupBonds = computed(() => {
+    const s = this.store.state()!;
+    return bondsWithGroup(s, this.resourceId(), this.store.rules)
+      .map((b) => ({
+        ...b,
+        together: s.resources.find((r) => r.id === b.heroId)?.attachedTo === this.resourceId(),
+        effects: bondEffects(b),
+      }))
+      .sort((a, b) => Number(b.together) - Number(a.together) || a.heroName.localeCompare(b.heroName));
   });
 
   protected readonly recruitRoom = computed(() => {

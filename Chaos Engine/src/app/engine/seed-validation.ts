@@ -69,6 +69,21 @@ export function validateSeed(seed: Seed): string[] {
     for (const st of m.styles ?? []) check(!!st.asset && !!st.name, `${m.id}/${st.id}: a map style needs a name and an image`);
   }
 
+  const heroIds = new Set([...heroes, ...avatars].map((r) => r.id));
+  const groupIds = new Set(groups.map((g) => g.id));
+  for (const [heroId, list] of Object.entries(seed.bonds ?? {})) {
+    check(heroIds.has(heroId), `Bonds: ${heroId} is not a hero`);
+    const seenGroups = new Set<string>();
+    for (const b of list) {
+      check(groupIds.has(b.groupId), `Bonds: ${heroId} has a bond with unknown group ${b.groupId}`);
+      check(!seenGroups.has(b.groupId), `Bonds: ${heroId} has two bonds with ${b.groupId}`);
+      seenGroups.add(b.groupId);
+      check(inRange(b.power, -3, 3) && inRange(b.morale, -2, 2) && inRange(b.losses, -2, 2), `Bonds: ${heroId} with ${b.groupId} out of range`);
+      check(b.power !== 0 || b.morale !== 0 || b.losses !== 0, `Bonds: ${heroId} with ${b.groupId} changes nothing`);
+      check(!!b.reason?.trim(), `Bonds: ${heroId} with ${b.groupId} needs a reason`);
+    }
+  }
+
   check(onMap(seed.castle.position), 'Castle position off map');
   check(seed.castle.treasury >= 0, 'Treasury negative');
   for (const f of seed.castle.facilities) {

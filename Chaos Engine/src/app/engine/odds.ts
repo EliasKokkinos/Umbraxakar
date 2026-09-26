@@ -6,6 +6,7 @@ import { GameState, Rules, attachedTo, eventById, eventOf, resourceById } from '
 import { canDeploy } from './morale';
 import { effectivePower } from './power';
 import { battleInputFor } from './turn';
+import { activeBonds } from './bonds';
 
 export interface Odds {
   eventPower: number;
@@ -27,6 +28,7 @@ function oddsOf(state: GameState, event: EventState, rules: Rules): Odds | null 
       effectivePower(c.host, {
         cfg: rules.resolution,
         attached: c.attached,
+        bonds: c.bonds,
         inTempleAura: input.inTempleAura,
         templeBonus: input.templeBonus,
         templeBonusTag: input.templeBonusTag,
@@ -51,7 +53,7 @@ export function oddsIfSent(state: GameState, hostId: string, eventId: string, ru
   const event = eventById(state, eventId);
   if (!host || !event) return { ok: false, reason: 'Unknown' };
   if (host.kind !== 'group') return { ok: false, reason: 'Heroes take the field with a group' };
-  const power = effectivePower(host, { cfg: rules.resolution, attached: attachedTo(state, hostId) }).total;
+  const power = effectivePower(host, { cfg: rules.resolution, attached: attachedTo(state, hostId), bonds: activeBonds(state, hostId, rules) }).total;
   const check = canDeploy(host, eventDifficulty(event), power, rules.resolution);
   if (!check.ok) return check;
 

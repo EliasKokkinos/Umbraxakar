@@ -251,9 +251,32 @@ export interface CastleSeed {
   healerHeroSlotBonus: number;
 }
 
+/**
+ * How one hero changes one group while attached to it: Power in battle, morale at the end of
+ * every turn together, and losses (added to the group's threat, so + means more dead).
+ */
+export interface Bond {
+  groupId: string;
+  power: number;
+  morale: number;
+  losses: number;
+  /** Player-facing: the table shows it. */
+  reason: string;
+}
+
+/** A bond in force: the hero is riding with the group. */
+export interface ActiveBond extends Bond {
+  heroId: string;
+  heroName: string;
+}
+
+/** Bonds by hero id. */
+export type BondsSeed = Record<string, Bond[]>;
+
 /** Everything loaded from /data, bundled. */
 export interface Seed {
   commanders: Commander[];
+  bonds: BondsSeed;
   resources: ResourcesSeed;
   temples: TempleSeed[];
   map: MapSeed;
@@ -265,6 +288,7 @@ export interface Seed {
 /** File name in /data for each Seed key. */
 export const SEED_FILES: Record<keyof Seed, string> = {
   commanders: 'commanders.json',
+  bonds: 'bonds.json',
   resources: 'resources.json',
   temples: 'temples.json',
   map: 'map.json',

@@ -39,6 +39,8 @@ export const MIGRATIONS: Record<number, (state: Record<string, unknown>) => Reco
   4: (s) => ({ ...s, events: { ...(s['events'] as object), auraRadius: null } }),
   // v6: the DM chooses which drawing of the map is shown.
   5: (s) => ({ ...s, mapStyle: null }),
+  // v7: a hero changes each group they ride with in their own way.
+  6: (s) => ({ ...s, heroBonds: {} }),
 };
 
 export function toSaveFile(state: GameState, label: string, now = new Date(), portraits?: Record<string, string>): SaveFile {

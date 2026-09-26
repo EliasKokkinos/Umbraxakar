@@ -1,12 +1,14 @@
 import { PowerBreakdown, effectivePower } from './power';
 import { GroupState, HeroState, InjurySeverity, ResourceState, resistanceOf } from './resource-state';
 import { Rng } from './rng';
-import { HarmCurve, ResolutionConfig, SeverityBand } from './seed-types';
+import { ActiveBond, HarmCurve, ResolutionConfig, SeverityBand } from './seed-types';
 
 /** One card on an event: a host resource plus any heroes attached to it. */
 export interface Card {
   host: ResourceState;
   attached: HeroState[];
+  /** The attached heroes' bonds with the host. */
+  bonds?: ActiveBond[];
 }
 
 export interface BattleInput {
@@ -107,10 +109,11 @@ export function groupLosses(group: GroupState, band: SeverityBand, cfg: Resoluti
   return { killed, injured };
 }
 
-function powerOf(r: ResourceState, input: BattleInput, cfg: ResolutionConfig, attached: HeroState[] = []): PowerBreakdown {
+function powerOf(r: ResourceState, input: BattleInput, cfg: ResolutionConfig, attached: HeroState[] = [], bonds: ActiveBond[] = []): PowerBreakdown {
   return effectivePower(r, {
     cfg,
     attached,
+    bonds,
     inTempleAura: input.inTempleAura,
     templeBonus: input.templeBonus,
     templeBonusTag: input.templeBonusTag,
@@ -122,7 +125,7 @@ function powerOf(r: ResourceState, input: BattleInput, cfg: ResolutionConfig, at
  * inspect, override or reroll before `applyBattleResult` commits it.
  */
 export function resolveBattle(input: BattleInput, rng: Rng, cfg: ResolutionConfig): BattleResult {
-  const cardPowers = input.cards.map((c) => ({ resourceId: c.host.id, power: powerOf(c.host, input, cfg, c.attached) }));
+  const cardPowers = input.cards.map((c) => ({ resourceId: c.host.id, power: powerOf(c.host, input, cfg, c.attached, c.bonds) }));
   const { total, support } = eventPower(
     cardPowers.map((c) => c.power.total),
     cfg,
@@ -138,7 +141,9 @@ export function resolveBattle(input: BattleInput, rng: Rng, cfg: ResolutionConfi
     const members: ResourceState[] = [card.host, ...card.attached];
     for (const m of members) {
       const own = powerOf(m, input, cfg).total;
-      const threat = input.difficulty - own - resistanceOf(m);
+      // A bond's losses fall on the group: + means its men die the faster.
+      const bondLosses = m === card.host ? (card.bonds ?? []).reduce((acc, b) => acc + b.losses, 0) : 0;
+      const threat = input.difficulty - own - resistanceOf(m) + bondLosses;
       harm.push(rollHarm(m, threat, judged.outcome, flags, rng, cfg));
     }
   }

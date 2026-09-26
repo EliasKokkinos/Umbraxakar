@@ -1,6 +1,7 @@
 // DM-only corrections: the DM can alter anything, within the rule ranges.
 import { EventState, PortalState, TempleState } from './event-state';
 import { AURA_RADIUS_RANGE, makePortal, seedPortals } from './events';
+import { forgetBonds } from './bonds';
 import { GameState, Result, Rules, eventById, fail, ok, resourceById } from './game-state';
 import { regionAt } from './geometry';
 import { Injury, ResourceState } from './resource-state';
@@ -141,7 +142,7 @@ export function createResource(state: GameState, spec: NewResourceSpec, rules: R
  */
 export function removeResource(state: GameState, id: string): Result {
   if (!resourceById(state, id)) return fail(`No resource ${id}`);
-  const s = withoutAssignment(state, id);
+  const s = forgetBonds(withoutAssignment(state, id), id);
   const c = s.castle;
   const { [id]: _recruits, ...recruits } = c.recruits;
   const commanderInfluence = Object.fromEntries(

@@ -306,6 +306,7 @@ header {
   li {
     display: grid;
     grid-template-columns: 1fr auto auto;
+    row-gap: 0.25rem;
     align-items: center;
     gap: 0.6rem;
     min-height: 2.9rem;
@@ -415,5 +416,57 @@ header {
     border-color: var(--ce-brass);
     color: var(--ce-brass);
     background: rgba(201, 165, 90, 0.08);
+  }
+}
+
+// ------------------------------------------------------------ bonds: what this hero means to this group
+
+.chip {
+  padding: 0 0.45rem;
+  border: 1px solid var(--ce-rule);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  &.good {
+    border-color: color-mix(in srgb, var(--ce-verdigris) 55%, var(--ce-rule));
+    color: var(--ce-verdigris);
+  }
+
+  &.bad {
+    border-color: color-mix(in srgb, var(--ce-oxblood) 55%, var(--ce-rule));
+    color: #e3a19e;
+  }
+}
+
+.why {
+  flex-basis: 100%;
+  color: var(--ce-ash);
+  font-size: 0.78rem;
+  font-style: italic;
+}
+
+.heroes .bond {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding-left: 2.8rem;
+}
+
+.bond-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+  margin-top: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid hsl(var(--hue) 40% 55%);
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 0 5px 5px 0;
+
+  .label {
+    margin-right: 0.2rem;
+    font-size: 0.85rem;
   }
 }

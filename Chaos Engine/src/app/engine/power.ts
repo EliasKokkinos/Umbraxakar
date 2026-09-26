@@ -16,6 +16,8 @@ export interface PowerContext {
   cfg: ResolutionConfig;
   /** Heroes attached to this card (ignored for attached heroes themselves). */
   attached?: HeroState[];
+  /** The bonds of those heroes with this group: each adds its own Power. */
+  bonds?: { heroName: string; power: number }[];
   /** True when the event lies inside an active Mother Dark temple aura. */
   inTempleAura?: boolean;
   templeBonus?: number;
@@ -59,9 +61,12 @@ export function effectivePower(r: ResourceState, ctx: PowerContext): PowerBreakd
   // Heroes fight within a group: each adds a share of their own effective Power (a third, rounded up).
   const heroes = ctx.attached ?? [];
   if (heroes.length) {
-    const share = heroes.reduce((acc, h) => acc + Math.ceil(effectivePower(h, { ...ctx, attached: [] }).total / cfg.power.attachedHeroShare), 0);
+    const share = heroes.reduce((acc, h) => acc + Math.ceil(effectivePower(h, { ...ctx, attached: [], bonds: [] }).total / cfg.power.attachedHeroShare), 0);
     add('Attached heroes', Math.min(share, cfg.power.attachedHeroBonusMax));
   }
+
+  // A bond is what this hero means to this group, beyond their share; it is not capped with it.
+  for (const b of ctx.bonds ?? []) add(`With ${b.heroName}`, b.power);
 
   if (ctx.inTempleAura && ctx.templeBonusTag && r.tags.includes(ctx.templeBonusTag)) {
     add('Mother Dark', ctx.templeBonus ?? 0);

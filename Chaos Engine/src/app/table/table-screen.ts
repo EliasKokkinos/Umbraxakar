@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TableClient } from '../data/table-sync';
-import { TableBattle } from '../engine/table-view';
-import { ResourceView } from '../engine/views';
+import { TableBattle, TableBond } from '../engine/table-view';
+import { BondEffectText, ResourceView, bondEffects } from '../engine/views';
 import { fmt } from '../shared/format';
 import { HERO_DRAG_TYPE, MapBoard, RESOURCE_DRAG_TYPE } from '../shared/map-board';
 import { EventDetail } from './event-detail';
@@ -15,6 +15,14 @@ const TV_ROOT_FONT = '20px';
 /** Markers drawn this much larger than on the DM screen. */
 const TV_MARKER_SCALE = 1.35;
 const BANNER_MS = 5000;
+
+/** A hero in hand, and the group they are held over, if any. */
+interface HeldHero {
+  name: string;
+  group: string | null;
+  bond: TableBond | null;
+  effects: BondEffectText[];
+}
 
 @Component({
   selector: 'ce-table-screen',
@@ -47,6 +55,8 @@ export class TableScreen {
   /** The card being dragged, and the event it is over. */
   protected readonly heldId = signal<string | null>(null);
   protected readonly hoverEventId = signal<string | null>(null);
+  /** The group a held hero is over. */
+  protected readonly hoverGroupId = signal<string | null>(null);
 
   /** While a card is held over an event: what its chances would be. */
   protected readonly dragOdds = computed(() => {
@@ -70,14 +80,20 @@ export class TableScreen {
     return `${Math.round(chance * 100)}%`;
   }
 
-  /** A hero in hand: they can only join a group, so say so. */
-  protected readonly heldHero = computed(() => {
-    const r = this.view()?.resources.find((x) => x.id === this.heldId());
-    return r && r.kind !== 'group' ? r.name : null;
+  /** A hero in hand: they can only join a group, so say so, and over a group say what it would mean. */
+  protected readonly heldHero = computed((): HeldHero | null => {
+    const v = this.view();
+    const r = v?.resources.find((x) => x.id === this.heldId());
+    if (!v || !r || r.kind === 'group') return null;
+    const group = v.resources.find((g) => g.id === this.hoverGroupId());
+    if (!group) return { name: r.name, group: null, bond: null, effects: [] };
+    const bond = v.bonds[r.id]?.[group.id] ?? null;
+    return { name: r.name, group: group.name, bond, effects: bond ? bondEffects(bond) : [] };
   });
 
   protected onHeld(id: string | null): void {
     this.heldId.set(id);
+    if (!id) this.hoverGroupId.set(null);
     if (!id) this.hoverEventId.set(null);
   }
 

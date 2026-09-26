@@ -3,6 +3,7 @@
 import { BattleResult } from './battle';
 import { appliedSway, hasCommanderThisTurn } from './commanders';
 import { auraRadiusOf } from './events';
+import { bondsOf } from './bonds';
 import { Odds, SendOdds, currentOdds, oddsIfSent } from './odds';
 import { facilityLevel } from './castle';
 import { PortalState, TempleState } from './event-state';
@@ -11,7 +12,7 @@ import { Commander, MapDef } from './seed-types';
 import { PendingResolution } from './turn';
 import { ResourceView, TurnReport, castleWork, dayOfTurn, lastTurnReport, resourceView } from './views';
 
-export const TABLE_VIEW_VERSION = 1;
+export const TABLE_VIEW_VERSION = 2;
 
 export type TableMap = Omit<MapDef, 'source'>;
 
@@ -51,6 +52,15 @@ export interface TableView {
    * `send` for every card the table can see against every event it could go to.
    */
   odds: { current: Record<string, Odds>; send: Record<string, Record<string, SendOdds>> };
+  /** Every bond between a hero and a group the table can see, by hero then group. */
+  bonds: Record<string, Record<string, TableBond>>;
+}
+
+export interface TableBond {
+  power: number;
+  morale: number;
+  losses: number;
+  reason: string;
 }
 
 /** What the DM has chosen to show at this moment. */
@@ -105,6 +115,7 @@ export function tableView(state: GameState, rules: Rules, commanders: Commander[
     .map((r) => {
       const v = resourceView(state, r, rules);
       v.attached = v.attached.filter((h) => shownIds.has(h.id));
+      if (v.bonds) v.bonds = v.bonds.filter((b) => shownIds.has(b.heroId));
       // A card sent to a hidden event is shown as simply away.
       if (v.location.kind === 'event' && !shownEvents.has(v.location.id)) v.location = { kind: 'castle' };
       return v;
@@ -162,5 +173,17 @@ export function tableView(state: GameState, rules: Rules, commanders: Commander[
     reckoning,
     report: reveal.showReport ? lastTurnReport(state, rules) : null,
     odds: tableOdds(state, rules, portals, temples, resources),
+    bonds: tableBonds(state, rules, shownIds),
   };
+}
+
+/** Bonds between heroes and groups the players can see; none with those still locked away. */
+function tableBonds(state: GameState, rules: Rules, shownIds: Set<string>): TableView['bonds'] {
+  const out: TableView['bonds'] = {};
+  for (const h of state.resources) {
+    if (h.kind === 'group' || !shownIds.has(h.id)) continue;
+    const bonds = bondsOf(state, h.id, rules).filter((b) => shownIds.has(b.groupId));
+    if (bonds.length) out[h.id] = Object.fromEntries(bonds.map(({ groupId, ...b }) => [groupId, b]));
+  }
+  return out;
 }
