@@ -9,40 +9,50 @@
     (input)="filter.set($any($event.target).value)"
   />
 
-  @for (section of sections(); track section.title) {
-    <section>
-      <h2>{{ section.title }} <span class="count num">{{ section.rows.length }}</span></h2>
-      <ul>
-        @for (v of section.rows; track v.id) {
-          <li>
-            <button type="button" class="row" [class.selected]="v.id === selectedId()" (click)="select.emit(v.id)">
-              <span class="name">{{ v.name }}</span>
-              <span class="power num" [title]="'Effective Power'">{{ v.power.total }}</span>
-              <span class="meta">
-                <span class="strength num">{{ strength(v) }}</span>
-                <ce-morale-marks [morale]="v.morale" />
-              </span>
-              @if (v.status || v.location.kind === 'event') {
-                <span class="where" [class.warn]="!!v.status">
-                  {{ v.status ?? (v.location.kind === 'event' ? v.location.name : '') }}
+  @for (section of sections(); track section.kind) {
+    <section [class]="'kind ' + section.kind" [attr.aria-label]="section.title">
+      <h2 class="kind-head">
+        <span class="glyph" aria-hidden="true"></span>
+        {{ section.title }}
+        <span class="count num">{{ section.count }}</span>
+      </h2>
+      @for (band of section.bands; track band.title) {
+        <h3 class="band">{{ band.title }} <span class="count num">{{ band.rows.length }}</span></h3>
+        <ul>
+          @for (v of band.rows; track v.id) {
+            <li>
+              <button type="button" class="row" [class.selected]="v.id === selectedId()" (click)="select.emit(v.id)">
+                <span class="name">{{ v.name }}</span>
+                <span class="power num" [title]="'Effective Power'">{{ v.power.total }}</span>
+                <span class="meta">
+                  <span class="strength num">{{ strength(v) }}</span>
+                  <ce-morale-marks [morale]="v.morale" />
                 </span>
-              }
-            </button>
-            @if (attachedNames().get(v.id); as heroes) {
-              <ul class="attached">
-                @for (h of heroes; track h.id) {
-                  <li>
-                    <button type="button" class="row sub" [class.selected]="h.id === selectedId()" (click)="select.emit(h.id)">
-                      <span class="name">{{ h.name }}</span>
-                      <ce-morale-marks [morale]="h.morale" />
-                    </button>
-                  </li>
+                @if (v.status || v.location.kind === 'event') {
+                  <span class="where" [class.warn]="!!v.status">
+                    {{ v.status ?? (v.location.kind === 'event' ? v.location.name : '') }}
+                  </span>
                 }
-              </ul>
-            }
-          </li>
-        }
-      </ul>
+              </button>
+              @if (attachedNames().get(v.id); as heroes) {
+                <ul class="attached">
+                  @for (h of heroes; track h.id) {
+                    <li>
+                      <button type="button" class="row sub" [class.selected]="h.id === selectedId()" (click)="select.emit(h.id)">
+                        <span class="name">{{ h.name }}</span>
+                        <ce-morale-marks [morale]="h.morale" />
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (section.withGroups; as n) {
+        <p class="aside">{{ n === 1 ? 'One more rides' : n + ' more ride' }} with a group, listed under it above.</p>
+      }
     </section>
   } @empty {
     <p class="none">No resource matches “{{ filter() }}”.</p>

@@ -3,9 +3,19 @@ import { GameStore } from '../data/game-store';
 import { ResourceView, resourceView } from '../engine/views';
 import { MoraleMarks } from '../shared/morale-marks';
 
-interface Section {
+interface Band {
   title: string;
   rows: ResourceView[];
+}
+
+/** Groups apart from heroes, each split by where they stand. */
+interface Section {
+  kind: 'groups' | 'heroes';
+  title: string;
+  count: number;
+  bands: Band[];
+  /** Heroes riding with a group are listed under it, in the groups block. */
+  withGroups?: number;
 }
 
 /** Every resource, as a ledger: who is home, who is in the field, who cannot be called. */
@@ -45,14 +55,28 @@ export class ResourceLedger {
       (v) => !v.attachedTo && (!q || v.name.toLowerCase().includes(q) || v.faction.toLowerCase().includes(q)),
     );
     const unavailable = (v: ResourceView) => v.locked || v.status === 'Fallen?';
+    const bands = (list: ResourceView[]): Band[] =>
+      [
+        { title: 'In the field', rows: list.filter((v) => !unavailable(v) && v.location.kind === 'event') },
+        { title: 'At the castle', rows: list.filter((v) => !unavailable(v) && v.location.kind === 'castle') },
+        { title: 'Unavailable', rows: list.filter(unavailable) },
+      ].filter((b) => b.rows.length);
+    const groups = rows.filter((v) => v.kind === 'group');
+    // Avatars stand with the heroes: they too ride with a group.
+    const heroes = rows.filter((v) => v.kind !== 'group');
     return [
-      { title: 'In the field', rows: rows.filter((v) => !unavailable(v) && v.location.kind === 'event') },
-      { title: 'At the castle', rows: rows.filter((v) => !unavailable(v) && v.location.kind === 'castle') },
-      { title: 'Unavailable', rows: rows.filter(unavailable) },
-    ].filter((s) => s.rows.length);
+      { kind: 'groups' as const, title: 'Groups', count: groups.length, bands: bands(groups) },
+      {
+        kind: 'heroes' as const,
+        title: 'Heroes',
+        count: heroes.length,
+        bands: bands(heroes),
+        withGroups: q ? 0 : this.views().filter((v) => v.kind !== 'group' && v.attachedTo).length,
+      },
+    ].filter((s) => s.count || s.withGroups);
   });
 
   protected strength(v: ResourceView): string {
-    return v.kind === 'group' ? `${v.number! - v.injured!}/${v.maxNumber}` : v.kind === 'avatar' ? 'Avatar' : 'Hero';
+    return v.kind === 'group' ? `${v.number! - v.injured!}/${v.maxNumber}` : v.kind === 'avatar' ? `Avatar, ${v.faction}` : v.faction;
   }
 }
