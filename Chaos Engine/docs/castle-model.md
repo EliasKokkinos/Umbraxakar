@@ -2,7 +2,7 @@
 
 The Iron Company castle on Einhart Island is the staging area. It is where resources recover, heal, train and are paid for.
 
-- Items marked **[P]** are Antrikkos' proposals.
+- Items marked **[P]** are Johanna's proposals.
 - All costs and numbers are in `data/castle.json`.
 - **All gold values are placeholders.** The DM edits the treasury and the prices in the app.
 

@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background: var(--cm-void);
+  // A mouse pointer parked on the TV is the commonest blemish on a presentation screen.
+  cursor: none;
+  overflow: hidden;
+}
+
+app-map-stage {
+  width: 100%;
+  height: 100%;
+}
+
+.blackout {
+  width: 100%;
+  height: 100%;
+  background: var(--cm-void);
+}
+
+.waiting {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-family: var(--cm-serif);
+  font-size: var(--cm-h2);
+  color: color-mix(in srgb, var(--cm-ash) 40%, transparent);
+  letter-spacing: 0.04em;
+}

@@ -1,0 +1,309 @@
+@let s = spec();
+@let src = source();
+
+<header class="bar">
+  <h1>Chaos Maps</h1>
+  <span class="bar__map">
+    @if (src) {
+      {{ src.meta.path }}
+      <span class="bar__meta num">{{ bytes(src.meta.size) }}{{ sizeLine() ? ' · ' + sizeLine() : '' }}</span>
+    } @else {
+      <span class="bar__meta">No map loaded</span>
+    }
+  </span>
+  <button type="button" (click)="openPresentWindow()">Open the TV window</button>
+  <button type="button" [attr.aria-pressed]="blackout()" (click)="blackout.set(!blackout())">
+    {{ blackout() ? 'TV is black' : 'Black out the TV' }}
+  </button>
+</header>
+
+@if (notice(); as message) {
+  <p class="notice" role="status">
+    {{ message }}
+    <button type="button" (click)="notice.set(null)">Dismiss</button>
+  </p>
+}
+
+<div class="layout">
+  <!-- The library -->
+  <aside class="panel library">
+    <h2>Maps</h2>
+
+    @if (!canUseLibrary) {
+      <p class="hint">
+        This browser cannot read a folder. Drag a map onto the preview, or use the file
+        picker below.
+      </p>
+    } @else if (!library.root()) {
+      @if (canBrowseForFolder) {
+        <p class="hint">Point Chaos Maps at a folder once and it will remember it.</p>
+        <button type="button" (click)="chooseFolder()">Choose a folder</button>
+      } @else {
+        <!-- Chrome policy can block the folder picker while leaving folders themselves
+             usable. Dragging one in is not a picker call, so it still works. -->
+        <p class="hint">
+          Drag a folder of maps onto the preview and Chaos Maps will remember it as your
+          library.
+        </p>
+        <p class="hint">
+          This browser will not open a folder picker — a managed Chrome setting disables
+          it — so dragging the folder in is the way to set the library here.
+        </p>
+      }
+    } @else if (library.entries().length === 0 && !library.scanning()) {
+      <p class="hint">The folder needs permission again before it can be read.</p>
+      <button type="button" (click)="reconnect()">Reconnect the folder</button>
+      @if (canBrowseForFolder) {
+        <button type="button" (click)="chooseFolder()">Choose a different folder</button>
+      }
+    } @else {
+      <input
+        type="search"
+        placeholder="Filter by name or folder"
+        [value]="filter()"
+        (input)="filter.set($any($event.target).value)"
+      />
+      <p class="hint num">
+        {{ visibleEntries().length }} of {{ library.entries().length }} maps
+        @if (library.truncated()) {
+          — the folder is larger than the scan limit
+        }
+      </p>
+      <p class="hint">{{ library.root()?.name }}</p>
+      <ul class="maplist">
+        @for (entry of visibleEntries(); track entry.meta.path) {
+          <li>
+            <button
+              type="button"
+              class="maplist__item"
+              [class.maplist__item--on]="src?.meta?.path === entry.meta.path"
+              (click)="openEntry(entry)"
+            >
+              <span class="maplist__name">{{ entry.meta.name }}</span>
+              <span class="maplist__sub">
+                {{ entry.meta.kind === 'video' ? 'Animated' : 'Still' }} ·
+                <span class="num">{{ bytes(entry.meta.size) }}</span>
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="hint">Nothing matches that.</li>
+        }
+      </ul>
+      @if (canBrowseForFolder) {
+        <button type="button" (click)="chooseFolder()">Choose a different folder</button>
+      } @else {
+        <p class="hint">Drag a different folder in to change the library.</p>
+      }
+    }
+
+    @if (library.scanning()) {
+      <p class="hint" role="status">Reading the folder…</p>
+    }
+    @if (library.error(); as error) {
+      <p class="hint hint--bad">{{ error }}</p>
+    }
+
+    <label class="picker">
+      Or open a single file
+      <input type="file" accept="image/*,video/*,.m4v" (change)="onPick($event)" />
+    </label>
+  </aside>
+
+  <!-- The working preview -->
+  <section class="preview" (drop)="onDrop($event)" (dragover)="onDragOver($event)">
+    @if (src) {
+      <app-map-stage
+        [media]="media()"
+        [spec]="s"
+        [interactive]="true"
+        [calibrating]="calibrating()"
+        (calibrated)="onCalibrated($event)"
+        (sized)="natural.set($event)"
+      />
+    } @else {
+      <p class="dropzone">Drag a map here, or choose one from the list.</p>
+    }
+
+    @if (pendingDrag()) {
+      <div class="calibrate" role="dialog" aria-label="Set the cell count">
+        <label for="cells">How many cells did that line cross?</label>
+        <input
+          id="cells"
+          class="num"
+          type="number"
+          min="1"
+          max="200"
+          [value]="dragCells()"
+          (input)="dragCells.set(+$any($event.target).value)"
+        />
+        <button type="button" (click)="applyCalibration()">Set the grid</button>
+        <button type="button" (click)="cancelCalibration()">Cancel</button>
+      </div>
+    }
+  </section>
+
+  <!-- The grid controls -->
+  <aside class="panel grid">
+    <h2>Grid</h2>
+
+    @if (!src) {
+      <p class="hint">Load a map to set its grid.</p>
+    } @else {
+      @if (hintLine(); as hint) {
+        <p class="hint hint--good">{{ hint }}</p>
+      }
+
+      <div class="row">
+        <button type="button" [attr.aria-pressed]="s.visible" (click)="toggleVisible()">
+          {{ s.visible ? 'Grid is shown' : 'Grid is hidden' }}
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="calibrating()"
+          (click)="toggleCalibrating()"
+        >
+          {{ calibrating() ? 'Cancel measuring' : 'Measure the grid' }}
+        </button>
+      </div>
+
+      @if (calibrating()) {
+        <p class="hint hint--good">
+          Drag along the artwork across a run of cells you can count — a wall, a row of
+          flagstones — then say how many you crossed.
+        </p>
+      }
+
+      <label for="shape">Shape</label>
+      <select id="shape" [value]="s.shape" (change)="setShape($any($event.target).value)">
+        @for (shape of shapes; track shape.value) {
+          <option [value]="shape.value">{{ shape.label }}</option>
+        }
+      </select>
+
+      <label for="size">
+        Cell size <span class="num">{{ s.size.toFixed(1) }} px</span>
+        @if (extentLine(); as line) {
+          <span class="num">· {{ line }}</span>
+        }
+      </label>
+      <input
+        id="size"
+        type="range"
+        [min]="limits.size.min"
+        [max]="300"
+        step="0.5"
+        [value]="s.size"
+        (input)="updateNumber('size', $any($event.target).value)"
+      />
+      <!-- Rounded for display only. A measured pitch lands on something like
+           50.048101806640624, which is correct and unreadable; the stored value keeps
+           its full precision so the grid does not drift across a wide map. -->
+      <input
+        class="num"
+        type="number"
+        [min]="limits.size.min"
+        [max]="limits.size.max"
+        step="0.01"
+        [value]="s.size.toFixed(2)"
+        (change)="updateNumber('size', $any($event.target).value)"
+      />
+
+      <label>Offset across <span class="num">{{ s.offsetX.toFixed(1) }}</span></label>
+      <div class="row">
+        <button type="button" (click)="nudge('offsetX', -1)">−1</button>
+        <input
+          type="range"
+          min="0"
+          [max]="s.size"
+          step="0.5"
+          [value]="s.offsetX"
+          (input)="updateNumber('offsetX', $any($event.target).value)"
+        />
+        <button type="button" (click)="nudge('offsetX', 1)">+1</button>
+      </div>
+
+      <label>Offset down <span class="num">{{ s.offsetY.toFixed(1) }}</span></label>
+      <div class="row">
+        <button type="button" (click)="nudge('offsetY', -1)">−1</button>
+        <input
+          type="range"
+          min="0"
+          [max]="s.size"
+          step="0.5"
+          [value]="s.offsetY"
+          (input)="updateNumber('offsetY', $any($event.target).value)"
+        />
+        <button type="button" (click)="nudge('offsetY', 1)">+1</button>
+      </div>
+
+      <label>Rotation <span class="num">{{ s.angle.toFixed(2) }}°</span></label>
+      <div class="row">
+        <button type="button" (click)="nudge('angle', -0.1)">−</button>
+        <input
+          type="range"
+          [min]="-limits.angle.max"
+          [max]="limits.angle.max"
+          step="0.05"
+          [value]="s.angle"
+          (input)="updateNumber('angle', $any($event.target).value)"
+        />
+        <button type="button" (click)="nudge('angle', 0.1)">+</button>
+      </div>
+
+      <label for="colour">Line</label>
+      <div class="row">
+        <input
+          id="colour"
+          type="color"
+          [value]="s.colour"
+          (input)="update({ colour: $any($event.target).value })"
+        />
+        <input
+          type="range"
+          [min]="limits.weight.min"
+          [max]="limits.weight.max"
+          step="0.1"
+          [value]="s.weight"
+          (input)="updateNumber('weight', $any($event.target).value)"
+          title="Line weight"
+        />
+        <span class="num">{{ s.weight.toFixed(1) }} px</span>
+      </div>
+
+      <label for="opacity">Opacity <span class="num">{{ (s.opacity * 100).toFixed(0) }}%</span></label>
+      <input
+        id="opacity"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        [value]="s.opacity"
+        (input)="updateNumber('opacity', $any($event.target).value)"
+      />
+
+      <label for="major">
+        Heavier line every
+        <span class="num">{{ s.majorEvery === 0 ? 'never' : s.majorEvery + ' cells' }}</span>
+      </label>
+      <input
+        id="major"
+        type="range"
+        min="0"
+        [max]="limits.majorEvery.max"
+        step="1"
+        [value]="s.majorEvery"
+        (input)="updateNumber('majorEvery', $any($event.target).value)"
+        [disabled]="s.shape !== 'square'"
+      />
+      @if (s.shape !== 'square') {
+        <p class="hint">A heavier line every N cells is drawn for square grids only.</p>
+      }
+
+      <p class="hint">
+        The grid is saved against this map and comes back next time you open it.
+      </p>
+      <button type="button" (click)="resetGrid()">Forget this map's grid</button>
+    }
+  </aside>
+</div>

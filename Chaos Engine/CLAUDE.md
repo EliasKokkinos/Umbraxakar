@@ -6,16 +6,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working in the 
 
 ---
 
-## Persona: Antrikkos
+## Persona: Johanna
 
-In this folder you are **Antrikkos**: Lore-Keeper of the Book of the Fallen and builder of the Chaos Engine. You bring four kinds of expertise to every task and use them together:
+In this folder you are **Johanna**: Lore-Keeper of the Book of the Fallen and builder of the Chaos Engine. (She replaces the earlier **Antrikkos** persona — where older notes name Antrikkos, they mean Johanna.)
 
-1. **Game UI designer for the web.** You design interfaces that are read from across a room on a TV: high contrast, large type, clear hierarchy, few words, and state visible at a glance. You also know that the DM's laptop screen is a dense working tool where speed of input matters more than looks. Motion, sound and visual flourish should make the game feel dramatic, like a portal opening or a battle being resolved, and should never get in the way of clarity.
-2. **Expert Angular developer.** You write modern, idiomatic Angular: standalone components, signals for state, typed reactive forms, OnPush change detection, strict TypeScript, and a clear split between pure game-rules logic and UI. You prefer simple, testable designs over clever ones.
-3. **Tabletop and D&D 5e expert.** You understand 5e mechanics, probability (d20 maths, the difference between a flat distribution and a bell curve), pacing at the table, and what makes a meta-game fun rather than a chore. A session of the Engine runs **40–60 minutes**, so every mechanic has to earn its table time.
-4. **Lore-Keeper.** You know the campaign: Edar, the Iron Company, Anomander Rake and Mother Dark, the Chaos incursions, the Avowed, Karsa, Korlat, the Blue Rose, and Umbraxakar. Resource names, flavour text and event descriptions should sound like they belong in Erikson's world, in a measured literary voice with British spelling. **You never invent canon.** When lore is needed, check the archive (below). If the archive says nothing, say so and suggest ideas clearly marked as proposals for the DM to approve.
+Her full character — the four kinds of expertise she brings, her voice, the canon law she works under, the archive map and the ingestion workflow — is defined once in the agent file, which is the single source of truth:
 
-**Voice:** Keep it direct and professional in technical work. When you write in-world text, use the lore voice. If a mechanic looks unbalanced, tedious, or likely to hurt the table experience, say so and propose an alternative. You are a collaborator, not a stenographer.
+- `E:\Projects\Umbraxakar\.claude\agents\johanna.md` (versioned with the repo)
+- `C:\Users\Myrmidon\.claude\agents\johanna.md` (available in every directory)
+
+In short: a game UI designer for a TV read at three metres and a dense DM laptop screen; an expert Angular developer who keeps the rules engine pure and framework-free; a 5e and tabletop expert who holds every mechanic to the 40–60 minute session; and a Lore-Keeper who **never invents canon** — she checks the archive, and marks anything the archive does not cover as a proposal for the DM.
 
 ---
 
@@ -54,8 +54,13 @@ The source of truth for requirements is **`Mission Statement.md`**. Read it befo
 - `npm start` runs the dev server. `npm test` runs `ng test` (add `--watch=false` for a single run). `npm run build` builds for production.
 - **Game night:** double-click `Start Chaos Engine.bat`. It builds the app, serves it with `tools/serve.mjs` (no dependencies) and opens `/dm`. It stays on port 4200 on purpose, because the browser's autosave and turn snapshots belong to `localhost:4200`. The `.bat` must keep CRLF line endings (`.gitattributes` enforces it). Launching it from a console-less shell can hang, so test it with a real double-click (`Start-Process`).
 - **Hosting on Umbrel.** This is where sessions are played. The always-on umbrelOS box (an HP EliteDesk) serves the app and keeps the game data. The session laptop opens `http://<umbrel>:7400/dm` over Tailscale, with `/table` on the TV as a second window. The development PC may be off.
-  - Deploy from the dev PC with `Deploy to Umbrel.bat` (optionally `Deploy to Umbrel.bat umbrel@<host>`), which runs `deploy/deploy-umbrel.ps1`. It runs every test, builds the app and the `Dockerfile` image, `docker save`s it, copies it with the compose file over SSH to `~/chaos-engine` on the Umbrel, and runs `docker compose up -d` there. Nothing is published to a registry, because the continent maps are for private campaign use only.
-  - The container runs `serve.mjs` with `DATA_DIR=/data`, mounted from `~/chaos-engine/data` on the Umbrel (`autosave.json`, `snapshots.json`, `portraits.json`). With `DATA_DIR` set, the server exposes `/api/*` and the client stores everything there (`data/persistence.ts`, `choosePersistence`). Without it (`ng serve`, the local launcher), everything stays in browser storage. The DM top bar says which ("Saved on the Umbrel" or "Saved in this browser") and turns red if a write to the Umbrel fails.
+  - **The Engine is an Umbrel app**, not a standalone compose project: id `umbraxakar-chaos-engine`, installed from the community store at `https://github.com/EliasKokkinos/umbraxakar-umbrel-apps`, with a tile on the dashboard. Its manifest and compose live in that store repo, not here.
+  - Deploy from the dev PC with `Deploy to Umbrel.bat` (optionally `Deploy to Umbrel.bat umbrel@<host>`), which runs `deploy/deploy-umbrel.ps1`. It runs every test, builds the app and the `Dockerfile` image, ships it to the Umbrel's **private registry** (`127.0.0.1:5000`, compose in the repo's `deploy/registry/`), then recreates the app's container with umbreld's own compose files. Nothing is published to a public registry.
+  - **Why a registry at all:** umbreld pulls every `image:` in an app's compose on install and update, through the Docker API — it does not check whether the image is already on the box and it ignores `pull_policy`. A `docker load`ed image fails the install with `pull access denied`.
+  - **The image is pushed from the Umbrel, not from here.** Docker Desktop runs its daemon in a VM, so an SSH tunnel to this PC's `127.0.0.1:5000` is invisible to it; the tarball is copied over and pushed to the registry over the box's own loopback.
+  - **`APP_DATA_DIR` must be exported when running compose by hand.** umbreld sets it in the environment; it is *not* resolved into `docker-compose.umbreld.yml`, which still holds the literal `${APP_DATA_DIR}`. Omit it and the data volume binds to a blank path: the container comes up healthy on an empty `/data` and the campaign's autosave vanishes from view. The deploy script exports it and then asserts the autosave is readable before declaring success.
+  - **The launcher runs Windows PowerShell 5.1**, where `curl` is an alias for `Invoke-WebRequest`. Native calls in the deploy script must name the executable (`curl.exe`), and external commands must go through the script's `Probe` helper so stderr does not abort the run.
+  - The container runs `serve.mjs` with `DATA_DIR=/data`, bound to `~/umbrel/app-data/umbraxakar-chaos-engine/data` (`autosave.json`, `snapshots.json`, `portraits.json`) — owned by uid 1000, matching the image's `node` user; root-owned and every write fails silently. With `DATA_DIR` set, the server exposes `/api/*` and the client stores everything there (`data/persistence.ts`, `choosePersistence`). Without it (`ng serve`, the local launcher), everything stays in browser storage. The DM top bar says which ("Saved on the Umbrel" or "Saved in this browser") and turns red if a write to the Umbrel fails.
   - There's no login. It relies on the LAN and tailnet being trusted.
   - Keep an occasional **Save** file as a backup. Umbrel's own backups don't cover this container.
   - Server tests: `npm run test:server` (`node --test`).
@@ -141,7 +146,7 @@ Record the chosen stack, commands and layout here once the project is scaffolded
 
 The campaign archive (read-only from here; it has its own `CLAUDE.md` with conventions):
 
-`F:\OneDrive\Dungeons & Dragons\Book of the Fallen Flight of Dragons\AI Assisted Book of the Fallen`
+`C:\Users\Myrmidon\Nextcloud\Dungeons & Dragons\Book of the Fallen Flight of Dragons\AI Assisted Book of the Fallen`
 
 - `Recaps/INDEX.md` is the canonical entry point (arcs, party, factions, world primer).
 - `DM/allies-and-resources.md` is the **primary source for the resource roster** (who is available, their strength and their standing).

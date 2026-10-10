@@ -1,0 +1,23 @@
+# A private image registry for the campaign box, at ~/registry on the Umbrel.
+#
+# Umbrel apps must pull their images from a registry: umbreld's install and update steps
+# pull every `image:` in an app's compose through the Docker API, without checking whether
+# the image is already present and without honouring `pull_policy`. So `docker load`ing an
+# image onto the box is not enough to install it as an app.
+#
+# Bound to 127.0.0.1 on purpose. The registry is not reachable from the LAN or the tailnet
+# at all: the Docker daemon on this box pulls from localhost, and the dev PC pushes through
+# an SSH tunnel. Nothing about these images crosses the network in the clear, which is a
+# step up from scp'ing image tarballs around.
+services:
+  registry:
+    image: registry:2
+    container_name: campaign-registry
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ./data:/var/lib/registry
+    environment:
+      # Lets old image blobs be deleted, so the disk does not grow with every deploy.
+      REGISTRY_STORAGE_DELETE_ENABLED: "true"

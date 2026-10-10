@@ -1,0 +1,10 @@
+# Runs on the Umbrel, from /home/umbrel/chaos-maps. "Deploy to Umbrel.bat" copies it there.
+# 7400 is the Chaos Engine; Chaos Maps takes 7401.
+services:
+  chaos-maps:
+    image: chaos-maps:latest
+    container_name: chaos-maps
+    restart: unless-stopped
+    ports:
+      - "7401:7401"
+    # Stateless on purpose: presets and the map library live in the browser, not here.

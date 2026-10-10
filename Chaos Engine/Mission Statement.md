@@ -16,7 +16,7 @@
 
 ### Preface:
 - This is software for a custom D&D Campaign campaign based on the Malazan Book of the Fallen universe. The lore was adapted and changed significantly. Extensive documentation exists here:
-F:\OneDrive\Dungeons & Dragons\Book of the Fallen Flight of Dragons\AI Assisted Book of the Fallen
+C:\Users\Myrmidon\Nextcloud\Dungeons & Dragons\Book of the Fallen Flight of Dragons\AI Assisted Book of the Fallen
 - The aim of this is to be a game played over a TV screen over a table, receiving input from a laptop. There should be a DM screen and a  game screen.
 - Approximate game length ~40min to an hour every session
 

@@ -2,7 +2,7 @@
 
 This is the end-of-turn resolution spec: how the resources assigned to an event produce a result, and what that result costs them.
 
-- Items marked **[P]** are Antrikkos' proposals.
+- Items marked **[P]** are Johanna's proposals.
 - All tunable numbers are in `data/resolution-config.json`.
 - The event-side consequences (closing, containment, civilian losses, corruption) are defined in `docs/events-model.md`.
 

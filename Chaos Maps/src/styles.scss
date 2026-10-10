@@ -1,0 +1,150 @@
+@use '@fontsource/alegreya/latin-500.css' as serif-500;
+@use '@fontsource/alegreya/latin-700.css' as serif-700;
+@use '@fontsource/alegreya-sans/latin-400.css' as sans-400;
+@use '@fontsource/alegreya-sans/latin-500.css' as sans-500;
+@use '@fontsource/alegreya-sans/latin-700.css' as sans-700;
+
+// The same war table at night as the Chaos Engine, so the two apps read as one system.
+// Tokens are prefixed --cm- because this is a separate application, not a shared library.
+//
+// One deliberate difference: around a map, the chrome has to recede. Map artwork carries
+// its own colour and the grid has to be judged against it, so the control surface stays
+// desaturated and the presentation screen goes to true black.
+:root {
+  color-scheme: dark;
+
+  --cm-slate: #1b2030; // the table
+  --cm-iron: #252b3c; // panels
+  --cm-iron-raised: #30374b; // hover, inputs
+  --cm-rule: #3d455c; // borders
+  --cm-bone: #e7e1d2; // ink
+  --cm-ash: #a39e92; // secondary ink
+
+  --cm-brass: #c9a55a; // actions, selection
+  --cm-rime: #a8ecf2; // the calibration line, cold and unmistakable
+  --cm-oxblood: #c4524f; // errors
+  --cm-verdigris: #72b58e; // confirmation
+
+  // The presentation screen: nothing but the map.
+  --cm-void: #000000;
+
+  --cm-serif: 'Alegreya', Georgia, serif;
+  --cm-sans: 'Alegreya Sans', 'Segoe UI', sans-serif;
+
+  // Type scale (1.25): 0.8, 1, 1.25, 1.563, 1.953rem
+  --cm-small: 0.8rem;
+  --cm-body: 1rem;
+  --cm-h3: 1.25rem;
+  --cm-h2: 1.563rem;
+  --cm-h1: 1.953rem;
+
+  --cm-radius: 4px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--cm-slate);
+  color: var(--cm-bone);
+  font-family: var(--cm-sans);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--cm-serif);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
+}
+
+// Numbers line up in columns everywhere. Alegreya defaults to old-style digits, which
+// never sit centred and never align in a table.
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+// Numbers drawn inside SVG need this too, or they ride above and below the baseline.
+svg text {
+  font-variant-numeric: lining-nums;
+}
+
+button {
+  font: inherit;
+  color: var(--cm-bone);
+  background: var(--cm-iron-raised);
+  border: 1px solid var(--cm-rule);
+  border-radius: var(--cm-radius);
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--cm-brass);
+  }
+
+  &:disabled {
+    color: var(--cm-ash);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--cm-brass);
+    color: var(--cm-brass);
+  }
+}
+
+input,
+select {
+  font: inherit;
+  color: var(--cm-bone);
+  background: var(--cm-iron);
+  border: 1px solid var(--cm-rule);
+  border-radius: var(--cm-radius);
+  padding: 0.2rem 0.4rem;
+
+  &:focus-visible {
+    outline: 2px solid var(--cm-brass);
+    outline-offset: 1px;
+  }
+}
+
+input[type='range'] {
+  accent-color: var(--cm-brass);
+  padding: 0;
+}
+
+input[type='color'] {
+  padding: 0;
+  block-size: 1.7rem;
+  inline-size: 2.4rem;
+}
+
+label {
+  color: var(--cm-ash);
+  font-size: var(--cm-small);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cm-brass);
+  outline-offset: 2px;
+}
+
+// Nothing in this app animates for decoration, but anything that does must respect this.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -2,7 +2,7 @@
 
 This is the Chaos Engine events specification. It turns the Events section of `Mission Statement.md` into data and rules.
 
-- Items marked **[P]** are Antrikkos' proposals, filling gaps the mission statement leaves open. The DM confirms or changes them.
+- Items marked **[P]** are Johanna's proposals, filling gaps the mission statement leaves open. The DM confirms or changes them.
 - Every number the DM may want to adjust lives in `data/events-config.json`. None are hard-coded.
 - How assigned resources combine and roll is defined in the **Resolution** step, not here. This file defines event state and how it changes each turn.
 
@@ -16,7 +16,7 @@ This is the Chaos Engine events specification. It turns the Events section of `M
   - `color` mode samples the map image. A pixel counts as land if it is **not** within `tolerance` of `seaColor`. A candidate point is accepted only if at least `minLandRatio` of the pixels within `sampleRadiusPx` are land, which rejects ocean labels, rivers and coastline strokes. This works on the world atlas, whose sea is flat light blue (`#C4DFFF`).
   - `mask` mode uses a black-and-white mask image that the DM paints. It's the fallback for maps with textured seas.
   - `noSpawnZones` are rectangles that are never seeded, for example the southern polar ice and the title block.
-- Source maps live in `F:\OneDrive\Dungeons & Dragons\Book of the Fallen Flight of Dragons\Maps`. The app copies the chosen map into its own assets.
+- Source maps live in `C:\Users\Myrmidon\Nextcloud\Dungeons & Dragons\Book of the Fallen Flight of Dragons\Maps`. The app copies the chosen map into its own assets.
 
 ## 2. Common event fields
 

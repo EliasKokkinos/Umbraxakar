@@ -1,0 +1,144 @@
+@let s = spec();
+@let fit = fitted();
+
+<div
+  #frame
+  class="frame"
+  [class.frame--grab]="interactive() && zoom() > 1 && !calibrating()"
+  [class.frame--cross]="interactive() && calibrating()"
+  [style.width.px]="fit.width"
+  [style.height.px]="fit.height"
+  [style.transform]="
+    'translate(-50%,-50%) translate(' + pan().x + 'px,' + pan().y + 'px) scale(' + zoom() + ')'
+  "
+  (wheel)="onWheel($event)"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp()"
+  (pointercancel)="onPointerUp()"
+>
+  @if (media(); as m) {
+    @if (m.kind === 'video') {
+      <!-- Animated maps are scenery: they loop, and they are always silent. The table
+           has its own sound, and an unexpected soundtrack on the TV is never wanted. -->
+      <video
+        class="media"
+        [src]="m.url"
+        autoplay
+        loop
+        muted
+        playsinline
+        disablepictureinpicture
+        (loadedmetadata)="onVideoMeta($event)"
+        (error)="onError()"
+      ></video>
+    } @else {
+      <img class="media" [src]="m.url" alt="" (load)="onImageLoad($event)" (error)="onError()" />
+    }
+  }
+
+  @if (ready()) {
+    <svg #canvas class="overlay" [attr.viewBox]="viewBox()" preserveAspectRatio="none">
+      @if (s.visible) {
+        @if (s.shape === 'square') {
+          @let tile = squareTile();
+          @let major = majorTile();
+          <defs>
+            <pattern
+              id="cm-grid"
+              patternUnits="userSpaceOnUse"
+              [attr.width]="tile.width"
+              [attr.height]="tile.height"
+              [attr.patternTransform]="latticeTransform()"
+            >
+              <path
+                [attr.d]="tile.d"
+                fill="none"
+                [attr.stroke]="s.colour"
+                [attr.stroke-width]="strokeWidth()"
+              />
+            </pattern>
+            @if (major) {
+              <pattern
+                id="cm-grid-major"
+                patternUnits="userSpaceOnUse"
+                [attr.width]="major.width"
+                [attr.height]="major.height"
+                [attr.patternTransform]="latticeTransform()"
+              >
+                <path
+                  [attr.d]="major.d"
+                  fill="none"
+                  [attr.stroke]="s.colour"
+                  [attr.stroke-width]="strokeWidth() * 2"
+                />
+              </pattern>
+            }
+          </defs>
+          <rect
+            [attr.width]="natural().width"
+            [attr.height]="natural().height"
+            fill="url(#cm-grid)"
+            [attr.opacity]="s.opacity"
+          />
+          @if (major) {
+            <rect
+              [attr.width]="natural().width"
+              [attr.height]="natural().height"
+              fill="url(#cm-grid-major)"
+              [attr.opacity]="s.opacity"
+            />
+          }
+        } @else {
+          <!-- A hex grid is one path with every edge drawn exactly once, so semi-
+               transparent lines never double up along shared edges. -->
+          <g [attr.transform]="latticeTransform()" [attr.opacity]="s.opacity">
+            <path
+              [attr.d]="hexD()"
+              fill="none"
+              [attr.stroke]="s.colour"
+              [attr.stroke-width]="strokeWidth()"
+              stroke-linejoin="round"
+            />
+          </g>
+        }
+      }
+
+      @if (dragFrom(); as from) {
+        @if (dragTo(); as to) {
+          <g class="calibration">
+            <line
+              [attr.x1]="from.x"
+              [attr.y1]="from.y"
+              [attr.x2]="to.x"
+              [attr.y2]="to.y"
+              [attr.stroke-width]="strokeWidth() * 2"
+            />
+            <circle [attr.cx]="from.x" [attr.cy]="from.y" [attr.r]="strokeWidth() * 3" />
+            <circle [attr.cx]="to.x" [attr.cy]="to.y" [attr.r]="strokeWidth() * 3" />
+          </g>
+        }
+      }
+    </svg>
+  }
+</div>
+
+@if (interactive()) {
+  <!-- Said on the control screen only. The TV stays black while a map opens rather than
+       telling the table that something is loading. -->
+  @if (loading()) {
+    <p class="status" role="status">Opening the map…</p>
+  } @else if (failed()) {
+    <p class="status status--bad" role="status">
+      This file could not be opened. The browser may not take its format.
+    </p>
+  }
+}
+
+@if (interactive() && ready()) {
+  <div class="viewtools">
+    <button type="button" (click)="zoomIn()" title="Zoom in">+</button>
+    <button type="button" (click)="zoomOut()" title="Zoom out">−</button>
+    <button type="button" (click)="resetView()" [disabled]="zoom() === 1">Whole map</button>
+  </div>
+}

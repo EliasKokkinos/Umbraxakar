@@ -1,0 +1,91 @@
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  // True black: the map's own colour has to read true, and letterboxing should vanish
+  // into the bezel on a TV rather than framing the art in a lighter grey.
+  background: var(--cm-void);
+}
+
+.frame {
+  // Absolutely positioned on purpose, and this is load-bearing.
+  //
+  // A ResizeObserver on the host sets `box`, which sizes this element. If the element
+  // were in flow, its size would feed back into the host's size, the observer would fire
+  // again, and the two would chase each other until the renderer locked up. Taking it out
+  // of flow breaks that cycle: the host is sized by its own parent and nothing else.
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  // Zooming must not resample the art through a layout pass, so it is a transform.
+  transform-origin: center center;
+  touch-action: none;
+
+  &--grab {
+    cursor: grab;
+  }
+
+  &--cross {
+    cursor: crosshair;
+  }
+}
+
+.media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  // The frame is already the fitted rectangle, so the media fills it exactly.
+  object-fit: fill;
+  // Keep the browser from smoothing a map that is being inspected closely.
+  image-rendering: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  // The grid must receive the calibration drag, so this layer is not pointer-transparent.
+  shape-rendering: crispEdges;
+}
+
+.calibration {
+  line,
+  circle {
+    stroke: var(--cm-rime);
+    fill: var(--cm-rime);
+  }
+
+  line {
+    stroke-linecap: round;
+  }
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: var(--cm-ash);
+  pointer-events: none;
+
+  &--bad {
+    color: var(--cm-oxblood);
+  }
+}
+
+.viewtools {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  gap: 0.25rem;
+
+  button {
+    background: color-mix(in srgb, var(--cm-iron) 85%, transparent);
+    backdrop-filter: blur(2px);
+  }
+}
