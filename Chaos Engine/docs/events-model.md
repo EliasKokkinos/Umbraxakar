@@ -81,6 +81,8 @@ This is the Chaos Engine events specification. It turns the Events section of `M
   - Resources tagged `tiste-andii` ("Anomander's resources") get **+3 Power** there.
 - **Activation.** The players assign resources to a dormant, discovered temple. The roll works like a portal battle against `activationDifficulty`. Success sets `active` to true. Failure has no civilian cost, but the morale rules still apply.
 - **[P]** Temples cannot be destroyed in v1.
+- **Temple restoration is played in the engine, not at the table** (DM, 17 Nov 2026). The activation roll above *is* the restoration.
+- **Why the +3 exists** (DM ruling, 17 Nov 2026): the souls freed from Dragnipur, Anomander Rake among them, live in Kurald Galain and can be called to Edar through a restored temple. **[P]** Later: make the host itself a callable resource (an `anomanders-host` avatar unlocked while at least one temple beyond the starting five is active), instead of only a Power bonus.
 
 ## 5. End-of-turn order (event side)
 1. Resolve battles and activations (Resolution step).

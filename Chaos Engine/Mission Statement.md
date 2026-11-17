@@ -50,6 +50,8 @@ Corruption progresses by one every round.
   - Effect: Corruption cannot be or raise more than 2 in their proximity. Anomanders Resources gain +3 to power in the area.
   - Consider that 5 are already established - already 2 from story, and 3 from allies. 17 in total. (area of effect can be changed globally for all by the DM)
   - To be activated there is a difficulty similar to Chaos Portals
+  - Restoring the temples happens in the Chaos Engine, not at the table. (DM, 17 Nov 2026)
+  - Lore behind the +3: every soul Dragnipur held, Anomander Rake's among them, now lives in Kurald Galain and can be called to fight on Edar through a restored temple. A restored temple is a gate for that host. (DM ruling, 17 Nov 2026)
 
 ### Resources
 #### Types
