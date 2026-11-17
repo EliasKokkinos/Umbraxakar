@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "node20",
+    "moduleResolution": "node16",
+    "outDir": ".codex-build",
+    "rootDir": ".",
+    "types": ["node"],
+    "lib": ["ES2022"],
+    "esModuleInterop": true
+  },
+  "files": [],
+  "references": [],
+  "include": ["tools/**/*.ts", "src/app/dossier/**/*.ts"],
+  "exclude": ["**/*.spec.ts", "src/app/dossier/fixture.ts"]
+}

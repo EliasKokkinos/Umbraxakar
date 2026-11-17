@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "codex",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start", "--", "--port", "7402"],
+      "cwd": "Codex",
+      "port": 7402
+    }
+  ]
+}

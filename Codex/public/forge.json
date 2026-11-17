@@ -1,0 +1,165 @@
+{
+  "title": "The Forge",
+  "asOf": "Arc XII, November 2026",
+  "rules": {
+    "base": 10,
+    "metalInfusion": 4,
+    "slotCost": 1,
+    "unfavoured": 2,
+    "legendarySource": 4,
+    "bandStep": 3,
+    "assistant": "advantage",
+    "assistantFlat": 2,
+    "actionsPerDowntime": 4,
+    "maxMagic": 3
+  },
+  "warrens": [
+    { "id": "kurald-galain", "name": "Kurald Galain", "aspect": "Darkness" },
+    { "id": "draconus", "name": "Draconus's Warren", "aspect": "The Forger of Fates" },
+    { "id": "starvald-demelain", "name": "Starvald Demelain", "aspect": "Dragon" },
+    { "id": "thyr", "name": "Thyr", "aspect": "Light" },
+    { "id": "thyrllan", "name": "Thyrllan", "aspect": "Elder Light" },
+    { "id": "kurald-emurlahn", "name": "Kurald Emurlahn", "aspect": "Elder Shadow" },
+    { "id": "meanas", "name": "Meanas", "aspect": "Shadow" },
+    { "id": "telas", "name": "Telas", "aspect": "Elder Fire" },
+    { "id": "tellann", "name": "Tellann", "aspect": "Fire" },
+    { "id": "mockra", "name": "Mockra", "aspect": "Mind" },
+    { "id": "ruse", "name": "Ruse", "aspect": "Sea" },
+    { "id": "tennes", "name": "Tennes", "aspect": "Land" },
+    { "id": "driss", "name": "D'riss", "aspect": "Stone" },
+    { "id": "serc", "name": "Serc", "aspect": "Sky" },
+    { "id": "denul", "name": "Denul", "aspect": "Healing" },
+    { "id": "hood", "name": "Hood", "aspect": "Death" },
+    { "id": "omtose-phellack", "name": "Omtose Phellack", "aspect": "Ice" },
+    { "id": "oppon", "name": "Oppon", "aspect": "Luck" }
+  ],
+  "forges": [
+    {
+      "id": "castle",
+      "name": "the Castle Forge",
+      "place": "Einhart Island",
+      "warrens": ["draconus", "kurald-galain", "starvald-demelain"],
+      "difficulty": 0,
+      "note": "Blessed by Draconus in October 2023 with three warrens. Kept by Samuel Yellin since Draconus left (Arc XI). Nothing Chaos-touched enters it."
+    },
+    {
+      "id": "island",
+      "name": "the Island Forge",
+      "place": "Hephaestus Island",
+      "warrens": [],
+      "difficulty": 2,
+      "note": "Yellin's old forge beneath the vampire castle. Two harder than the Castle Forge, per the March 2024 ruling. [D] Keep, or remove."
+    }
+  ],
+  "smiths": [
+    {
+      "id": "morgran",
+      "name": "Morgran Lightforge",
+      "recordId": null,
+      "ladder": [
+        { "name": "Proficient", "bonus": 5 },
+        { "name": "Expertise", "bonus": 5 },
+        { "name": "Completed an apprenticeship", "bonus": 1 },
+        { "name": "Trained by a master", "bonus": 1 },
+        { "name": "Reached level 7", "bonus": 1 },
+        { "name": "Reached level 16", "bonus": 1 },
+        { "name": "Favoured by Draconus", "bonus": 1 },
+        { "name": "Reached 20 Strength or Constitution", "bonus": 1 }
+      ],
+      "note": "From his level 16 sheet. Smith skill +16."
+    }
+  ],
+  "enchanters": [
+    {
+      "id": "yellin",
+      "name": "Samuel Yellin",
+      "recordId": "samuel-yellin",
+      "master": true,
+      "craft": -2,
+      "ladder": [
+        { "name": "Proficient", "bonus": 5 },
+        { "name": "Expertise", "bonus": 5 },
+        { "name": "Master enchanter", "bonus": 2 },
+        { "name": "Keeper of Draconus's forge", "bonus": 1 },
+        { "name": "Intelligence", "bonus": 3 }
+      ],
+      "note": "[P] The ladder is a proposal on Morgran's model; Sam has no sheet. Craft -2 is the 2023 ruling's 'a master lowers the difficulty', priced."
+    },
+    {
+      "id": "darwin",
+      "name": "Darwin",
+      "recordId": null,
+      "master": false,
+      "craft": 0,
+      "ladder": [
+        { "name": "Proficient", "bonus": 5 },
+        { "name": "Intelligence", "bonus": 6 },
+        { "name": "Mortal Sword of a god of luck", "bonus": 1 }
+      ],
+      "note": "'A mage of average skill, does not raise or lower the difficulty' (January 2023). Arcana +16 on his sheet; [P] the ladder is a proposal."
+    }
+  ],
+  "assistants": [
+    { "id": "darwin", "name": "Darwin", "recordId": null },
+    { "id": "imogen", "name": "Imogen", "recordId": null },
+    { "id": "andarist", "name": "Neldor / Andarist", "recordId": null },
+    { "id": "onos", "name": "Onos T'oolan", "recordId": null },
+    { "id": "col", "name": "Col 911", "recordId": null },
+    { "id": "johanna", "name": "Johanna", "recordId": "johanna-the-shrike" }
+  ],
+  "materials": [
+    { "id": "iron", "name": "iron", "kind": "metal", "standing": "common", "favours": [], "usable": true },
+    { "id": "bronze", "name": "bronze", "kind": "metal", "standing": "common", "favours": [], "usable": true },
+    { "id": "copper", "name": "copper", "kind": "metal", "standing": "common", "favours": [], "usable": true },
+    { "id": "steel", "name": "steel", "kind": "metal", "standing": "common", "favours": [], "usable": true },
+    { "id": "silver", "name": "silver", "kind": "metal", "standing": "common", "favours": [], "usable": true },
+    { "id": "gold", "name": "gold", "kind": "metal", "standing": "common", "favours": [], "usable": true },
+    { "id": "tungsten", "name": "tungsten", "kind": "metal", "standing": "common", "favours": [], "usable": true },
+    { "id": "cobalt", "name": "cobalt", "kind": "metal", "standing": "common", "favours": [], "usable": true },
+    { "id": "superior-steel", "name": "superior steel", "kind": "metal", "standing": "fine", "favours": [], "usable": true },
+    { "id": "orichalcum", "name": "orichalcum", "kind": "metal", "standing": "fine", "favours": [], "usable": true },
+    { "id": "adamantine", "name": "adamantine", "kind": "metal", "standing": "fine", "favours": [], "usable": true },
+    { "id": "andii-steel", "name": "Andii steel", "kind": "metal", "standing": "peoples", "favours": ["kurald-galain"], "usable": true, "note": "[P] favour" },
+    { "id": "edur-steel", "name": "Edur steel", "kind": "metal", "standing": "peoples", "favours": ["kurald-emurlahn"], "usable": true, "note": "[P] favour" },
+    { "id": "liosan-steel", "name": "Liosan steel", "kind": "metal", "standing": "peoples", "favours": ["thyr"], "usable": true, "note": "[P] favour" },
+    { "id": "umbraxakar-steel", "name": "Umbraxakar steel", "kind": "metal", "standing": "peoples", "favours": ["tellann"], "usable": true, "note": "[P] favour" },
+    { "id": "shadowsteel", "name": "shadowsteel", "kind": "metal", "standing": "rare", "favours": ["meanas"], "usable": true },
+    { "id": "primordial-steel", "name": "primordial steel", "kind": "metal", "standing": "legendary", "favours": ["starvald-demelain"], "usable": true, "note": "[P] favour" },
+    { "id": "basic-magic-ingot", "name": "a basic magic ingot", "kind": "metal", "standing": "held", "favours": [], "usable": true, "note": "Three recovered from the Punisher (2023). Receptive to any warren." },
+    { "id": "necromantic-alloy", "name": "necromantic alloy", "kind": "metal", "standing": "spent", "favours": ["hood"], "usable": true, "note": "Two ingots from the Leech; both went into the Dark Avenger. Listed so the Dark Avenger can be priced." },
+    { "id": "otataral", "name": "otataral", "kind": "metal", "standing": "not-for-the-forge", "favours": [], "usable": false, "note": "Disables magic. Two daggers, delivered to Johanna. A weapon of it through the heart would kill Thetas." },
+    { "id": "chaos-beast-metal", "name": "Chaos-beast metal", "kind": "metal", "standing": "unusable", "favours": [], "usable": false, "note": "Unusable. Nothing Chaos-touched is ever usable; it stains the forge (DM ruling, 17 November 2026)." },
+    { "id": "softwood", "name": "softwood", "kind": "wood", "standing": "common", "favours": [], "usable": true },
+    { "id": "wood", "name": "wood", "kind": "wood", "standing": "common", "favours": [], "usable": true },
+    { "id": "hardwood", "name": "hardwood", "kind": "wood", "standing": "common", "favours": [], "usable": true },
+    { "id": "blackwood", "name": "blackwood", "kind": "wood", "standing": "fine", "favours": ["kurald-galain"], "usable": true, "note": "Favourable to Kurald Galain (January 2023 ruling)." },
+    { "id": "bloodwood", "name": "bloodwood", "kind": "wood", "standing": "rare", "favours": [], "usable": true },
+    { "id": "edur-blackwood", "name": "Edur blackwood", "kind": "wood", "standing": "held", "favours": ["kurald-galain", "kurald-emurlahn"], "usable": true, "note": "Used for the Fang of the Wyvern and the Dwarven Shield. [P] Emurlahn favour." },
+    { "id": "leather", "name": "leather", "kind": "leather", "standing": "common", "favours": [], "usable": true },
+    { "id": "cured-leather", "name": "cured leather", "kind": "leather", "standing": "common", "favours": [], "usable": true },
+    { "id": "hardened-leather", "name": "hardened leather", "kind": "leather", "standing": "fine", "favours": [], "usable": true },
+    { "id": "reinforced-leather", "name": "reinforced leather", "kind": "leather", "standing": "fine", "favours": [], "usable": true },
+    { "id": "dragonskin", "name": "dragonskin", "kind": "leather", "standing": "legendary", "favours": ["starvald-demelain"], "usable": true, "note": "[P] favour" },
+    { "id": "animal-bone", "name": "animal bone", "kind": "bone", "standing": "common", "favours": [], "usable": true },
+    { "id": "dragonbone", "name": "dragonbone", "kind": "bone", "standing": "legendary", "favours": ["starvald-demelain"], "usable": true, "note": "[P] favour" },
+    { "id": "stone", "name": "stone", "kind": "other", "standing": "common", "favours": ["driss"], "usable": true }
+  ],
+  "items": [
+    { "id": "simple-melee", "name": "simple melee weapon", "kind": "weapon", "items": ["club", "dagger", "greatclub", "handaxe", "javelin", "light hammer", "mace", "quarterstaff", "sickle", "spear"] },
+    { "id": "simple-ranged", "name": "simple ranged weapon", "kind": "weapon", "items": ["light crossbow", "dart", "shortbow", "sling"] },
+    { "id": "martial-melee", "name": "martial melee weapon", "kind": "weapon", "items": ["battleaxe", "flail", "glaive", "greataxe", "greatsword", "halberd", "lance", "longsword", "maul", "morningstar", "pike", "rapier", "scimitar", "shortsword", "trident", "war pick", "warhammer", "whip"] },
+    { "id": "martial-ranged", "name": "martial ranged weapon", "kind": "weapon", "items": ["blowgun", "hand crossbow", "heavy crossbow", "longbow", "harpoon"] },
+    { "id": "light-armour", "name": "light armour", "kind": "armour", "items": ["padded armour", "leather armour", "studded leather"] },
+    { "id": "medium-armour", "name": "medium armour", "kind": "armour", "items": ["hide", "chain shirt", "scale mail", "breastplate", "half plate"] },
+    { "id": "heavy-armour", "name": "heavy armour", "kind": "armour", "items": ["ring mail", "chain mail", "splint", "plate"] },
+    { "id": "shields", "name": "shield", "kind": "armour", "items": ["shield", "tower shield"] }
+  ],
+  "open": [
+    "[D] Island Forge: keep at +2 or remove.",
+    "[D] Sam's craft of -2 and both enchanting ladders are proposals; nothing on a sheet.",
+    "[D] Assistant: advantage (set) or a flat +2 (rules.assistant = \"flat\").",
+    "[D] Atium and Lerasium as forge materials. Not listed until the DM says.",
+    "[P] Omtose Phellack favoured at the Castle Forge while Dragnipur, tethered to its shard, is there. Not set.",
+    "[P] An assistant's god favours one warren (Darwin and Oppon). Not set."
+  ]
+}

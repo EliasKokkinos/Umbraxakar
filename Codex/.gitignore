@@ -1,0 +1,8 @@
+node_modules/
+.codex-build/
+.angular/
+dist/
+out-tsc/
+src/assets/npcs.*.json
+src/assets/npcs.json
+public/portraits/

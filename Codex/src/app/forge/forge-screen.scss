@@ -1,0 +1,719 @@
+// The Forge: a work order pinned to the bench.
+//
+// Same room as the roster — slate and bone, hairline rules, lining figures, brass only
+// on what you can act on — but a different piece of furniture. The roster is a register;
+// this is a bench with a sheet on it. Two columns on one sheet: the commission on the
+// left, written as a sentence whose phrases are the controls, and the ledger on the
+// right, every roll summed the way the DM writes them, dotted leaders carrying the eye
+// from the reason to the number.
+//
+// The controls are typeset, not boxed. A select dressed as an underlined phrase in the
+// sentence's own serif reads as the player's own words with the variable parts marked,
+// and nine labelled dropdowns become one paragraph. The underline is brass so the eye
+// knows what can be changed; nothing else on the sheet is brass except the Copy button.
+
+:host {
+  display: block;
+}
+
+// ---- masthead, as the roster's ----
+.masthead {
+  background: var(--surface);
+
+  .wrap {
+    padding-block: 18px 20px;
+  }
+}
+
+.crumb {
+  margin-bottom: 14px;
+  font-size: var(--t-mid);
+
+  a {
+    color: var(--fg-dim);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--fg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.mast-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+}
+
+.mast-id {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: var(--t-small);
+  letter-spacing: 0.02em;
+  color: var(--fg-faint);
+  margin: 0 0 4px;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 5vw, var(--t-h1));
+  line-height: 1.04;
+  margin: 0;
+  letter-spacing: -0.012em;
+}
+
+.mast-sub {
+  color: var(--fg-dim);
+  font-size: var(--t-mid);
+  margin: 6px 0 0;
+  max-width: 56ch;
+}
+
+.asof {
+  font-size: var(--t-small);
+  color: var(--fg-faint);
+  margin: 0;
+  padding-bottom: 4px;
+}
+
+main .wrap {
+  padding-block: 22px 96px;
+}
+
+// ---- the sheet ----
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sec {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: var(--t-small);
+  letter-spacing: 0.01em;
+  color: var(--fg-faint);
+  margin: 0 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+
+  &.sub {
+    margin-top: 26px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}
+
+.room {
+  font-weight: 400;
+}
+
+// ---- the commission ----
+.order {
+  padding: 20px 24px 24px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+
+  @media (max-width: 860px) {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+// The sentence is the record's own words, so it is set in the serif at reading size
+// with a generous measure, and the controls inside it inherit that face.
+.sentence {
+  font-family: var(--font-display);
+  font-size: var(--t-lede);
+  line-height: 1.9;
+  margin: 0;
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+// A control that is a phrase. The visible part is a span exactly as wide as its words,
+// underlined in brass with a small chevron; the real <select> lies over it at zero
+// opacity, so the mouse, the keyboard and the screen reader all get a native control
+// while the eye gets prose. A select sized by the browser would be as wide as its
+// longest option, which no sentence survives.
+.phrase {
+  position: relative;
+  display: inline-block;
+  font: inherit;
+  color: var(--fg);
+  border-bottom: 1px solid var(--accent);
+  padding: 0 0.72em 0 0.1em;
+  margin: 0 0.02em;
+  line-height: 1.5;
+  vertical-align: baseline;
+  max-width: 100%;
+  white-space: nowrap;
+
+  // The chevron, drawn in the accent so it follows the theme.
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0.14em;
+    top: 50%;
+    width: 0.3em;
+    height: 0.3em;
+    border-right: 1.3px solid var(--accent);
+    border-bottom: 1.3px solid var(--accent);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  &:hover {
+    background-color: var(--accent-soft);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  &.num .p-text {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  // The text inputs and the toggle are the control itself, styled the same way.
+  &.text,
+  &.toggle {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--accent);
+    border-radius: 0;
+    color: inherit;
+    padding-right: 0.1em;
+    cursor: text;
+    appearance: none;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  &.text {
+    min-width: 6ch;
+    max-width: 28ch;
+
+    &::placeholder {
+      color: var(--fg-faint);
+      font-style: italic;
+    }
+  }
+
+  &.toggle {
+    cursor: pointer;
+    font-style: italic;
+  }
+}
+
+.p-text {
+  white-space: nowrap;
+}
+
+.p-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: inherit;
+  margin: 0;
+
+  option,
+  optgroup {
+    font-family: var(--font-ui);
+    font-size: var(--t-body);
+    color: var(--fg);
+    background: var(--surface-2);
+  }
+}
+
+// "and another material": a phrase that is an action rather than a value, so italic
+// and dim until pointed at, and no underline — it is not a thing with a current value.
+.phrase-act {
+  font: inherit;
+  font-style: italic;
+  color: var(--fg-faint);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.order-acts {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.act {
+  font: inherit;
+  font-family: var(--font-ui);
+  font-size: var(--t-mid);
+  color: var(--fg-dim);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--fg);
+    border-color: var(--fg-faint);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &.brass {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+
+  &.quiet {
+    background: none;
+    border-color: transparent;
+    padding-left: 0;
+  }
+}
+
+.hint {
+  font-size: var(--t-small);
+  color: var(--fg-faint);
+}
+
+// ---- the effects ----
+// Each effect is one ruled row: its ordinal in a figure column, what it does, the warren
+// it draws on. The inputs are boxed here because they sit in a list, not in prose.
+.effects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.effect {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+
+  @media (max-width: 520px) {
+    grid-template-columns: 2ch minmax(0, 1fr) auto;
+
+    .e-by {
+      display: none;
+    }
+
+    .e-warren {
+      grid-column: 2 / 3;
+    }
+
+    .e-remove {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+  }
+}
+
+.e-ord {
+  color: var(--fg-faint);
+  font-size: var(--t-small);
+  text-align: right;
+}
+
+.e-by {
+  color: var(--fg-faint);
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.e-name,
+.e-warren {
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 9px;
+  min-width: 0;
+  width: 100%;
+}
+
+.e-name {
+  font-family: var(--font-display);
+
+  &::placeholder {
+    color: var(--fg-faint);
+    font-style: italic;
+  }
+}
+
+.e-warren {
+  appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'><path d='M1 1.5 5 5.5l4-4' fill='none' stroke='%239b968a' stroke-width='1.5' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  padding-right: 26px;
+}
+
+.e-remove {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--fg-faint);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--bad);
+    border-color: var(--line);
+  }
+}
+
+// The sentence as it will be pasted: quieter than the live one, in the sans, because
+// it is the application's rendering and not the player's words any more.
+.copy {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.copy-text {
+  flex: 1 1 32ch;
+  margin: 0;
+  font-size: var(--t-mid);
+  color: var(--fg-dim);
+  line-height: 1.55;
+}
+
+// ---- the ledger ----
+.ledger {
+  padding: 20px 22px 0;
+  background: var(--surface-2);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.warning {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  font-size: var(--t-mid);
+  color: var(--fg);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+}
+
+.step {
+  padding: 0 0 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+
+  &:last-of-type {
+    border-bottom: 0;
+  }
+}
+
+.step-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.step-n {
+  font-size: var(--t-small);
+  color: var(--fg-faint);
+  font-weight: 500;
+}
+
+.step-title {
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  font-weight: 700;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.step-cost {
+  font-size: var(--t-small);
+  color: var(--fg-faint);
+  font-style: italic;
+}
+
+// A ledger line: reason, dotted leader, the power if there is one, the number.
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--t-mid);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: auto minmax(12px, 1fr) auto 3.2ch;
+  gap: 0 8px;
+  align-items: baseline;
+  padding: 2px 0;
+  color: var(--fg-dim);
+
+  &.struck {
+    color: var(--fg-faint);
+
+    .l-label {
+      text-decoration: line-through;
+      text-decoration-color: color-mix(in srgb, var(--fg-faint) 70%, transparent);
+    }
+  }
+}
+
+.l-label {
+  min-width: 0;
+}
+
+.l-leader {
+  border-bottom: 1px dotted var(--line);
+  position: relative;
+  top: -0.35em;
+}
+
+.l-formula {
+  color: var(--fg-faint);
+  font-size: var(--t-small);
+}
+
+.l-value {
+  text-align: right;
+  color: var(--fg);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-mid);
+  color: var(--fg-dim);
+}
+
+.t-dc {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--t-h3);
+  color: var(--fg);
+}
+
+// The graded roll: each band a line, the top band in ink, the failure in oxblood.
+.bands {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dotted var(--line);
+  font-size: var(--t-small);
+}
+
+.band {
+  display: grid;
+  grid-template-columns: 6.5ch minmax(0, 1fr) 4ch;
+  gap: 8px;
+  padding: 2px 0;
+  color: var(--fg-dim);
+
+  &.top {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  &.fail {
+    color: var(--bad);
+  }
+}
+
+.b-dc {
+  text-align: right;
+}
+
+.b-odds {
+  text-align: right;
+  color: var(--fg-faint);
+}
+
+.roll {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 0;
+  font-size: var(--t-small);
+  color: var(--fg-faint);
+}
+
+.r-odds {
+  color: var(--fg-dim);
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: var(--t-small);
+  color: var(--warn);
+}
+
+// The foot of the ledger closes with a double rule, as the roster's masthead does, and
+// on a phone it pins to the bottom so the count is in view while the order is edited.
+.actions {
+  margin-top: auto;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--line);
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    height: 1px;
+    background: var(--line-soft);
+  }
+
+  @media (max-width: 860px) {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface-2);
+    margin-inline: -22px;
+    padding-inline: 22px;
+  }
+}
+
+.over {
+  color: var(--warn);
+  font-family: var(--font-ui);
+  font-size: var(--t-small);
+}
+
+// ---- small print ----
+.smallprint {
+  margin-top: 16px;
+  font-size: var(--t-small);
+  color: var(--fg-faint);
+  max-width: 70ch;
+
+  p {
+    margin: 0 0 6px;
+  }
+
+  code {
+    font-size: 0.95em;
+  }
+}
+
+.open {
+  margin: 6px 0 0;
+  padding-left: 18px;
+
+  li {
+    margin: 3px 0;
+  }
+}
+
+// ---- states ----
+.plate {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+
+  &.error {
+    border-left: 3px solid var(--bad);
+  }
+
+  strong {
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--fg-dim);
+  }
+}
+
+.skel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skel-line {
+  display: block;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--line-soft);
+
+  &.w90 { width: 90%; }
+  &.w70 { width: 70%; }
+  &.w40 { width: 40%; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

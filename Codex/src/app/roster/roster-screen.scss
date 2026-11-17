@@ -1,0 +1,709 @@
+// The roster: a masthead, the control rail the DM actually touches, and the card grid.
+//
+// Three things carry the hierarchy on a card, in this order: the serif/sans split
+// (the record's own words against the application's filing data), a rule between the
+// prose and the filing strip, and only then size.
+
+:host {
+  display: block;
+}
+
+// ---- masthead ----
+.masthead {
+  background: var(--surface);
+
+  .wrap {
+    padding-block: 26px 20px;
+  }
+}
+
+.mast-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 28px;
+  flex-wrap: wrap;
+}
+
+.mast-id {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: var(--t-small);
+  letter-spacing: 0.02em;
+  color: var(--fg-faint);
+  margin: 0 0 4px;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 5vw, var(--t-h1));
+  line-height: 1.04;
+  margin: 0;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.mast-sub {
+  color: var(--fg-dim);
+  font-size: var(--t-mid);
+  margin: 6px 0 0;
+  max-width: 52ch;
+}
+
+// The other room in the building. A link in the running text's own face, brass because
+// it is something you can act on, and nothing else about it is decorated.
+.mast-nav {
+  margin-top: 10px;
+  font-size: var(--t-mid);
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+// ---- small field labels: sentence case, separated by size and colour, never shouted ----
+.flabel {
+  font-size: var(--t-small);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--fg-faint);
+  white-space: nowrap;
+}
+
+.viewswitch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 3px;
+}
+
+.seg {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface-2);
+
+  button {
+    font: inherit;
+    font-size: var(--t-mid);
+    padding: 6px 13px;
+    background: none;
+    border: 0;
+    color: var(--fg-dim);
+    cursor: pointer;
+    white-space: nowrap;
+
+    + button {
+      border-left: 1px solid var(--line);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    &:hover:not([aria-pressed='true']) {
+      color: var(--fg);
+    }
+
+    // The group clips to its rounded border, so the focus ring is drawn inside it
+    // rather than cropped off at the end cells.
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+}
+
+// ---- the control rail ----
+// The thing the DM touches most, so the two filter groups are told apart by form and
+// not only by their labels: the tiers are one joined strip of numerals, the standings
+// are separate word chips. Selection is brass, because selection is an action; the
+// numerals keep their tier colour, because a tier is a classification.
+.rail {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+
+  .wrap {
+    padding-block: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+.searchrow {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+
+  svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--fg-faint);
+    pointer-events: none;
+  }
+}
+
+#q {
+  width: 100%;
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--fg);
+  padding: 9px 12px 9px 35px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+
+  &::placeholder {
+    color: var(--fg-faint);
+  }
+
+  &::-webkit-search-cancel-button {
+    cursor: pointer;
+  }
+}
+
+.sortfield {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+
+  svg {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--fg-faint);
+    pointer-events: none;
+  }
+}
+
+#sort {
+  font: inherit;
+  font-size: var(--t-mid);
+  color: var(--fg-dim);
+  padding: 9px 28px 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  cursor: pointer;
+  appearance: none;
+  max-width: 100%;
+}
+
+.filters {
+  display: flex;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fgroup {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+// Six glyphs in a row, read at a glance. The strip is one control, so it is joined.
+.tierstrip {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tcell {
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: var(--t-mid);
+  font-weight: 700;
+  line-height: 1;
+  min-width: 34px;
+  padding: 7px 6px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: color-mix(in srgb, var(--tc) 72%, var(--fg-faint));
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+
+  + .tcell {
+    border-left: 1px solid var(--line-soft);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--tc) 9%, transparent);
+    color: var(--tc);
+  }
+
+  &[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--tc) 16%, transparent);
+    border-bottom-color: var(--tc);
+    color: var(--tc);
+  }
+
+  // The strip clips to its rounded border, so the focus ring is drawn inside it rather
+  // than cropped off at the first and last numerals.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.chip {
+  font: inherit;
+  font-size: var(--t-mid);
+  line-height: 1.2;
+  padding: 6px 11px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--fg-dim);
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--fg-faint);
+    color: var(--fg);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+}
+
+// The tally rides in the rail rather than in the page, so it stays in view while the
+// DM types and scrolls — the count is feedback on the search, not a page heading.
+.railend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.clearbtn {
+  font: inherit;
+  font-size: var(--t-mid);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--fg-faint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px 0;
+
+  &:hover {
+    color: var(--fg);
+  }
+}
+
+.tally {
+  font-size: var(--t-small);
+  color: var(--fg-faint);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+// Withheld passages are a fact about this build, not a fault, so they are marked the
+// way a redaction is marked — hatched — rather than flagged as a warning.
+.withheld-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-dim);
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+
+  i {
+    width: 20px;
+    height: 9px;
+    border-radius: 1px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--fg-faint) 0 1px,
+      transparent 1px 4px
+    );
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}
+
+// ---- the grid ----
+main .wrap {
+  padding-block: 20px 56px;
+}
+
+.roster {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+// Flat, ruled, square-ish: a card filed in a drawer, not a card floating over a feed.
+// Tier colour reaches the card through the hairline on the portrait mount and through
+// the tier mark in the filing strip — never as a coloured rail down the side, which
+// would make 89 cards read as 89 of the same component in six paint jobs.
+.card {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  grid-template-areas:
+    'pic body'
+    'foot foot';
+  // The filing strip sits on the baseline of the card, so the strips line up across a
+  // row however much prose the records above them happen to carry.
+  grid-template-rows: 1fr auto;
+  column-gap: 14px;
+  row-gap: 11px;
+  align-items: start;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  padding: 13px 14px 12px;
+  min-width: 0;
+  transition:
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--tc) 55%, var(--line));
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.pic {
+  grid-area: pic;
+  width: 66px;
+  height: 66px;
+
+  span {
+    font-size: var(--t-h3);
+  }
+}
+
+.c-body {
+  grid-area: body;
+  min-width: 0;
+  display: block;
+}
+
+.c-name {
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  font-weight: 700;
+  line-height: 1.16;
+  display: block;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+
+.c-epi {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--t-mid);
+  color: var(--fg-dim);
+  display: block;
+  line-height: 1.28;
+  margin-top: 2px;
+}
+
+// The dossier's own prose, so it is set in the dossier's face.
+.c-sum {
+  font-family: var(--font-display);
+  font-size: var(--t-mid);
+  line-height: 1.42;
+  color: var(--fg-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+// The filing strip: ruled off, sans, and the same shape on all 89 cards.
+.c-foot {
+  grid-area: foot;
+  display: flex;
+  gap: 8px 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 9px;
+  min-width: 0;
+}
+
+.stat {
+  flex: 1 1 150px;
+}
+
+.s-txt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+.unmet-flag {
+  font-size: var(--t-micro);
+  color: var(--fg-dim);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+  white-space: nowrap;
+  align-self: center;
+}
+
+// ---- loading, empty, error ----
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.card.skel {
+  pointer-events: none;
+}
+
+.skel-pic {
+  grid-area: pic;
+  width: 66px;
+  height: 66px;
+  border-radius: var(--radius-sm);
+  background: var(--line-soft);
+}
+
+.skel-line {
+  display: block;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--line-soft);
+
+  + .skel-line {
+    margin-top: 9px;
+  }
+
+  &.w90 {
+    width: 90%;
+  }
+
+  &.w60 {
+    width: 60%;
+  }
+
+  &.w40 {
+    width: 40%;
+  }
+
+  &.w30 {
+    width: 30%;
+  }
+}
+
+// A quiet breath so the page reads as working rather than stalled. Nothing moves when
+// the reader has asked for no motion; the bars simply sit there.
+@media (prefers-reduced-motion: no-preference) {
+  .skel-pic,
+  .skel-line {
+    animation: settle 1.5s ease-in-out infinite;
+  }
+
+  .card.skel:nth-child(even) .skel-pic,
+  .card.skel:nth-child(even) .skel-line {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes settle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+// Left-aligned, like everything else on the page: a notice pinned to the drawer,
+// not a centred announcement.
+.plate {
+  grid-column: 1 / -1;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 24px 24px 26px;
+  max-width: 62ch;
+  color: var(--fg-dim);
+
+  strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--t-h3);
+    font-weight: 700;
+    color: var(--fg);
+    margin-bottom: 7px;
+  }
+
+  p {
+    margin: 0 0 8px;
+    font-size: var(--t-mid);
+  }
+
+  em {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--fg);
+  }
+
+  .hint {
+    color: var(--fg-faint);
+    font-size: var(--t-small);
+    max-width: 52ch;
+  }
+
+  &.error {
+    border-left-color: var(--bad);
+
+    strong {
+      color: var(--bad);
+    }
+  }
+}
+
+.plate-act {
+  font: inherit;
+  font-size: var(--t-mid);
+  margin-top: 10px;
+  padding: 7px 13px;
+  cursor: pointer;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius);
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+
+  .wrap {
+    padding-block: 18px 28px;
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--t-small);
+    color: var(--fg-faint);
+    max-width: 70ch;
+  }
+
+  code {
+    font-size: var(--t-micro);
+  }
+}
+
+// ---- phone ----
+@media (max-width: 560px) {
+  // Stacked, the rail is five rows tall. Pinned to the top of a phone it would take a
+  // quarter of the screen away from the thing it is filtering, so on a phone it scrolls
+  // away with the masthead and the roster gets the glass.
+  .rail {
+    position: static;
+  }
+
+  .masthead .wrap {
+    padding-block: 20px 16px;
+  }
+
+  .searchrow {
+    flex-wrap: wrap;
+  }
+
+  .sortfield {
+    flex: 1 1 100%;
+  }
+
+  #sort {
+    width: 100%;
+  }
+
+  .railend {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tally {
+    white-space: normal;
+  }
+
+  .card {
+    grid-template-columns: 54px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .pic,
+  .skel-pic {
+    width: 54px;
+    height: 54px;
+  }
+
+  .pic span {
+    font-size: var(--t-body);
+  }
+}

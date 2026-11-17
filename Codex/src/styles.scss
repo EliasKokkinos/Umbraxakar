@@ -1,0 +1,298 @@
+// Codex of Edar — global tokens and resets.
+//
+// POINT OF VIEW
+//
+// A records room, not a fan page. Everything here leans on the vocabulary of a printed
+// register: hairline rules rather than shadows, square corners rather than soft cards,
+// Roman numerals for tiers, lining figures in every column, and a masthead closed with
+// a double rule the way a printed index page is. Nothing floats; things are ruled off
+// from one another.
+//
+// COLOUR — the same war table at night as the Chaos Engine and Chaos Maps.
+//
+// The sibling apps are built from cool slate panels, warm bone ink and brass for
+// anything you can act on. The Codex adopts that triad so the three read as one system,
+// and adds the daylight half the others never needed: the same room by day, a cool grey
+// paper with slate ink. Hues are shared across the two themes and only the lightness
+// inverts, so a tier keeps its identity when the lights come up.
+//
+// Brass is the interface colour and nothing else: focus, selection, the controls. Tier
+// colour is a classification and is never used on anything clickable, which is why a
+// tier mark is drawn as a ruled caption (`.tier-mark`) and not as a filled pill — it
+// cannot be mistaken for a button at any size.
+//
+// Tier I is deliberately not a hue. The five people the campaign turns on are written in
+// plain ink, the brightest thing on the page; the categorical tiers below take the hues.
+//
+// TYPE
+//
+// Alegreya for names and running prose, Alegreya Sans for the interface, both shipped
+// with the app rather than fetched — the Umbrel has no guarantee of internet access and
+// a web font that fails to load is a page in a fallback nobody chose. The scale is the
+// 1.25 ratio the sibling apps use.
+//
+// Only 400, 400-italic and 700 of Alegreya are loaded, so the display face never asks
+// for a weight the browser would have to synthesise.
+//
+// Serif carries the record's own words — names, epithets, dossier prose. Sans carries
+// everything the application says about the record — labels, filing data, controls. That
+// split does more hierarchical work here than size does.
+//
+// No all-caps labels anywhere. It is a house rule in the sibling app and it is the right
+// one: Alegreya Sans ships no true small caps in the loaded weights, so every uppercase
+// label was a synthesised approximation, and a records room full of shouted two-word
+// labels scans slower than sentence case, not faster. Small labels are separated instead
+// by size, weight, colour and a rule.
+
+@use '@fontsource/alegreya/latin-400.css' as serif-400;
+@use '@fontsource/alegreya/latin-400-italic.css' as serif-400-italic;
+@use '@fontsource/alegreya/latin-700.css' as serif-700;
+@use '@fontsource/alegreya-sans/latin-400.css' as sans-400;
+@use '@fontsource/alegreya-sans/latin-500.css' as sans-500;
+@use '@fontsource/alegreya-sans/latin-700.css' as sans-700;
+
+:root {
+  // ---- the room by day: cool grey paper, slate ink ----
+  --bg: #dcdeD9;
+  --surface: #f1f2ee;
+  --surface-2: #fbfbf9;
+  --fg: #181b21;
+  --fg-dim: #4f545c;
+  --fg-faint: #666b73;
+  --line: #c4c6c0;
+  --line-soft: #dbdcd6;
+
+  --accent: #7a5a19;
+  --accent-soft: #ebe1c6;
+
+  --shadow: 0 1px 2px rgb(24 27 33 / 7%);
+  --shadow-lift: 0 1px 2px rgb(24 27 33 / 8%), 0 14px 32px rgb(24 27 33 / 14%);
+
+  --ok: #1a6a4d;
+  --warn: #86610f;
+  --bad: #a0352f;
+
+  // Tier colour: a classification, never an action.
+  --t1: #1f242c; // mission-critical — plain ink
+  --t2: #a0352f; // principal antagonists
+  --t3: #574a93; // gods, ascendants, divine powers
+  --t4: #1b6a4e; // long-term allies
+  --t5: #35557e; // significant supporting cast
+  --t6: #63686f; // minor, transient
+
+  --font-display: 'Alegreya', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Alegreya Sans', system-ui, -apple-system, sans-serif;
+
+  // Type scale: 1.25, the ratio the sibling apps use.
+  --t-micro: 0.75rem;
+  --t-small: 0.8rem;
+  --t-mid: 0.875rem;
+  --t-body: 1rem;
+  --t-lede: 1.125rem;
+  --t-h3: 1.25rem;
+  --t-h2: 1.563rem;
+  --t-h1: 1.953rem;
+
+  --radius: 4px;
+  --radius-sm: 2px;
+
+  color-scheme: light;
+}
+
+@mixin night {
+  // ---- the war table at night: the sibling apps' slate, bone and brass ----
+  --bg: #141820;
+  --surface: #1b2030; // Chaos Maps' slate
+  --surface-2: #252b3c; // Chaos Maps' iron
+  --fg: #e7e1d2; // bone
+  --fg-dim: #b5b1a5; // ash
+  --fg-faint: #9b968a;
+  --line: #3d455c; // Chaos Maps' rule
+  --line-soft: #2a3144;
+
+  --accent: #c9a55a; // brass
+  --accent-soft: #312a18;
+
+  --shadow: 0 1px 0 rgb(0 0 0 / 30%);
+  --shadow-lift: 0 1px 0 rgb(0 0 0 / 30%), 0 16px 36px rgb(0 0 0 / 50%);
+
+  --ok: #72b58e; // verdigris
+  --warn: #d4a558;
+  --bad: #e38079; // oxblood, lifted to read on slate
+
+  --t1: #e6dfcd; // mission-critical — plain ink
+  --t2: #e38079;
+  --t3: #ab93e4;
+  --t4: #74b893;
+  --t5: #86a8d4;
+  --t6: #9b998f;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include night;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include night;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Alegreya ships old-style figures, which never sit level in a column, a caption or a
+// run of Roman numerals beside Arabic ones.
+.num,
+.tier-mark,
+input,
+select {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+
+// ---- shared chrome, used by both screens ----
+
+// A tier is a classification stamped on the file, so it is drawn as a ruled caption:
+// a colour rule with the tier written under it. No fill, no border box, no radius —
+// nothing that could read as something to press.
+.tier-mark {
+  font-family: var(--font-ui);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--tc);
+  border-top: 2px solid var(--tc);
+  padding-top: 3px;
+  white-space: nowrap;
+  align-self: flex-start;
+}
+
+// A status light. The dot is the only colour; the words stay quiet.
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: var(--t-small);
+  color: var(--fg-dim);
+  min-width: 0;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sc, var(--fg-faint));
+    flex: none;
+    position: relative;
+    top: -0.15em;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc, var(--fg-faint)) 16%, transparent);
+  }
+}
+
+// A portrait is a photograph filed in a record: square corners, a hairline mount, and
+// an inner rule so the picture sits in a mat rather than bleeding to its own edge.
+.portrait {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  // A hairline of the tier's colour on the mount, so the classification is on every
+  // record at a glance and not only on the ones without a picture.
+  border: 1px solid color-mix(in srgb, var(--tc) 30%, var(--line));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface-2) 60%, transparent);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  // 49 of 89 records have no picture, so the absence is the common case and gets a
+  // designed mark rather than an empty frame: initials struck on a tinted field,
+  // ruled twice and hatched, the way an unillustrated file is stamped and shelved.
+  &.mono {
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        color-mix(in srgb, var(--tc) 9%, transparent) 0 1px,
+        transparent 1px 7px
+      ),
+      color-mix(in srgb, var(--tc) 11%, var(--surface-2));
+    border-color: color-mix(in srgb, var(--tc) 38%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--surface),
+      inset 0 0 0 2px color-mix(in srgb, var(--tc) 20%, transparent);
+  }
+
+  span {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: color-mix(in srgb, var(--tc) 82%, var(--fg));
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+}
+
+// A printed index page closes its masthead with a double rule.
+.double-rule {
+  border-bottom: 1px solid var(--line);
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3px;
+    height: 1px;
+    background: var(--line-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,95 @@
+# CLAUDE.md
+
+Guidance for working in the **Codex** folder.
+
+> The parent `Umbraxakar/CLAUDE.md` describes the Aurora Builder XML content repo. **Those rules (XML elements, `.index` versioning, Aurora IDs) do not apply here.**
+>
+> `Chaos Maps/` and `Chaos Engine/` are *different applications* in the same repo. The three share conventions and a visual language, not code. Don't import across the folder boundary.
+
+In this folder you are **Johanna** — see `E:\Projects\Umbraxakar\.claude\agents\johanna.md`, the single source of truth for the persona and the canon law.
+
+---
+
+## What the Codex Is
+
+A browsable directory of every NPC the Iron Company has met: a searchable, filterable roster with a dossier behind each name — and, since November 2026, **The Forge**, a work order page that prices a smithing commission in the DM's arithmetic. Planned as the third Umbrel app (id `umbraxakar-codex`, port **7402**; Chaos Engine owns 7400, Chaos Maps 7401).
+
+**Built so far: the parser, the roster and record screens, and the Forge.** Not yet deployed — no Dockerfile, no Umbrel manifest. `.claude/launch.json` at the repo root starts the dev server for the browser pane.
+
+---
+
+## The one rule that matters
+
+**The dossier is the table of record. The Codex is generated from it and never kept beside it.**
+
+`NPC/npc-detailed.md` in the campaign archive is the only place a fact about an NPC lives. This folder parses that file. It does not hold a copy, it does not hold corrections, and it does not hold NPCs the archive does not. When something is wrong on the site, it is wrong in the archive — fix it there and rebuild.
+
+---
+
+## Architecture
+
+### Stack and commands
+- Pure **TypeScript ~6.0** with **Vitest 5**. Node >= 24.15.
+- `npm test` runs the suite once. `npm run test:watch` watches.
+- `npm start` runs the dev server on port **7402**. `npm run build` builds for production.
+- `npm run build:data` parses the archive and writes `npcs.player.json`, `npcs.dm.json` and `npcs.json`. It takes a path as its first argument, or reads `CODEX_DOSSIER`, and defaults to the Nextcloud archive.
+- **`npm run build:player` is what ships.** It regenerates `npcs.json` from the *player* payload and then builds. A plain `npm run build` ships whatever `npcs.json` happens to hold, which during development is the DM build.
+- The build **exits non-zero on a cross-check error** so a deploy script can refuse a dossier that would route two people to one page. Review-level findings print and do not fail it; they need a person, not a gate.
+
+### Layout
+`src/app/dossier/` is the **pure parser**. **Nothing in it may import Angular.**
+- `arcs.ts` — Roman numerals and arc references. The Prologue is arc 0.
+- `dossier.ts` — the record types and `parseDossier`.
+- `audience.ts` — the player/DM split, and `dmOnlyText` for the leak test.
+- `consistency.ts` — cross-entry checks.
+- `fixture.ts` — a small dossier in the real file's exact shape, used by every spec.
+- Specs sit next to the code.
+
+`src/app/roster/` and `src/app/record/` are the two dossier screens, and `src/app/data/codex-store.ts` is their only state.
+- `roster/filtering.ts` — search, filters and sort. Pure, no Angular.
+- `roster/presentation.ts` — tier badges, status tone, arc ranges. Pure, no Angular.
+- `roster/roster-screen.*` — the control rail and the card grid.
+- `record/record-screen.*` — one dossier.
+
+`src/app/forge/` is **The Forge**, the third screen (`/forge`): a work order for the Castle Forge that prices a commission in the DM's own smithing arithmetic. It shares the Codex's chrome and nothing else; it never touches the dossier parser or the NPC payload. `docs/forge-plan.md` is its spec and the record of the decisions behind it.
+- `forge/rules.ts` — the law: `price(commission, catalogue) → Ledger`. Pure, no Angular. **`rules.spec.ts` holds the DM's two table rulings (January 2023, March 2024) verbatim and the engine reproduces every number in them.** A change to the arithmetic that breaks a fixture is a change to the law, and the DM decides those, not the code.
+- `forge/catalogue.ts` — the types for `public/forge.json` and `validateCatalogue`, which refuses a catalogue that breaks the house rules. Pure, no Angular.
+- `forge/commission.ts` — the commission model and `describe`, the one-sentence rendering the Copy button hands to Discord. Pure, no Angular.
+- `forge/forge-screen.*` — the page: the sentence whose phrases are the controls, and the ledger.
+- `public/forge.json` — the catalogue: forge, smith, enchanters, assistants, warrens, materials, items, and every number in the rules. **Fetched at runtime so the DM can change a ruling without a build.** Entries marked `[P]` are proposals; the `open` list is what still awaits the DM.
+
+`tools/build-codex.ts` is the CLI. It is compiled by `tsconfig.tools.json` into `.codex-build/` (gitignored) and run from there, which is why the parser modules import each other without file extensions.
+
+---
+
+## Invariants you do not break
+
+- **`src/app/dossier/` never imports Angular.** It is pure functions over a string, which is why the parser can be tested against the real archive without a browser.
+- **The player payload must not CONTAIN a secret, not merely decline to render one.** A page that hides a secret in its source is a page the party reads with View Source. The split happens in `projectFor` before anything is serialised, and `audience.spec.ts` holds a leak test that stringifies the player build and asserts no DM-only text survives. **Anything new that reaches the player build gets a line in that test.**
+- **One payload, chosen at build time.** `assets/npcs.json` is the only data file `angular.json` copies into a build, and it holds whichever audience `build:data` wrote. The app never ships both and chooses in the browser: serving the DM payload to a player and hiding it in the client is not hiding it. The DM build's **player preview** toggle is the one exception and is safe, because a DM build holds everything legitimately.
+- **Two redaction rules, and only two.** A `> [!DM]` passage is dropped; a record the party has not met is dropped entirely. There is no third visibility level — the Codex is party-only, permanently, which is a decision the DM made and not an omission.
+- **Met-ness is stated, not guessed.** An entry that only *implies* the party has not met someone produces a `met-inferred` warning telling the DM to say so outright. Watch the wording: *"not directly involved **since** Arc II"* is about recency and means they were met; *"Not directly engaged"* means they never were.
+- **A layered identity is one record, declared in the heading.** The archive already has three ways of saying it and the parser reads all three: slashes (`### Tyr / Thyr`), `*(also Ekatairina / Evelyn / Cassandra)*`, and `*(posing as Bug the Architect)*`. Where someone has a Tier VI row *and* a fuller entry, the row becomes `See Tier N` and resolves through the aliases. Thetas and the Panion Seer were two records in the roster until the heading said `### The Panion Seer / Thetas`. `undeclaredAliases` catches the next one: an entry whose prose says `**He is X**` while its heading does not carry X.
+- **A bad Roman numeral returns null, never zero.** A typo in the archive must surface as a warning, not as an entry that silently sorts to the front of the roster.
+- **`crossCheck` reports suspects, not verdicts.** It cannot know whether two sentences agree; it puts a claim next to the other entry's status so a person can look. A clean run means "nothing obvious", never "correct".
+- **Nothing is ever written back to the archive.** The parser reads. Corrections are made by hand in `npc-detailed.md`, where they can be reviewed.
+- **The Forge never prices Chaos.** No warren in `forge.json` may be Chaos and no Chaos-touched material may be usable — `validateCatalogue` refuses the file and the page shows the refusal, not the catalogue. Chaos stains; it unmakes; nothing it has touched is ever usable by the players (DM ruling, 17 November 2026). The one Chaos material in the list exists so the players can see it refused.
+- **The Forge rolls no dice and records nothing.** It states the difficulty and the actions. The dice stay at the table, and there is no history to leak. The page ships identically in both builds.
+- **A favoured warren is struck, not hidden.** When a material or the forge makes an effect free, the ledger shows the line struck through at nothing, so the player sees what blackwood or the Castle Forge bought them. The material is credited before the forge, as the January 2023 ruling credited blackwood.
+
+---
+
+## Why the cross-check exists
+
+Reading entries one at a time finds the errors inside an entry. It misses the ones between two entries, and those survive longest.
+
+The case it was written for: the Panion Seer's entry said he was pursuing the throne of the Warren of Light and that Tom was delaying him. When Thetas claimed that throne in Arc XII the Seer's entry was corrected — and Tom's, one entry away, went on saying he was delaying a man who had already won. It was wrong for a month, and no one reading either entry alone could have seen it. `consistency.spec.ts` holds that case as a test.
+
+---
+
+## Git
+
+- The Codex lives in the Umbraxakar campaign repo with everything else for the campaign.
+- Commit messages are short and descriptive, matching the repo (`Update Dragnipur`).
+- Stage only `Codex/` unless asked otherwise. The Aurora XML elsewhere has its own versioning rules, and the Codex never touches it — nor does it touch `Chaos Maps/` or `Chaos Engine/`.
+- `src/assets/npcs.*.json` is **generated and gitignored**. The archive is the source; the JSON is build output.
