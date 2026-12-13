@@ -27,7 +27,12 @@ export type IconName =
   | 'back'
   | 'copy'
   | 'close'
-  | 'list';
+  | 'list'
+  | 'compass'
+  | 'pause'
+  | 'square'
+  | 'external'
+  | 'key';
 
 /**
  * Small line icons, drawn here so nothing is fetched: the app must work with no internet.
@@ -120,6 +125,21 @@ export type IconName =
         }
         @case ('list') {
           <path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" />
+        }
+        @case ('compass') {
+          <circle cx="8" cy="8" r="6" /><path d="m10.4 5.6-1.5 3.3-3.3 1.5 1.5-3.3z" />
+        }
+        @case ('pause') {
+          <path d="M5.5 3.5v9M10.5 3.5v9" />
+        }
+        @case ('square') {
+          <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" />
+        }
+        @case ('external') {
+          <path d="M9.5 2.5h4v4M13.5 2.5l-6 6M12 9.5v3.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-8a.5.5 0 0 1 .5-.5H7" />
+        }
+        @case ('key') {
+          <circle cx="5.5" cy="10.5" r="3" /><path d="m7.6 8.4 6-6M11.5 4.5l2 2M9.8 6.2l1.4 1.4" />
         }
       }
     </svg>

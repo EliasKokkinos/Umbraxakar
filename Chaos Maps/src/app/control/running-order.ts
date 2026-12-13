@@ -34,58 +34,68 @@ import { Icon } from '../shared/icon';
             [attr.aria-current]="scene.id === preparedId() ? 'true' : null"
           >
             <span class="n num">{{ i + 1 }}</span>
-            <span class="body">
-              <span class="title">{{ scene.title }}</span>
-              <span class="tags">
-                @if (scene.id === onAirId()) {
-                  <span class="tag tag--air">On the TV</span>
-                }
-                @if (scene.id === preparedId()) {
-                  <span class="tag tag--prep">Prepared</span>
-                }
-                @if (missing().has(scene.id)) {
-                  <span class="tag tag--bad">Not in the library</span>
-                } @else if (grid.tone !== 'ok') {
-                  <span class="tag tag--warn">{{ grid.label }}</span>
-                }
-                @if (scene.turn !== null && scene.turn !== 0) {
-                  <span class="faint num">turned {{ scene.turn }}°</span>
-                }
-              </span>
+            <span class="title">{{ scene.title }}</span>
+            <span class="tags">
+              @if (scene.turn !== null && scene.turn !== 0) {
+                <span class="faint num turned">{{ scene.turn }}°</span>
+              }
+              @if (scene.id === onAirId()) {
+                <span class="tag tag--air">On the TV</span>
+              }
+              @if (scene.id === preparedId()) {
+                <span class="tag tag--prep">Prepared</span>
+              }
+              @if (missing().has(scene.id)) {
+                <span class="tag tag--bad"><app-icon name="warn" /> Not in the library</span>
+              } @else if (grid.tone !== 'ok') {
+                <span class="tag tag--warn">{{ grid.label }}</span>
+              }
             </span>
           </button>
         </li>
       }
     </ol>
     <div class="row actions">
-      <button type="button" class="with-icon" (click)="addPrepared.emit()" [disabled]="!canAdd()">
+      <button type="button" class="with-icon ghost mini" (click)="addPrepared.emit()" [disabled]="!canAdd()">
         <app-icon name="plus" /> Add the prepared map
       </button>
       <a routerLink="/sessions" class="with-icon manage"><app-icon name="list" /> Manage</a>
     </div>
   `,
   styles: `
-    :host { display: flex; flex-direction: column; gap: 0.4rem; }
-    .scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 38vh; overflow-y: auto; }
+    :host { display: flex; flex-direction: column; gap: 8px; }
+    .panel-title { padding: 2px 8px 0; }
+    .hint { padding: 0 8px; }
+    .scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; max-height: 38vh; overflow-y: auto; }
     .scene {
+      position: relative;
       width: 100%;
-      display: flex;
-      gap: 0.5rem;
-      align-items: flex-start;
+      min-height: 34px;
+      display: grid;
+      grid-template-columns: 16px minmax(6.5rem, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
       text-align: left;
       background: transparent;
       border-color: transparent;
-      padding: 0.3rem 0.45rem;
-      &:hover { background: var(--cm-surface-2); }
-      &--prep { background: var(--cm-accent-soft); border-color: var(--cm-accent); }
-      &--air { background: var(--cm-live-soft); border-color: var(--cm-live); }
+      border-radius: 6px;
+      color: var(--text-2);
+      font-size: 13.5px;
+      &:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+      &--air { color: var(--text); }
+      &--prep, &--prep:hover:not(:disabled) { background: var(--cm-prep-bg); color: var(--text); }
+      &--prep::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 2px; background: var(--cm-prep); }
+      &--prep .n { color: var(--cm-prep); }
     }
-    .n { color: var(--cm-ink-faint); min-width: 1.1rem; font-size: var(--cm-small); padding-top: 0.1rem; }
-    .body { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
-    .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tags { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; font-size: var(--cm-small); }
-    .actions { flex-wrap: wrap; button { font-size: var(--cm-small); } }
-    .manage { font-size: var(--cm-small); color: var(--cm-ink-dim); margin-left: auto; }
+    .n { width: 16px; text-align: right; color: var(--text-3); font-size: 12px; flex: none; }
+    .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tags { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; }
+    .turned { font-size: 12px; font-weight: 400; }
+    .actions { padding: 0 2px; gap: 2px; }
+    .manage { font-size: 12.5px; color: var(--text-3); margin-left: auto; text-decoration: none; padding: 0 6px; white-space: nowrap; }
+    .manage:hover { color: var(--text); }
+    @media (max-width: 1440px) { .manage app-icon { display: none; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

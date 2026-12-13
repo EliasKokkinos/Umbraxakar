@@ -81,16 +81,31 @@ export interface SpotlightRequest {
     </details>
   `,
   styles: `
-    :host { display: flex; flex-direction: column; gap: 0.55rem; }
-    .spot { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.5rem; border: 1px solid var(--cm-accent); border-radius: var(--cm-radius); background: var(--cm-surface-2); }
-    .spot__who { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.5rem; align-items: start; }
-    .check { display: flex; gap: 0.35rem; align-items: center; color: var(--cm-ink); }
-    .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
-    .person { width: 100%; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.25rem; background: transparent; }
-    .person--on { background: var(--cm-accent-soft); border-color: var(--cm-accent); }
-    .name { font-size: var(--cm-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
-    .add summary { cursor: pointer; color: var(--cm-ink-dim); font-size: var(--cm-small); }
-    .add form { margin-top: 0.4rem; }
+    :host { display: flex; flex-direction: column; gap: 8px; }
+    .spot { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-elev); }
+    .spot__who { display: grid; grid-template-columns: 66px 1fr; gap: 10px; align-items: start; }
+    .spot__who .thumb { aspect-ratio: 3 / 4; border-radius: 8px; }
+    .spot .row button { flex: 1; min-height: 28px; padding: 0 9px; font-size: 12.5px; }
+    .spot input:not([type='checkbox']) { min-height: 28px; font-size: 12.5px; padding: 0 8px; }
+    .check { display: flex; gap: 8px; align-items: center; }
+    .people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+    .person {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 5px 8px;
+      background: transparent;
+      border-color: transparent;
+      border-radius: 6px;
+      color: var(--text-2);
+      font-size: 13.5px;
+      &:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+      .thumb { width: 28px; height: 36px; aspect-ratio: auto; border-radius: 5px; flex: none; }
+    }
+    .person--on, .person--on:hover:not(:disabled) { background: var(--bg-active); color: var(--text); }
+    .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+    .add summary { cursor: pointer; color: var(--text-2); font-size: 12.5px; font-weight: 500; padding: 4px 8px; }
+    .add form { margin-top: 6px; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

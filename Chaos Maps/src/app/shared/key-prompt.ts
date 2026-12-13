@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { DataStore } from '../data/store';
+import { Icon } from './icon';
 
 /**
  * Asks for the DM key, once per browser.
@@ -9,10 +10,11 @@ import { DataStore } from '../data/store';
  */
 @Component({
   selector: 'app-key-prompt',
+  imports: [Icon],
   template: `
     <div class="dialog-backdrop">
       <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="key-title" (submit)="unlock($event)">
-        <h2 id="key-title">The DM key</h2>
+        <h2 id="key-title"><span class="brand-mark key"><app-icon name="key" /></span>The DM key</h2>
         <p class="dim">
           This Umbrel keeps your sessions, notes and portraits behind a key, so a player on the
           same network cannot read them. Enter it once and this browser will remember it.
@@ -29,8 +31,8 @@ import { DataStore } from '../data/store';
           unless a DM_KEY was set for the app.
         </p>
         <div class="row">
+          <button type="button" class="ghost" (click)="later.emit()">Not now</button>
           <button type="submit" class="btn-primary" [disabled]="busy()">Unlock</button>
-          <button type="button" (click)="later.emit()">Not now</button>
         </div>
       </form>
     </div>

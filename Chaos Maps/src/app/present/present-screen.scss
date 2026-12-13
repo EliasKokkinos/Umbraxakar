@@ -3,7 +3,7 @@
   display: block;
   width: 100vw;
   height: 100vh;
-  background: var(--cm-void);
+  background: var(--night-stage);
   // A mouse pointer parked on the TV is the commonest blemish on a presentation screen.
   cursor: none;
   overflow: hidden;
@@ -49,6 +49,6 @@
   }
 
   &--black {
-    background: var(--cm-void);
+    background: var(--night-stage);
   }
 }

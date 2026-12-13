@@ -14,13 +14,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   selector: 'app-hold-card',
   template: `
     <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
-      <g fill="none" stroke="#7a6a45" stroke-width="1.6">
+      <g fill="none" stroke="#8b8b94" stroke-width="1.5">
         <circle cx="50" cy="50" r="44" />
         <circle cx="50" cy="50" r="36" stroke-width="0.8" />
         @for (a of arms; track a) {
           <path d="M50 50 L50 18 M46 23 L50 16 L54 23" [attr.transform]="'rotate(' + a + ' 50 50)'" />
         }
-        <circle cx="50" cy="50" r="7" fill="#0b0d12" />
+        <circle cx="50" cy="50" r="7" fill="#000" />
       </g>
     </svg>
     <span class="title">Book of the Fallen</span>
@@ -36,26 +36,33 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       display: grid;
       place-items: center;
       align-content: center;
-      gap: 4cqh;
-      background: radial-gradient(ellipse at 50% 45%, #141824 0%, #000 70%);
+      // Not 4cqh: a host's own container units resolve against its ancestors, so in the
+      // small program monitor the gap came out at 4% of the window. A percentage of the
+      // host's own height is the same thing on the TV and right in the monitor.
+      row-gap: 4%;
+      background: radial-gradient(ellipse at 50% 45%, #141417 0%, #000 70%);
       pointer-events: none;
     }
     .mark {
       width: 20cqh;
       height: 20cqh;
     }
+    // The campaign's voice: one of the two places Alegreya appears, both on the TV. Kept a
+    // step below full white, because this card can sit on the TV for an hour in a dim room.
     .title {
-      font-family: var(--cm-serif);
-      font-weight: 700;
-      font-size: 6cqh;
-      color: #8f8a7e;
-      letter-spacing: 0.02em;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 7cqh;
+      line-height: 1;
+      color: var(--night-text-2);
+      letter-spacing: 0.01em;
     }
     .line {
-      font-family: var(--cm-serif);
-      font-weight: 500;
-      font-size: 4.2cqh;
-      color: #6f6b62;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 3.8cqh;
+      color: var(--night-mark);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

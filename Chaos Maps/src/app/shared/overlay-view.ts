@@ -60,7 +60,7 @@ const NO_GRID: GridSpec = { ...DEFAULT_GRID, visible: false };
     .handout {
       position: absolute;
       inset: 0;
-      background: #000;
+      background: var(--night-stage);
       display: grid;
       app-map-stage { width: 100%; height: 100%; min-width: 0; min-height: 0; }
     }
@@ -68,7 +68,7 @@ const NO_GRID: GridSpec = { ...DEFAULT_GRID, visible: false };
       position: absolute;
       inset: 0;
       margin: 0;
-      background: radial-gradient(ellipse at center, #11141b 0%, #000 75%);
+      background: radial-gradient(ellipse at center, #121215 0%, #000 75%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -95,11 +95,11 @@ const NO_GRID: GridSpec = { ...DEFAULT_GRID, visible: false };
       align-items: center;
       gap: 0.8cqh;
       text-align: center;
-      color: #e7e1d2;
-      font-family: var(--cm-serif);
+      color: var(--night-text);
+      font-family: var(--serif); // a named portrait is the TV's other title card
     }
-    .name { font-size: 7cqh; line-height: 1.05; font-weight: 700; }
-    .line { font-size: 3.4cqh; color: #b9b2a2; font-style: italic; }
+    .name { font-size: 7cqh; line-height: 1.05; font-weight: 500; }
+    .line { font-size: 3.4cqh; color: var(--night-text-2); font-style: italic; font-weight: 400; }
     .portrait--beside .name { font-size: 5.5cqh; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

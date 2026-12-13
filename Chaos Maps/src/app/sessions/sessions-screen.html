@@ -2,10 +2,11 @@
 @let dark = theme.theme() === 'dark';
 
 <header class="bar">
-  <h1 class="brand">Chaos Maps</h1>
-  <a routerLink="/control"><app-icon name="back" /> Back to the table</a>
-  <span class="dim">·</span>
-  <b>Sessions</b>
+  <h1 class="brand"><span class="brand-mark"><app-icon name="compass" /></span>Chaos Maps</h1>
+  <span class="vr"></span>
+  <a routerLink="/control"><app-icon name="back" /> The table</a>
+  <span class="faint">/</span>
+  <b class="crumb">Sessions</b>
   <span class="spacer"></span>
   <span class="saved" [class.saved--bad]="!!store.error()">
     @if (!store.error()) {
@@ -13,6 +14,7 @@
     }
     {{ savedLine() }}
   </span>
+  <span class="vr"></span>
   <button
     type="button"
     class="icon-btn"
@@ -83,7 +85,7 @@
           Stored on <b>the Umbrel</b>, in the Chaos Maps app's own folder. Every browser on this
           address sees the same sessions.
         </p>
-        <button type="button" class="mini" (click)="bringGrids()">Copy this browser's grids to the Umbrel</button>
+        <button type="button" class="mini ghost bring" (click)="bringGrids()">Copy this browser's grids to the Umbrel</button>
       } @else {
         <p class="hint">
           Stored in <b>this browser</b> only. Export to keep a copy, or to move everything to the
@@ -192,8 +194,8 @@
               @let g = grid(x.map);
               <div class="tr" role="row" tabindex="0" [class.tr--resume]="x.id === s.resume.sceneId" (keydown)="rowKey($event, i)">
                 <span class="order-cell" role="cell">
-                  <button type="button" class="mini icon" (click)="move(i, -1)" [disabled]="first" aria-label="Move up"><app-icon name="up" /></button>
-                  <button type="button" class="mini icon" (click)="move(i, 1)" [disabled]="last" aria-label="Move down"><app-icon name="down" /></button>
+                  <button type="button" class="icon-btn small" (click)="move(i, -1)" [disabled]="first" aria-label="Move up"><app-icon name="up" /></button>
+                  <button type="button" class="icon-btn small" (click)="move(i, 1)" [disabled]="last" aria-label="Move down"><app-icon name="down" /></button>
                   <span class="num faint">{{ i + 1 }}</span>
                 </span>
                 <span class="scene-cell" role="cell">
@@ -224,7 +226,7 @@
                     <span class="tag tag--prep">Resume</span>
                   }
                 </span>
-                <span role="cell"><button type="button" class="mini" (click)="remove(x.id)">Remove</button></span>
+                <span role="cell"><button type="button" class="mini ghost" (click)="remove(x.id)">Remove</button></span>
               </div>
             } @empty {
               <p class="hint empty">No scenes yet. Add maps from the library here, or from the table with <b>Add the prepared map</b>.</p>

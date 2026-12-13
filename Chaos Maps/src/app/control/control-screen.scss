@@ -1,5 +1,5 @@
 // Flex, not grid rows: the notice is conditional, and a fixed row template would put the
-// work area in the wrong row whenever there is nothing to report. Shared chrome (bar, tags,
+// work area in the wrong row whenever there is nothing to report. Shared chrome (bar, pills,
 // sections, fields) lives in styles.scss so this sheet stays inside its budget.
 :host {
   display: flex;
@@ -8,39 +8,42 @@
   overflow: hidden;
 }
 
-.session-pick { max-width: 15rem; }
+.session-pick { max-width: 16rem; border-color: transparent; background-color: transparent; font-weight: 500; }
+.session-pick:hover { background-color: var(--bg-hover); }
 
+// Neutral with a green dot: "connected" must never read as the teal of Prepared.
 .tv-status {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: var(--cm-small);
-  padding: 0.2rem 0.6rem;
-  border: 1px solid var(--cm-rule);
-  border-radius: 999px;
-  color: var(--cm-ink-dim);
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px 0 9px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--bg-active);
   white-space: nowrap;
+
+  &--off { background: none; border: 1px dashed var(--border-strong); color: var(--text-3); }
 }
 
 .dot {
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex: none;
   background: var(--cm-ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cm-ok) 22%, transparent);
 
-  &--off { background: var(--cm-ink-faint); box-shadow: none; }
-  &--live { background: var(--cm-live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cm-live) 25%, transparent); }
+  &--off { display: none; }
+  &--live { background: var(--cm-live); }
 }
 
 // ---- the three columns ----
-// The side columns scale with the window so the centre keeps room for the send bar on a
-// 1280 px laptop and still gets the most of a wide screen.
 .work {
   flex: 1;
   display: grid;
-  grid-template-columns: clamp(220px, 18vw, 19rem) minmax(0, 1fr) clamp(250px, 20vw, 21rem);
+  grid-template-columns: clamp(260px, 19vw, 300px) minmax(0, 1fr) clamp(280px, 20vw, 312px);
   min-height: 0;
 }
 
@@ -49,35 +52,45 @@
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
-  background: var(--cm-surface);
+  background: var(--bg);
 }
 
-.left { border-right: 1px solid var(--cm-rule); }
-.block { padding: 0.6rem; border-bottom: 1px solid var(--cm-rule); }
-.inspector { border-left: 1px solid var(--cm-rule); }
+.left { border-right: 1px solid var(--border); }
+.block { padding: 12px 10px 10px; border-bottom: 1px solid var(--border); }
+.left > .hint.block { padding: 14px 18px; }
+.inspector { border-left: 1px solid var(--border); }
 
+// The library tabs are an Olympus segmented control.
 .tabs {
   display: flex;
-  border-bottom: 1px solid var(--cm-rule);
+  margin: 12px 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-elev);
 
   button {
     flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.3rem;
+    min-width: 0;
+    min-height: 30px;
+    padding: 0 6px;
+    gap: 6px;
     border: 0;
-    border-bottom: 2px solid transparent;
     border-radius: 0;
-    background: transparent;
-    font-size: var(--cm-small);
-    padding: 0.45rem 0.2rem;
+    background: none;
+    color: var(--text-3);
+    font-size: 12.5px;
+
+    & + button { border-left: 1px solid var(--border); }
+    &:hover { color: var(--text-2); background: none; }
+    .faint { font-size: 11.5px; }
   }
 
-  [aria-selected='true'] { border-bottom-color: var(--cm-accent); color: var(--cm-accent-ink); }
+  [aria-selected='true'] { background: var(--bg-active); color: var(--text); }
 }
 
-.tabpanel { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem; flex: 1; }
+.tabpanel { display: flex; flex-direction: column; gap: 8px; padding: 10px; flex: 1; }
+.tabpanel > .hint { margin: 0 4px; }
 
 .maplist {
   list-style: none;
@@ -85,64 +98,91 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 
   &__item {
     width: 100%;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1px;
+    min-height: 0;
     text-align: left;
     background: transparent;
     border-color: transparent;
-    padding: 0.3rem 0.45rem;
+    padding: 6px 10px;
+    border-radius: 6px;
 
-    &:hover { background: var(--cm-surface-2); }
-    &--on { background: var(--cm-accent-soft); border-color: var(--cm-accent); }
-    &--air:not(.maplist__item--on) { border-color: var(--cm-live); }
+    &:hover:not(:disabled) { background: var(--bg-hover); }
+    &--on, &--on:hover:not(:disabled) { background: var(--bg-active); }
   }
 
-  &__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  &__sub { display: flex; gap: 0.35rem; align-items: center; color: var(--cm-ink-faint); font-size: var(--cm-small); }
+  &__name { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__sub { display: flex; gap: 6px; align-items: center; color: var(--text-3); font-size: 12px; font-weight: 400; }
+  .tag { height: 18px; font-size: 11px; }
 }
+
+.change { align-self: flex-start; }
 
 .picker {
   margin-top: auto;
-  padding-top: 0.5rem;
+  padding: 8px 4px 0;
   display: block;
+  font-size: 12px;
+  color: var(--text-3);
 
-  input { display: block; margin-top: 0.25rem; width: 100%; }
+  input { display: block; margin-top: 4px; width: 100%; font-size: 12px; }
 }
 
 // ---- centre ----
 .centre {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 10px;
   min-width: 0;
   min-height: 0;
-  padding: 0.6rem 0.9rem;
-  background: var(--cm-bg);
+  padding: 14px 20px;
+  background: var(--bg);
   container: centre / inline-size;
 }
 
 .mon-head {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 10px;
+  min-height: 32px;
 
-  h2 { font-family: var(--cm-sans); font-size: var(--cm-small); }
-  .what { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--cm-small); color: var(--cm-ink-dim); }
+  // "Prepared" is the state pill itself.
+  h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 26px;
+    padding: 0 10px 0 9px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--cm-prep);
+    background: var(--cm-prep-bg);
+    flex: none;
+
+    &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  }
+
+  .what { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .what .faint { font-size: 13px; font-weight: 400; letter-spacing: 0; }
 }
 
 .tools {
   display: flex;
-  gap: 0.3rem;
+  gap: 4px;
   align-items: center;
   flex: none;
 
-  button { display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--cm-small); padding: 0.28rem 0.5rem; }
+  > button:not(.icon-btn) { min-height: 28px; padding: 0 9px; font-size: 12.5px; }
 }
 
-.sep { width: 1px; height: 22px; background: var(--cm-rule); margin: 0 0.15rem; }
+.sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
 
 // The monitor takes the TV's own shape and the largest size that fits.
 .monitor-wrap {
@@ -155,93 +195,98 @@
 
 .monitor {
   position: relative;
-  width: min(100cqw, calc(100cqh * var(--ratio)));
+  width: min(100cqw - 12px, calc((100cqh - 12px) * var(--ratio)));
   aspect-ratio: var(--ratio);
-  background: var(--cm-void);
-  border: 2px solid var(--cm-accent);
-  border-radius: 3px;
+  background: var(--night-stage);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--cm-prep), 0 0 0 6px var(--cm-prep-bg);
   overflow: hidden;
   display: grid;
 
-  &--empty { border-style: dashed; border-color: var(--cm-rule-strong); }
+  &--empty { box-shadow: none; outline: 1px dashed var(--border-strong); outline-offset: -1px; }
   app-map-stage { width: 100%; height: 100%; min-width: 0; min-height: 0; }
 }
 
-.label-tab {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 0.05rem 0.5rem;
-  background: var(--cm-accent);
-  color: var(--cm-on-accent);
-  border-bottom-right-radius: 3px;
-
-  &--live { background: var(--cm-live); color: #fff; }
-}
-
-// Over the map, so always in the stage's night colours.
+// Plates over the stage are night-coloured in both themes.
+.label-tab,
 .hud {
   position: absolute;
-  left: 0.5rem;
-  bottom: 0.5rem;
   z-index: 3;
-  font-size: 0.85rem;
-  color: #e7e1d2;
-  background: rgb(16 18 24 / 78%);
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: var(--cm-radius);
-  padding: 0.15rem 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--night-plate);
+  color: var(--night-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.label-tab {
+  top: 10px;
+  left: 10px;
+
+  &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--cm-prep); }
+  &--live { top: 6px; left: 6px; height: 20px; padding: 0 7px; gap: 5px; font-size: 11px; border-radius: 5px; }
+  &--live::before { background: var(--cm-live); width: 6px; height: 6px; }
+}
+
+.hud {
+  left: 10px;
+  bottom: 10px;
+  color: var(--night-text-2);
 
   &:empty { display: none; }
 }
 
-.dropzone { margin: 0; display: grid; place-items: center; color: #a39e92; }
+.dropzone { margin: 0; display: grid; place-items: center; color: var(--night-text-2); }
 
 .under {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  font-size: var(--cm-small);
-  color: var(--cm-ink-faint);
+  gap: 16px;
+  font-size: 12.5px;
+  color: var(--text-3);
 
-  b { color: var(--cm-ink-dim); font-weight: 500; }
+  b { color: var(--text-2); font-weight: 500; }
+  .num { white-space: nowrap; }
 }
 
 .calibrate {
   position: absolute;
   left: 50%;
-  bottom: 1.2rem;
+  bottom: 18px;
   z-index: 4;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--cm-surface);
-  border: 1px solid var(--cm-accent);
-  border-radius: var(--cm-radius);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 
-  label { color: var(--cm-ink); font-size: var(--cm-body); }
+  label { color: var(--text); font-size: 13px; }
   input { width: 4.5rem; }
 }
 
 // ---- the send bar ----
-// Three columns on a wide centre; on a narrow one (a 1280–1440 px laptop) the layers drop
-// to a row of their own, so nothing ever runs over the Send button.
+// Three columns on a wide centre; on a narrow one the layers drop to a row of their own, so
+// nothing ever runs over the Send button.
 .sendbar {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(16rem, auto);
+  grid-template-columns: auto minmax(0, 1fr) minmax(17rem, auto);
   grid-template-areas: 'program layers send';
-  gap: 0.6rem 0.9rem;
+  gap: 10px 16px;
   align-items: center;
-  padding: 0.55rem 0.65rem;
-  background: var(--cm-surface);
-  border: 1px solid var(--cm-rule);
-  border-radius: var(--cm-radius);
+  padding: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
 @container centre (width < 900px) {
@@ -255,93 +300,102 @@
   .layers {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 0.3rem 1.2rem;
-    padding-top: 0.45rem;
-    border-top: 1px solid var(--cm-rule);
+    gap: 4px 20px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
   }
 }
 
-.program { grid-area: program; display: flex; gap: 0.6rem; align-items: center; min-width: 0; }
+.program { grid-area: program; display: flex; gap: 12px; align-items: center; min-width: 0; }
 
 .pmon {
   position: relative;
-  width: 200px;
+  width: 208px;
   flex: none;
   aspect-ratio: var(--ratio);
-  background: var(--cm-void);
-  border: 2px solid var(--cm-live);
-  border-radius: 3px;
+  background: var(--night-stage);
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--cm-live);
   overflow: hidden;
   display: grid;
 
   app-map-stage { width: 100%; height: 100%; min-width: 0; min-height: 0; }
-  &__black { position: absolute; inset: 0; background: var(--cm-void); }
+  &__black { position: absolute; inset: 0; background: var(--night-stage); }
 }
 
 .pinfo {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  font-size: var(--cm-small);
+  gap: 2px;
+  font-size: 12.5px;
   min-width: 0;
-  max-width: 10rem;
+  max-width: 11rem;
 
-  b { display: flex; align-items: center; gap: 0.4rem; color: var(--cm-live); }
+  b { display: flex; align-items: center; gap: 7px; color: var(--cm-live); font-size: 12px; font-weight: 500; }
+  .dim { color: var(--text); font-size: 13.5px; font-weight: 600; }
   span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
-.layers { grid-area: layers; display: flex; flex-direction: column; gap: 0.3rem; font-size: var(--cm-small); min-width: 0; }
+.layers { grid-area: layers; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; min-width: 0; }
 
 .layer {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 8px;
   min-width: 0;
-  color: var(--cm-ink-dim);
+  min-height: 22px;
+  color: var(--text-3);
 
-  b { color: var(--cm-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  b { color: var(--text-2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini { min-height: 22px; padding: 0 7px; font-size: 11.5px; gap: 5px; }
 }
 
-.mini { font-size: 0.8rem; padding: 0.05rem 0.35rem; white-space: nowrap; flex: none; }
+.send {
+  grid-area: send;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
 
-.send { grid-area: send; display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-end; min-width: 0; }
-.send__row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.send__row { display: flex; gap: 8px; align-items: stretch; }
+.send__row .seg button { min-height: 38px; }
 
 .state {
-  font-size: var(--cm-small);
-  color: var(--cm-ink-faint);
-  text-align: right;
+  font-size: 12.5px;
+  color: var(--text-3);
 
-  &--pending { color: var(--cm-accent-ink); }
+  &--pending { color: var(--text-2); display: flex; align-items: center; gap: 7px; }
+  &--pending::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--cm-prep); flex: none; }
 }
 
+// The one action that has to be found without looking: Olympus's button, taller.
 .btn-send {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 1rem;
-  font-size: var(--cm-body);
-  font-weight: 700;
-  background: var(--cm-accent);
-  color: var(--cm-on-accent);
-  border-color: var(--cm-accent);
-
-  kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--cm-on-accent) 45%, transparent); }
-  &:disabled { background: var(--cm-surface-2); color: var(--cm-ink-faint); border-color: var(--cm-rule-strong); }
+  flex: 1;
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
+  border-radius: 9px;
 }
 
 .will {
-  font-size: var(--cm-small);
-  color: var(--cm-ink-dim);
-  text-align: right;
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.4;
   max-width: 22rem;
 
-  b { color: var(--cm-ink); font-weight: 500; }
+  b { color: var(--text-2); font-weight: 500; }
 }
 
 // ---- inspector ----
-.size-input { width: 5.4rem; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
-.forget { align-self: flex-start; font-size: var(--cm-small); }
-.row button { padding: 0.2rem 0.5rem; }
-textarea { resize: vertical; width: 100%; }
+.size-input { width: 84px; flex: none; text-align: right; font-family: var(--mono); font-size: 12px; min-height: 28px !important; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.two button, .row button { min-height: 28px; padding: 0 8px; font-size: 12.5px; }
+.inspector .seg button { min-height: 26px; font-size: 12px; }
+.forget { align-self: flex-start; margin-left: -9px; }
+
+@media (max-width: 1440px) {
+  .tabs app-icon { display: none; }
+}

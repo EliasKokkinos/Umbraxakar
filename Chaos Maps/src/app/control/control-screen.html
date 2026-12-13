@@ -8,7 +8,8 @@
 @let prepared = !!src || !!h;
 
 <header class="bar">
-  <h1 class="brand">Chaos Maps</h1>
+  <h1 class="brand"><span class="brand-mark"><app-icon name="compass" /></span>Chaos Maps</h1>
+  <span class="vr"></span>
   <label class="visually-hidden" for="session-pick">Session</label>
   <select id="session-pick" class="session-pick" [value]="current?.id ?? ''" (change)="chooseSession($any($event.target).value)">
     <option value="">No session</option>
@@ -29,22 +30,23 @@
 
   @if (connected()) {
     <span class="tv-status" role="status" title="A TV window is listening on this address">
-      <span class="dot"></span>TV connected <span class="faint num">{{ tvLabel() }}</span>
+      <span class="dot"></span>TV connected <span class="faint num tv-res">{{ tvLabel() }}</span>
     </span>
   } @else {
     <span class="tv-status tv-status--off" role="status"><span class="dot dot--off"></span>No TV window</span>
   }
-  <button type="button" (click)="openPresentWindow()">Open the TV window</button>
+  <button type="button" class="with-icon" (click)="openPresentWindow()"><app-icon name="external" /> Open the TV window</button>
 
   <div class="seg" role="group" aria-label="Hold the TV">
     <button type="button" [attr.aria-pressed]="mode === 'hold'" (click)="pressHold('hold')" title="Show the hold screen">
-      Hold <kbd>H</kbd>
+      <app-icon name="pause" /> Hold <kbd>H</kbd>
     </button>
     <button type="button" [attr.aria-pressed]="mode === 'black'" (click)="pressHold('black')" title="Black out the TV">
-      Black <kbd>B</kbd>
+      <app-icon name="square" /> Black <kbd>B</kbd>
     </button>
   </div>
 
+  <span class="vr"></span>
   @let dark = theme.theme() === 'dark';
   <button
     type="button"
@@ -198,7 +200,7 @@
               }
             </ul>
             @if (canBrowseForFolder) {
-              <button type="button" (click)="chooseFolder()">Choose a different folder</button>
+              <button type="button" class="ghost mini change" (click)="chooseFolder()">Choose a different folder</button>
             } @else {
               <p class="hint">Drag a different folder in to change the library.</p>
             }
@@ -232,19 +234,21 @@
         }
       </span>
       <div class="tools">
-        <button type="button" (click)="turnBy(-1)" [disabled]="!prepared" title="Turn a quarter left (Shift+R)" aria-label="Turn a quarter left">
+        <button type="button" class="icon-btn" (click)="turnBy(-1)" [disabled]="!prepared" title="Turn a quarter left (Shift+R)" aria-label="Turn a quarter left">
           <app-icon name="turn-left" />
         </button>
-        <button type="button" (click)="turnBy(1)" [disabled]="!prepared" title="Turn a quarter right (R)" aria-label="Turn a quarter right">
+        <button type="button" class="icon-btn" (click)="turnBy(1)" [disabled]="!prepared" title="Turn a quarter right (R)" aria-label="Turn a quarter right">
           <app-icon name="turn-right" />
         </button>
         <span class="sep"></span>
-        <button type="button" [attr.aria-pressed]="frame().mode === 'whole'" (click)="wholeMap()" [disabled]="!prepared" title="Whole map (F)">
-          <app-icon name="fit" /> Whole
-        </button>
-        <button type="button" [attr.aria-pressed]="frame().mode === 'fill'" (click)="fillScreen()" [disabled]="!prepared" title="Fill the screen">
-          <app-icon name="fill" /> Fill
-        </button>
+        <div class="seg" role="group" aria-label="Framing">
+          <button type="button" [attr.aria-pressed]="frame().mode === 'whole'" (click)="wholeMap()" [disabled]="!prepared" title="Whole map (F)">
+            <app-icon name="fit" /> Whole
+          </button>
+          <button type="button" [attr.aria-pressed]="frame().mode === 'fill'" (click)="fillScreen()" [disabled]="!prepared" title="Fill the screen">
+            <app-icon name="fill" /> Fill
+          </button>
+        </div>
         <span class="sep"></span>
         <button type="button" [attr.aria-pressed]="!!src && !h && s.visible" (click)="toggleVisible()" [disabled]="!src || !!h" title="Show or hide the grid (G)">
           <app-icon name="grid" /> Grid
@@ -351,7 +355,7 @@
 
       <div class="layers" aria-label="What is on the TV, top to bottom">
         <span class="layer">
-          <app-icon name="tv" /> Hold
+          <app-icon name="pause" /> Hold
           <b>{{ mode === 'off' ? 'off' : mode === 'hold' ? 'the hold screen' : 'black' }}</b>
         </span>
         <span class="layer">
@@ -512,7 +516,7 @@
             }
           </div>
 
-          <button type="button" class="forget" (click)="forgetGrid()" title="Back to the filename's hint. The map's turn is kept.">
+          <button type="button" class="forget ghost mini" (click)="forgetGrid()" title="Back to the filename's hint. The map's turn is kept.">
             Forget this map's grid
           </button>
         </section>

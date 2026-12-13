@@ -103,6 +103,8 @@ export class SessionsScreen {
   });
 
   constructor() {
+    // Opened directly (a bookmark, a reload), the page still carries index.html's dark default.
+    this.theme.start();
     void this.library.ensure();
   }
 
