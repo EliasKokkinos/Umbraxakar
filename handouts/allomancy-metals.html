@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allomantic Metals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Allomancer's Field Book.
+   Identity: ash and mist over the Allomantic table. The 4x4 table is the hero and the map; everything
+   else is quiet. Colour carries meaning only: blue = bonus action, oxblood = reaction, soot = action,
+   brass = what a burn costs. Rules match core/rogue-mistborn.xml 1.1.0, core/spells.xml 1.1.0 and the
+   Mistborn feat in core/feats.xml. */
+:root {
+  --ash: #f1f2f2;        /* page */
+  --vellum: #ffffff;     /* sheet */
+  --soot: #1b1e24;       /* ink */
+  --cinder: #50575f;     /* secondary ink */
+  --seam: #c4c9cc;       /* rules */
+  --seam-soft: #e2e5e5;
+  --line: #27509c;       /* bonus action, links */
+  --blood: #8e2b25;      /* reaction */
+  --brass: #7a5c14;      /* cost */
+  --mist: rgba(255, 255, 255, 0.75);
+  --on-fill: #ffffff;
+  --serif: "Alegreya", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ash: #101317; --vellum: #191d23; --soot: #e7e9eb; --cinder: #a6aeb8; --seam: #353c45; --seam-soft: #252b33;
+    --line: #93b3ec; --blood: #ec9a90; --brass: #dcbc69; --mist: rgba(150, 170, 200, 0.08); --on-fill: #11141a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ash: #101317; --vellum: #191d23; --soot: #e7e9eb; --cinder: #a6aeb8; --seam: #353c45; --seam-soft: #252b33;
+  --line: #93b3ec; --blood: #ec9a90; --brass: #dcbc69; --mist: rgba(150, 170, 200, 0.08); --on-fill: #11141a;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--ash); color: var(--soot);
+  font: 400 1rem/1.5 var(--sans); font-variant-numeric: lining-nums;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+b, strong { font-weight: 700; }
+a { color: var(--line); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible + span, summary:focus-visible {
+  outline: 2px solid var(--line); outline-offset: 2px; border-radius: 2px;
+}
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[id] { scroll-margin-top: 16px; }
+[hidden] { display: none !important; }
+
+/* ---------- frame ---------- */
+.frame { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0 28px; padding: 24px 20px 48px; }
+.rail { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; padding: 4px 6px 12px 0; font-size: 0.9rem; }
+.rail nav > p { font-family: var(--serif); font-weight: 700; font-size: 0.95rem; margin: 14px 0 4px; color: var(--cinder); }
+.rail nav > p:first-child { margin-top: 0; }
+.rail a { display: flex; align-items: center; gap: 8px; padding: 3px 6px; margin-left: -6px; border-radius: 4px; color: var(--soot); text-decoration: none; }
+.rail a:hover { background: var(--seam-soft); }
+.rail .disc { width: 12px; height: 12px; }
+.rail a.locked { color: var(--cinder); }
+.rail a.locked .disc { filter: grayscale(1); opacity: 0.55; }
+main { min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+.sheet { background: var(--vellum); border: 1px solid var(--seam); border-radius: 3px; padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; overflow: hidden; gap: 22px;
+  background:
+    radial-gradient(60% 55% at 12% 0%, var(--mist), transparent 70%),
+    radial-gradient(45% 50% at 95% 100%, var(--mist), transparent 70%),
+    var(--vellum); }
+.masthead { display: flex; flex-direction: column; gap: 16px; }
+.masthead h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(2.1rem, 4.6vw, 3.3rem); line-height: 1; letter-spacing: -0.02em; }
+.masthead .lede { margin-top: 10px; max-width: 58ch; color: var(--cinder); font-size: 1.02rem; }
+.settings { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: flex-end; }
+.seg { border: 0; padding: 0; margin: 0; min-width: 0; }
+.seg legend { font-size: 0.82rem; color: var(--cinder); padding: 0; margin-bottom: 4px; }
+.seg .seg-row { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--seam); border-radius: 6px; overflow: hidden; background: var(--ash); }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; padding: 5px 11px; font-size: 0.86rem; font-weight: 500; border-left: 1px solid var(--seam); }
+.seg label:first-child span { border-left: 0; }
+.seg input:checked + span { background: var(--soot); color: var(--vellum); }
+.seg-note { font-size: 0.84rem; color: var(--cinder); max-width: 48ch; flex: 1 1 220px; align-self: center; }
+
+/* the Allomantic table */
+.atable-wrap { overflow-x: auto; container-type: inline-size; }
+@container (max-width: 820px) {
+  .cell { grid-template-columns: minmax(0, 1fr); gap: 3px; align-content: start; }
+  .cell .disc { grid-row: auto; width: 26px; height: 26px; }
+}
+table.allo { width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed; }
+table.allo caption { text-align: left; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; padding: 0 0 4px; }
+table.allo caption span { font-family: var(--sans); font-weight: 400; font-size: 0.9rem; color: var(--cinder); }
+table.allo th { font-weight: 500; font-size: 0.86rem; color: var(--cinder); }
+table.allo thead th { text-align: center; padding: 0 0 2px; }
+table.allo thead tr:first-child th { font-family: var(--serif); font-weight: 700; font-size: 1rem; color: var(--soot); border-bottom: 2px solid var(--seam); }
+table.allo col.rowhead { width: 112px; }
+table.allo tbody th { text-align: right; padding-right: 8px; font-family: var(--serif); font-weight: 700; font-size: 1rem; color: var(--soot); }
+table.allo tbody th small { display: block; font-family: var(--sans); font-weight: 400; font-size: 0.78rem; color: var(--cinder); }
+table.allo td { padding: 0; }
+.cell { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 0 10px; align-items: center;
+  height: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid var(--seam); border-radius: 4px; background: var(--vellum);
+  color: var(--soot); text-decoration: none; position: relative; }
+.cell:hover { border-color: var(--soot); }
+.cell .disc { grid-row: 1 / span 3; width: 34px; height: 34px; }
+.cell .nm { font-family: var(--serif); font-weight: 700; font-size: 1.12rem; line-height: 1.15; }
+.cell .ms { font-size: 0.82rem; color: var(--cinder); line-height: 1.2; }
+.cell .lv { font-size: 0.78rem; color: var(--brass); font-weight: 500; line-height: 1.3; }
+.cell.locked { border-style: dashed; background: transparent; }
+.cell.locked .disc { filter: grayscale(1); opacity: 0.5; }
+.cell.locked .lv::after { content: ", Con save first"; color: var(--cinder); }
+.godrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.godrow .cell { min-height: 0; height: auto; }
+.godrow .cell .disc { width: 28px; height: 28px; }
+
+.disc { display: inline-block; flex: none; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, var(--sheen) 0 8%, var(--swatch) 62%, color-mix(in srgb, var(--swatch) 70%, #000) 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 1px rgba(0, 0, 0, 0.18); }
+.disc.pair { background:
+  radial-gradient(circle at 34% 28%, #aeb3b9 0 8%, #6f7378 62%) left / 50% 100% no-repeat,
+  radial-gradient(circle at 34% 28%, #e7edf4 0 8%, #93a0ad 62%) right / 50% 100% no-repeat; }
+
+/* ---------- section heads ---------- */
+.band { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding-bottom: 8px; border-bottom: 2px solid var(--soot); }
+.band h2 { font-family: var(--serif); font-weight: 800; font-size: 1.65rem; line-height: 1.1; letter-spacing: -0.01em; }
+.band p { color: var(--cinder); font-size: 0.95rem; }
+
+/* ---------- basics ---------- */
+.basics { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px 26px; }
+.basics section { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.basics h3 { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; }
+.basics p { font-size: 0.95rem; }
+.basics .who { font-size: 0.86rem; color: var(--cinder); }
+.spend { color: var(--brass); font-weight: 700; }
+.from { color: var(--cinder); font-size: 0.84rem; }
+.big { font-family: var(--serif); font-weight: 800; font-size: 1.35rem; line-height: 1.1; }
+
+/* ---------- tags and badges ---------- */
+.act { display: inline-block; font-size: 0.78rem; font-weight: 700; line-height: 1.2; padding: 3px 7px; border-radius: 3px; white-space: nowrap; text-align: center; border: 1px solid transparent; }
+.act.a { background: var(--soot); color: var(--vellum); }
+.act.b { background: var(--line); color: var(--on-fill); }
+.act.r { background: var(--blood); color: var(--on-fill); }
+.act.k { border-color: var(--soot); color: var(--soot); }
+.act.f { border-color: var(--cinder); border-style: dashed; color: var(--soot); }
+.act.p { color: var(--cinder); font-weight: 500; padding-inline: 0; text-align: left; }
+.sv { display: inline-block; font-weight: 700; font-size: 0.86em; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 999px; line-height: 1.35; white-space: nowrap; }
+.who-tag { display: inline-block; font-size: 0.76rem; font-weight: 700; color: var(--brass); border: 1px solid currentColor; border-radius: 3px; padding: 0 5px; line-height: 1.45; white-space: nowrap; }
+.n { white-space: nowrap; }
+
+/* ---------- entries ---------- */
+.entries { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 28px; }
+@media (min-width: 1180px) { .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.entry { min-width: 0; display: flex; flex-direction: column; gap: 9px; padding-top: 12px; border-top: 3px solid var(--swatch); }
+.entry header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; }
+.entry header .disc { width: 40px; height: 40px; grid-row: 1 / span 2; }
+.entry h3 { font-family: var(--serif); font-weight: 800; font-size: 1.5rem; line-height: 1.05; letter-spacing: -0.01em; }
+.entry .kind { font-size: 0.9rem; color: var(--cinder); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.entry .gist { font-size: 0.98rem; }
+.locknote { display: none; font-size: 0.88rem; border-left: 3px dashed var(--cinder); padding-left: 10px; color: var(--soot); }
+.entry.locked .locknote { display: block; }
+.norules { font-size: 0.9rem; border-left: 3px dashed var(--cinder); padding-left: 10px; }
+.entry.wide { grid-column: 1 / -1; }
+.entry.locked > header .disc { filter: grayscale(1); opacity: 0.55; }
+
+.burn { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 7px 10px; background: var(--seam-soft); border-radius: 3px; font-size: 0.9rem; }
+.burn div { display: flex; gap: 6px; align-items: baseline; }
+.burn dt { color: var(--cinder); font-size: 0.82rem; }
+.burn dd { font-weight: 500; }
+.burn .cost { color: var(--brass); font-weight: 700; }
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opts > li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 2px 12px; align-items: start; font-size: 0.95rem; }
+.opts > li > .act { justify-self: start; margin-top: 1px; }
+.opts > li > div { min-width: 0; }
+.opts .sub { margin-top: 3px; display: flex; flex-direction: column; gap: 3px; }
+.opts .sub li { padding-left: 12px; position: relative; }
+.opts .sub li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--cinder); }
+.rogue { border-left: 3px solid var(--brass); padding: 6px 0 6px 12px; font-size: 0.93rem; display: flex; flex-direction: column; gap: 4px; }
+.rogue > p:first-child { font-weight: 700; color: var(--brass); font-size: 0.88rem; }
+.catch { font-size: 0.92rem; color: var(--cinder); }
+.catch b { color: var(--soot); }
+
+table.bursts { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+table.bursts th, table.bursts td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--seam-soft); }
+table.bursts thead th { font-size: 0.82rem; color: var(--cinder); font-weight: 500; border-bottom: 1px solid var(--seam); }
+table.bursts tbody th { font-family: var(--serif); font-weight: 700; white-space: nowrap; }
+table.bursts tbody tr:last-child > * { border-bottom: 0; }
+
+/* ---------- your turn ---------- */
+.lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 18px 24px; }
+.lane { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.lane h3 { display: flex; align-items: baseline; gap: 8px; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; }
+.lane ul { display: flex; flex-direction: column; gap: 6px; font-size: 0.93rem; }
+.lane li { padding-bottom: 6px; border-bottom: 1px solid var(--seam-soft); }
+.lane li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+/* ---------- counters ---------- */
+.counters { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.counters th, .counters td { text-align: left; vertical-align: top; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--seam-soft); }
+.counters thead th { font-size: 0.84rem; color: var(--cinder); font-weight: 500; border-bottom: 1px solid var(--seam); }
+.counters tbody th { font-weight: 500; width: 30%; }
+.counters td.burn-it { width: 22%; font-family: var(--serif); font-weight: 700; }
+.counters td.burn-it small { display: block; font-family: var(--sans); font-weight: 500; font-size: 0.8rem; color: var(--brass); }
+.counters tbody tr:last-child > * { border-bottom: 0; }
+
+/* ---------- rogue progression ---------- */
+.ladder { display: flex; flex-direction: column; gap: 0; counter-reset: none; }
+.tier { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 0 18px; padding: 14px 0; border-bottom: 1px solid var(--seam-soft); }
+.tier:last-child { border-bottom: 0; }
+.tier .lvl { font-family: var(--serif); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--brass); }
+.tier .lvl small { display: block; font-family: var(--sans); font-size: 0.8rem; font-weight: 500; color: var(--cinder); margin-top: 4px; }
+.tier > div { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tier h3 { font-family: var(--serif); font-weight: 700; font-size: 1.2rem; }
+.feat-list { display: flex; flex-direction: column; gap: 7px; font-size: 0.95rem; }
+.feat-list > li > b:first-child { font-family: var(--serif); }
+
+/* ---------- combinations ---------- */
+.combos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 28px; }
+.combo { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 8px; border-top: 1px solid var(--seam); }
+.combo h3 { font-family: var(--serif); font-weight: 700; font-size: 1.08rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.combo h3 .discs { display: inline-flex; }
+.combo h3 .discs .disc { width: 16px; height: 16px; }
+.combo h3 .discs .disc + .disc { margin-left: -5px; }
+.combo p { font-size: 0.94rem; }
+.combo .craft { font-size: 0.84rem; color: var(--cinder); }
+.closing { font-family: var(--serif); font-size: 1.15rem; font-style: italic; color: var(--cinder); text-align: center; padding: 8px 0 0; }
+
+/* ---------- swatches ---------- */
+.m-iron      { --swatch: #6f7378; --sheen: #c9ced4; }
+.m-steel     { --swatch: #93a0ad; --sheen: #f1f5f9; }
+.m-ironsteel { --swatch: #7e8994; --sheen: #dce2e8; }
+.m-tin       { --swatch: #b3bac1; --sheen: #f6f8fa; }
+.m-pewter    { --swatch: #84807a; --sheen: #d3cdc2; }
+.m-zinc      { --swatch: #8d99a3; --sheen: #e2e8ec; }
+.m-brass     { --swatch: #b1872f; --sheen: #f2da98; }
+.m-copper    { --swatch: #a2552c; --sheen: #eab088; }
+.m-bronze    { --swatch: #7d5a28; --sheen: #d3ad66; }
+.m-aluminum  { --swatch: #aab2ba; --sheen: #f4f7fa; }
+.m-duralumin { --swatch: #9aa3ab; --sheen: #e9eef2; }
+.m-chromium  { --swatch: #8694a1; --sheen: #f7fbfd; }
+.m-nicrosil  { --swatch: #7d8a85; --sheen: #d3dbd6; }
+.m-gold      { --swatch: #a8852a; --sheen: #f7e08f; }
+.m-electrum  { --swatch: #b6a55c; --sheen: #f4ecc4; }
+.m-cadmium   { --swatch: #7e8f92; --sheen: #dae4e4; }
+.m-bendalloy { --swatch: #94898f; --sheen: #e3d9de; }
+.m-atium     { --swatch: #2f3240; --sheen: #a3a8c0; }
+.m-malatium  { --swatch: #3b3342; --sheen: #aa9db6; }
+.m-lerasium  { --swatch: #b9b2a2; --sheen: #fbf7ee; }
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 900px) {
+  .frame { grid-template-columns: minmax(0, 1fr); padding: 0 0 40px; gap: 0; }
+  .rail { position: sticky; top: 0; z-index: 5; max-height: none; overflow-x: auto; overflow-y: hidden; padding: 0; background: var(--vellum); border-bottom: 1px solid var(--seam); }
+  .rail nav { display: flex; gap: 2px; padding: 6px 10px; width: max-content; }
+  .rail nav > p { display: none; }
+  .rail a { margin: 0; padding: 6px 8px; white-space: nowrap; font-size: 0.88rem; }
+  .rail .nav-sec { font-weight: 700; }
+  main { padding: 12px 10px 0; gap: 18px; }
+  [id] { scroll-margin-top: 56px; }
+  .sheet { padding: 18px 16px; }
+}
+@media (max-width: 640px) {
+  table.allo { border-spacing: 3px; }
+  table.allo col.rowhead { width: 30px; }
+  table.allo tbody th { padding: 0; text-align: center; }
+  table.allo tbody th .full, table.allo tbody th small { display: none; }
+  table.allo tbody th .short { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.82rem; }
+  table.allo thead th { font-size: 0.76rem; }
+  .cell { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; min-height: 72px; padding: 8px 1px; gap: 2px; }
+  .cell .disc { grid-row: auto; width: 24px; height: 24px; }
+  .cell .nm { font-size: 0.78rem; letter-spacing: -0.01em; hyphens: auto; }
+  .cell .ms { display: none; }
+  .cell .lv { font-size: 0.72rem; }
+  .cell.locked .lv::after { content: ""; }
+  .godrow .cell { min-height: 0; }
+  .opts > li { grid-template-columns: minmax(0, 1fr); }
+  .tier { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .counters thead { display: none; }
+  .counters tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--seam-soft); }
+  .counters th, .counters td { display: block; width: auto !important; padding: 1px 0; border: 0; }
+  .counters tbody th { color: var(--cinder); font-size: 0.88rem; }
+}
+@media (min-width: 641px) { table.allo tbody th .short { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .seg span, .cell, .rail a { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+}
+
+/* ---------- print ---------- */
+@page { size: A4 portrait; margin: 11mm; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --ash: #fff; --vellum: #fff; --soot: #000; --cinder: #3f3f3f; --seam: #999; --seam-soft: #d6d6d6;
+    --line: #1c3f80; --blood: #7a1d18; --brass: #5e4610; --mist: transparent; --on-fill: #fff; color-scheme: light;
+  }
+  html { font-size: 11.5px; }
+  body { line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rail, .settings { display: none !important; }
+  .frame { display: block; padding: 0; max-width: none; }
+  main { display: block; padding: 0; }
+  .sheet { display: block; border: 0; padding: 0; background: none; }
+  .sheet > * + * { margin-top: 10px; }
+  main > .sheet { margin-top: 16px; }
+  main > .sheet:first-child { margin-top: 0; }
+  #physical, #rogue { break-before: page; }
+  .masthead h1 { font-size: 24pt; }
+  .band { break-after: avoid; }
+  .band h2 { font-size: 15pt; }
+  .entries { display: block; columns: 2; column-gap: 18px; }
+  .entry { break-inside: avoid; margin-bottom: 12px; display: block; }
+  .entry > * + * { margin-top: 5px; }
+  .entry.wide { column-span: all; }
+  .opts > li { grid-template-columns: 6.4rem minmax(0, 1fr); }
+  .entry h3 { font-size: 13pt; }
+  .entry header .disc { width: 24px; height: 24px; }
+  .cell { min-height: 0; padding: 5px 7px; }
+  .cell .disc { width: 22px; height: 22px; }
+  .lane, .tier, .combo, .counters tr, table.bursts tr { break-inside: avoid; }
+  .basics, .lanes, .combos { display: block; columns: 2; column-gap: 18px; }
+  .basics section, .lane, .combo { break-inside: avoid; margin-bottom: 10px; display: block; }
+  .counters th, .counters td { padding: 3px 10px 3px 0; }
+  .lane ul { gap: 3px; }
+  .lane li { padding-bottom: 3px; }
+  .basics { column-gap: 18px; }
+  .basics section { margin-bottom: 7px; gap: 2px; }
+  .sheet { gap: 10px; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="frame">
+
+
+
+<aside class="rail" aria-label="Metal index">
+  <nav>
+    <p>Physical</p>
+    <a href="#iron" data-metal data-rogue="3" data-feat class="m-iron"><span class="disc"></span>Iron</a>
+    <a href="#steel" data-metal data-rogue="3" data-feat class="m-steel"><span class="disc"></span>Steel</a>
+    <a href="#ironsteel" data-metal data-rogue="3" data-feat><span class="disc pair"></span>Iron and Steel</a>
+    <a href="#tin" data-metal data-rogue="3" class="m-tin"><span class="disc"></span>Tin</a>
+    <a href="#pewter" data-metal data-rogue="3" data-feat class="m-pewter"><span class="disc"></span>Pewter</a>
+    <p>Mental</p>
+    <a href="#zinc" data-metal data-rogue="9" class="m-zinc"><span class="disc"></span>Zinc</a>
+    <a href="#brass" data-metal data-rogue="9" class="m-brass"><span class="disc"></span>Brass</a>
+    <a href="#copper" data-metal data-rogue="9" class="m-copper"><span class="disc"></span>Copper</a>
+    <a href="#bronze" data-metal data-rogue="9" class="m-bronze"><span class="disc"></span>Bronze</a>
+    <p>Enhancement</p>
+    <a href="#chromium" data-metal data-rogue="13" class="m-chromium"><span class="disc"></span>Chromium</a>
+    <a href="#nicrosil" data-metal data-rogue="17" class="m-nicrosil"><span class="disc"></span>Nicrosil</a>
+    <a href="#aluminum" data-metal data-rogue="13" class="m-aluminum"><span class="disc"></span>Aluminum</a>
+    <a href="#duralumin" data-metal data-rogue="17" class="m-duralumin"><span class="disc"></span>Duralumin</a>
+    <p>Temporal</p>
+    <a href="#cadmium" data-metal data-rogue="13" class="m-cadmium"><span class="disc"></span>Cadmium</a>
+    <a href="#bendalloy" data-metal data-rogue="13" class="m-bendalloy"><span class="disc"></span>Bendalloy</a>
+    <a href="#gold" data-metal data-rogue="17" class="m-gold"><span class="disc"></span>Gold</a>
+    <a href="#electrum" data-metal data-rogue="17" class="m-electrum"><span class="disc"></span>Electrum</a>
+    <p>God metals</p>
+    <a href="#atium" data-metal data-rogue="17" class="m-atium"><span class="disc"></span>Atium</a>
+    <a href="#malatium" class="m-malatium"><span class="disc"></span>Malatium</a>
+    <a href="#lerasium" class="m-lerasium"><span class="disc"></span>Lerasium</a>
+  </nav>
+</aside>
+
+<main>
+
+<section class="sheet hero" aria-labelledby="title">
+  <div class="masthead">
+    <div>
+      <h1 id="title">Allomantic Metals</h1>
+      <p class="lede">Every metal and what burning it does. Blue badges are bonus actions, dark ones actions, red ones reactions. Saves are against your Allomancy save DC (character level + proficiency bonus). Brass-edged blocks are extras for the Rogue: Mistborn.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PHYSICAL ============ -->
+<section class="sheet" id="physical" aria-labelledby="h-physical">
+  <div class="band"><h2 id="h-physical">Physical metals</h2><p>The body, the senses, and every scrap of metal near you.</p></div>
+  <div class="entries">
+
+    <article class="entry m-iron" id="iron" data-metal data-rogue="3" data-feat>
+      <header><span class="disc"></span><h3>Iron</h3><p class="kind"><span>Lurcher</span><span>External pull</span><span class="who-tag">Rogue 3rd</span><span class="who-tag">Feat</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Pulls on metal. The blade, the armour and the man inside it, the coins a Coinshot has already spent.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>40 ft</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">While it burns</span><div><b>Pulling.</b> Pull the equivalent of your own weight up to <span class="n">40 ft</span>. Pull on something heavier or well anchored and you are the one who moves.</div></li>
+        <li><span class="act k">Attack</span><div><b>Lurch.</b> Replace one attack. A Large or smaller creature you can see within <span class="n">60 ft</span>, wearing metal armour or carrying a metal weapon. <span class="sv">Str save</span> or it is pulled up to <span class="n">30 ft</span> straight towards you. If it ends within your reach, you have advantage on your next melee attack against it this turn. A flier or climber that fails is pulled to the ground and takes falling damage.</div></li>
+        <li><span class="act b">Bonus action</span><div><b>Hobble.</b> A creature you can see within <span class="n">30 ft</span> in metal armour. <span class="sv">Str save</span> or, until the end of its next turn, its speed is 0 and it has disadvantage on Dex saves. Lasts only while you keep burning iron.</div></li>
+        <li><span class="act f">Free</span><div><b>Anchors.</b> A Pull needs an anchor that is not on you. Dropping or tossing metal within <span class="n">10 ft</span> is free; throwing it <span class="n">10 to 60 ft</span> is a <span class="act b">Bonus action</span>, once per turn.</div></li>
+      </ul>
+      <div class="rogue" data-rogue-only="3"><p>Rogue: Mistborn</p><p>While iron burns you also have Magnetic Lines (sense metal, Yank, Anchor, Catch) and Coordinated Push.</p></div>
+      <p class="catch"><b>The catch.</b> Lurch and Hobble need metal on the target. Someone in leather with a wooden club is out of reach.</p>
+    </article>
+
+    <article class="entry m-steel" id="steel" data-metal data-rogue="3" data-feat>
+      <header><span class="disc"></span><h3>Steel</h3><p class="kind"><span>Coinshot</span><span>External push</span><span class="who-tag">Rogue 3rd</span><span class="who-tag">Feat</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Pushes on metal, the mirror of iron. Coins become bullets and anchors become stairs.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>40 ft</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">While it burns</span><div><b>Pushing.</b> Push the equivalent of your own weight up to <span class="n">40 ft</span>. Push on something heavier and you are pushed away from it.</div></li>
+        <li><span class="act k">Attack</span><div><b>Coinshot.</b> Replace one or more attacks. Hurl coins equal to your Int modifier (minimum 1) at an enemy up to <span class="n">60 ft</span> away, <b>1d12 piercing</b> each.
+          <p class="rogue" data-rogue-only="3" style="margin-top:4px"><span><b>Rogue, Coinshot Ambush:</b> one ranged weapon attack roll for the whole volley (Dex + proficiency). On a hit every coin deals 1d12, and Sneak Attack applies once.</span></p></div></li>
+        <li><span class="act a">Action</span><div><b>Metallic Hail.</b> Aim at a point <span class="n">20 to 60 ft</span> from you. Each creature in a <span class="n">5-ft</span> radius of it, or in the path of the coins: <span class="sv">Dex save</span>, <b>4d12 piercing</b>, half on a success. The coins land there for any allomancer to use later.</div></li>
+        <li><span class="act b">Bonus action</span><div><b>Metal Haze.</b> Metal dust into the eyes of a creature within <span class="n">10 ft</span>. <span class="sv">Con save</span> or blinded. It repeats the save at the end of its turn.</div></li>
+      </ul>
+      <div class="rogue" data-rogue-only="3"><p>Rogue: Mistborn</p><p>While steel burns you also have Magnetic Lines and Coordinated Push.</p></div>
+      <p class="catch"><b>The catch.</b> Metal inside a body, a swallowed bead or a buried arrowhead, cannot be pushed. Push on anything anchored and you move instead.</p>
+    </article>
+
+    <article class="entry m-ironsteel" id="ironsteel" data-metal data-rogue="3" data-feat>
+      <header><span class="disc pair"></span><h3>Iron and Steel</h3><p class="kind"><span>Kestrel</span><span>Both external metals</span><span class="who-tag">Rogue 3rd</span><span class="who-tag">Feat</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Push and pull at once and you can hold yourself in the air between anchors.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>40 ft</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act b">Bonus action</span><div><b>Kestrel in Flight.</b> Replace your move with <span class="n">40 ft</span> in any direction. Needs two metal objects within <span class="n">120 ft</span>; the usual hover height is about <span class="n">60 ft</span>. Both metals must keep burning: fall unconscious or lose either and the flight ends. With one metal still burning you can slow your fall and land safely.</div></li>
+        <li><span class="act b">Bonus action</span><div><b>Disarm.</b> Tug and push a metal item in a creature's hands. <span class="sv">Str save</span> or it flies <span class="n">10 ft</span> towards or away from you.</div></li>
+        <li><span class="act b">Bonus action</span><div><b>Knockdown.</b> Wrench the metal armour of a humanoid your size. <span class="sv">Str save</span> or it falls prone.</div></li>
+        <li><span class="act a">Action</span><div><b>Metallic Hail</b> and <span class="act b">Bonus action</span> <b>Metal Haze</b>, exactly as under <a href="#steel">Steel</a>.</div></li>
+      </ul>
+      <div class="rogue" data-rogue-only="3"><p>Rogue: Mistborn</p><p>Iron and Steel together is a single burn, and it also gives you everything Iron and Steel give on their own: Pulling, Lurch, Hobble, Pushing and Coinshot.</p></div>
+      <p class="catch"><b>The catch.</b> No anchors, no flight. A square of stone and timber grounds a Kestrel.</p>
+    </article>
+
+    <article class="entry m-tin" id="tin" data-metal data-rogue="3">
+      <header><span class="disc"></span><h3>Tin</h3><p class="kind"><span>Tineye</span><span>Internal pull</span><span class="who-tag">Rogue 3rd</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Sharpens all five senses at once. Cheap, and the metal most Mistborn burn most of the time.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute <span data-rogue-only="9">(1 hour from Rogue 9th)</span></dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>Self</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">While it burns</span><div><b>Tineye.</b> Add your proficiency bonus to Investigation, Perception and Survival checks, on top of any proficiency you have. Dim light within <span class="n">60 ft</span> counts as bright light for you; mist, fog and smoke within <span class="n">30 ft</span> are only lightly obscured for you; advantage on Perception checks that rely on hearing or smell.</div></li>
+        <li><span class="act r">Reaction</span><div><b>Flare.</b> When you fail a save against being made unconscious or incapacitated, end the burn to reroll it. You must use the new roll.</div></li>
+      </ul>
+      <div class="rogue" data-rogue-only="9"><p>Rogue 9th, Standing Burn</p><p>Tin lasts 1 hour and does not count against your metals at once.</p></div>
+      <p class="catch"><b>The catch.</b> Tin sharpens pain too. While it burns you have disadvantage on saves against being blinded or deafened.</p>
+    </article>
+
+    <article class="entry m-pewter" id="pewter" data-metal data-rogue="3" data-feat>
+      <header><span class="disc"></span><h3>Pewter</h3><p class="kind"><span>Thug, Pewterarm</span><span>Internal push</span><span class="who-tag">Rogue 3rd</span><span class="who-tag">Feat</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Strength, speed, balance and endurance beyond what the body holds. The debt is deferred, not forgiven.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>Self</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">Choose one</span><div><b>Thug.</b> Strength and Dexterity <b>+4</b>, speed <b>+20 ft</b>, carrying capacity doubled.</div></li>
+        <li><span class="act p">Or</span><div><b>Pewter drag.</b> Concentration, <b>20 minutes per bead</b>. Speed <b>+40 ft</b> and triple carrying capacity, nothing else. For the chase or the march, not the fight.</div></li>
+        <li><span class="act p">When it ends</span><div><b>The debt.</b> Succeed on a <b>DC 15</b> saving throw or gain a level of exhaustion. Every extra pewter bead burned within the next 10 minutes raises the DC by 5 and the exhaustion by one level.</div></li>
+      </ul>
+      <div class="rogue" data-rogue-only="3"><p>Rogue 3rd, Pewter's Debt</p><p>While pewter burns you ignore the effects of exhaustion. Exhaustion from pewter never takes you beyond 4 levels, and a short rest removes all of it.</p></div>
+      <p class="catch"><b>The catch.</b> Burning more to stay ahead of the debt makes the reckoning worse, and it arrives all at once.</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ MENTAL ============ -->
+<section class="sheet" id="mental" aria-labelledby="h-mental">
+  <div class="band"><h2 id="h-mental">Mental metals</h2><p>What people feel, and who can hear you burning.</p></div>
+  <div class="entries">
+
+    <article class="entry m-zinc" id="zinc" data-metal data-rogue="9">
+      <header><span class="disc"></span><h3>Zinc</h3><p class="kind"><span>Rioter</span><span>External pull</span><span class="who-tag">Rogue 9th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Inflames a feeling a creature already has. You cannot put one in; you take what is there and make it enormous.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>60 ft</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act b">On the burn</span><div><b>Riot.</b> When you burn zinc, and as a <span class="act b">Bonus action</span> on each later turn while it burns, choose up to <b>1d8</b> creatures you can see within <span class="n">60 ft</span>. <span class="sv">Wis save</span> or affected until the burn ends. Choose for each:
+          <ul class="sub">
+            <li><b>Fury.</b> Each turn it must use its action to attack the nearest creature other than you, moving to reach it.</li>
+            <li><b>Fear.</b> Frightened of a creature you choose that it can see.</li>
+            <li><b>Pride or Grievance.</b> Disadvantage on Deception and Insight checks; you have advantage on Charisma checks against it.</li>
+          </ul></div></li>
+        <li><span class="act p">Each turn</span><div>An affected creature repeats the save at the end of each of its turns. Fury and Pride count as charm effects, Fear as a fear effect, for any immunity.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> No words and no mind-reading. A creature that feels nothing of the kind is unaffected, and anyone burning copper is immune.</p>
+    </article>
+
+    <article class="entry m-brass" id="brass" data-metal data-rogue="9">
+      <header><span class="disc"></span><h3>Brass</h3><p class="kind"><span>Soother</span><span>External push</span><span class="who-tag">Rogue 9th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Damps feelings down. Suspicion cools, anger drains, and a guard simply stops caring that you are there.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>60 ft</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act b">On the burn</span><div><b>Soothe.</b> When you burn brass, and as a <span class="act b">Bonus action</span> on each later turn while it burns, choose up to <b>1d8</b> creatures you can see within <span class="n">60 ft</span>. <span class="sv">Wis save</span> or affected until the burn ends. Choose for each:
+          <ul class="sub">
+            <li><b>Calm.</b> Indifferent to creatures you choose, and cannot take hostile actions against them. Ends if any of them harms it.</li>
+            <li><b>Forgotten.</b> Disadvantage on Perception and Insight checks, and it pays you no mind unless you attack it or move within its reach.</li>
+            <li><b>Steadied.</b> A willing creature, no save: it stops being charmed or frightened, with advantage on saves against both while the burn lasts.</li>
+          </ul></div></li>
+        <li><span class="act p">Each turn</span><div>An affected creature repeats the save at the end of each of its turns. Calm counts as a charm effect for any immunity.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> Heavy-handed Soothing feels wrong from inside: when it ends, the creature remembers feeling strangely calm. Copper burners are immune.</p>
+    </article>
+
+    <article class="entry m-copper" id="copper" data-metal data-rogue="9">
+      <header><span class="disc"></span><h3>Copper</h3><p class="kind"><span>Smoker, Coppercloud</span><span>Internal pull</span><span class="who-tag">Rogue 9th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Throws a cloud around you that swallows the pulses Allomancy gives off. Burn it first, out of habit.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute <span data-rogue-only="9">(1 hour from Rogue 9th)</span></dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>30-ft radius</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">While it burns</span><div><b>Coppercloud.</b> A <span class="n">30-ft</span> radius around you that moves with you. No creature can sense, through Allomancy, the metals you or anyone within the cloud is burning.</div></li>
+        <li><span class="act p">While it burns</span><div><b>Guarded Mind.</b> Immune to zinc and brass, and advantage on Int and Wis saves against effects that would read or alter your mind.</div></li>
+      </ul>
+      <div class="rogue" data-rogue-only="9"><p>Rogue 9th, Standing Burn</p><p>Copper lasts 1 hour and does not count against your metals at once.</p></div>
+      <p class="catch"><b>The catch.</b> It hides Allomancy, not you: eyes, dogs and footprints still work, and a strong enough Seeker may hear through the cloud.</p>
+    </article>
+
+    <article class="entry m-bronze" id="bronze" data-metal data-rogue="9">
+      <header><span class="disc"></span><h3>Bronze</h3><p class="kind"><span>Seeker</span><span>Internal push</span><span class="who-tag">Rogue 9th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Hears Allomancy as a rhythm in the air: who is burning, roughly where, and which metal.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>120 ft</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">While it burns</span><div><b>Seeking.</b> You know where every creature within <span class="n">120 ft</span> that is burning a metal is, and which metals, even through walls.</div></li>
+        <li><span class="act p">While it burns</span><div><b>Warren Pulses.</b> You know when a creature within <span class="n">120 ft</span> casts a spell, and where it is.</div></li>
+        <li><span class="act a">Action</span><div><b>Through the Cloud.</b> A coppercloud hides those inside it from you. Pick one cloud you know of within range and make an <b>Int check</b> against the copper burner's Allomancy save DC (the DM sets one if it has none). On a success that cloud hides nothing from you for the rest of this burn.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> A careful opponent burns nothing until the moment they strike.</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ ENHANCEMENT ============ -->
+<section class="sheet" id="enhancement" aria-labelledby="h-enhancement">
+  <div class="band"><h2 id="h-enhancement">Enhancement metals</h2><p>Metal spent on metal: yours, an ally's, an enemy's.</p></div>
+  <div class="entries">
+
+    <article class="entry m-chromium" id="chromium" data-metal data-rogue="13">
+      <header><span class="disc"></span><h3>Chromium</h3><p class="kind"><span>Leecher</span><span>External pull</span><span class="who-tag">Rogue 13th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Strips another allomancer's reserves with a touch. It is how an allomancer is taken alive.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>Touch</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act f">On a hit</span><div><b>Leech.</b> Once on each of your turns, when you hit a creature with a melee attack, or touch one that is willing, grappled by you or incapacitated: <span class="sv">Con save</span> or every metal it burns ends and its reserves are gone. It cannot burn again until it uses an action to swallow fresh metal.</div></li>
+        <li><span class="act p">Same save</span><div><b>Warren Leech.</b> A creature that fails while concentrating on a spell also loses its concentration.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> You have to touch them, which means getting inside the reach of someone who may be burning pewter.</p>
+    </article>
+
+    <article class="entry m-nicrosil" id="nicrosil" data-metal data-rogue="17">
+      <header><span class="disc"></span><h3>Nicrosil</h3><p class="kind"><span>Nicroburst</span><span>External push</span><span class="who-tag">Rogue 17th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Duralumin, aimed at someone else. It spends their reserve, so it is their metal you are deciding to burn.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>Touch</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act f">No action</span><div><b>Burst an Ally.</b> Once on each of your turns, touch a willing creature within <span class="n">5 ft</span> that is burning a metal. One metal it burns flares as if with <a href="#duralumin">duralumin</a>: it gains that metal's Burst, using your save DC, and then that burn ends.</div></li>
+        <li><span class="act f">On a hit</span><div><b>Burst an Enemy.</b> Hit a creature that is burning metal with a melee attack: <span class="sv">Con save</span> or every metal it burns flares uselessly and ends. If one was pewter, its debt comes due at once at <b>DC 25</b>.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> Touch range, and a friend who was not told first will not thank you.</p>
+    </article>
+
+    <article class="entry m-aluminum" id="aluminum" data-metal data-rogue="13">
+      <header><span class="disc"></span><h3>Aluminum</h3><p class="kind"><span>Aluminum Gnat</span><span>Internal pull</span><span class="who-tag">Rogue 13th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Empties your own reserves in an instant, for nothing in return. The point is what it denies everyone else.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action or reaction</dd></div><div><dt>Lasts</dt><dd>Instantaneous</dd></div><div><dt>Cost</dt><dd class="cost">No burn spent</dd></div><div><dt>Range</dt><dd>Self</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act b">Bonus action</span><div><b>Dump.</b> Every metal you burn ends (pewter's debt still comes due) and every Allomancy effect on you ends. Until the start of your next turn, chromium and nicrosil have no effect on you and bronze reveals nothing about you.</div></li>
+        <li><span class="act r">Reaction</span><div>Dump when a creature touches you, or when you fail a save against an Allomancy effect.</div></li>
+        <li><span class="act p">Carried</span><div><b>Aluminum gear.</b> Aluminum cannot be pushed or pulled. An aluminum blade is invisible to iron and steel, and aluminum worn against the skull gives advantage on saves against zinc and brass.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> Rare and conspicuously expensive, and a dump leaves you with nothing burning.</p>
+    </article>
+
+    <article class="entry m-duralumin wide" id="duralumin" data-metal data-rogue="17">
+      <header><span class="disc"></span><h3>Duralumin</h3><p class="kind"><span>Duralumin Gnat</span><span>Internal push</span><span class="who-tag">Rogue 17th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Burn it while another metal burns. That metal's whole reserve goes in one instant, many times the normal effect, and then both burns end.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>Instantaneous</dd></div><div><dt>Cost</dt><dd class="cost">1 burn, and the partner metal</dd></div><div><dt>Range</dt><dd>Self</dd></div></dl>
+      <table class="bursts">
+        <caption class="vh">Duralumin bursts by partner metal</caption>
+        <thead><tr><th scope="col">With</th><th scope="col">Burst, at once, then both burns end</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Steel or Iron</th><td>Choose one. Hurl yourself up to <span class="n">300 ft</span> in a straight line off a metal anchor, without provoking. <em>Or</em> one creature within <span class="n">60 ft</span> wearing or holding metal: <span class="sv">Str save</span>, on a failure <b>6d10 bludgeoning</b>, flung <span class="n">60 ft</span> towards or away from you and prone; on a success half damage and no movement. <em>Or</em> one Coinshot volley at <b>3d12</b> a coin (Sneak Attack as normal). <em>Or</em> tear loose an unattended metal object up to 2,000 lb, a gate or portcullis, and move it <span class="n">60 ft</span>.</td></tr>
+          <tr><th scope="row">Pewter</th><td>Until the end of your next turn: Str and Dex <b>+10</b> (maximum 30), resistance to all damage, and you escape any grapple or restraint. The debt then comes due at <b>DC 25</b>.</td></tr>
+          <tr><th scope="row">Tin</th><td>Until the end of your turn, you know where every creature within <span class="n">300 ft</span> is (unless magically invisible), through walls up to a foot thick. Then you are blinded and deafened until the end of your next turn.</td></tr>
+          <tr><th scope="row">Zinc or Brass</th><td>Every creature you choose within <span class="n">120 ft</span>, any number, saves with disadvantage. Brass: a failure strips it of feeling and it is incapacitated for 1 minute. Zinc: it suffers the effect you choose for 1 minute. It repeats the save at the end of each of its turns; brass ends for it if it is harmed.</td></tr>
+          <tr><th scope="row">Copper</th><td>Your coppercloud's radius is <span class="n">300 ft</span> until the end of your next turn.</td></tr>
+          <tr><th scope="row">Bronze</th><td>Direction, distance and metals of every creature burning within 1 mile, through any coppercloud.</td></tr>
+          <tr><th scope="row">Chromium</th><td>The next creature you leech this turn fails the save automatically.</td></tr>
+          <tr><th scope="row">Cadmium or Bendalloy</th><td>Your bubble's radius becomes <span class="n">60 ft</span> until the end of your next turn.</td></tr>
+          <tr><th scope="row">Electrum</th><td>The benefits of <a href="#atium">atium</a> until the end of your next turn.</td></tr>
+          <tr><th scope="row">Atium</th><td>Until the end of your next turn every attack against you misses, you succeed on every Dex save, and every attack you make hits and is a critical hit. Then you have nothing at all.</td></tr>
+          <tr><th scope="row">Gold</th><td>Your past self speaks: ask the DM one question about your own life and receive a true answer.</td></tr>
+        </tbody>
+      </table>
+      <p class="catch"><b>The catch.</b> Alone, duralumin does nothing. Afterwards you have no duralumin and no partner metal: you have bought a single action with your best option, and an enemy who knows will make you waste it.</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ TEMPORAL ============ -->
+<section class="sheet" id="temporal" aria-labelledby="h-temporal">
+  <div class="band"><h2 id="h-temporal">Temporal metals</h2><p>Time, and what you are not meant to see.</p></div>
+  <div class="entries">
+
+    <article class="entry m-cadmium" id="cadmium" data-metal data-rogue="13">
+      <header><span class="disc"></span><h3>Cadmium</h3><p class="kind"><span>Pulser</span><span>External pull</span><span class="who-tag">Rogue 13th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Drops a bubble of slowed time. Inside, little passes; outside, the world races on. You stand at its still centre.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>10-ft radius</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">The bubble</span><div>A <span class="n">10-ft</span>-radius sphere centred where you stand. It does not move, and it works for you only while you are inside. Ranged attacks crossing its edge either way have disadvantage, except yours.</div></li>
+        <li><span class="act f">Their turn</span><div><b>Pulse.</b> Each other creature that starts its turn inside: <span class="sv">Con save</span> or, until the start of its next turn, speed halved, <b>−2</b> to AC and Dex saves, no reaction, and only an action or a bonus action, with no more than one attack.</div></li>
+        <li><span class="act p">Out of combat</span><div><b>Waiting Out.</b> The bubble holds everyone in it, you included: each minute inside is an hour outside, to a maximum of 24 hours outside. A dying creature inside makes death saves once per hour of outside time. To anyone outside, you stand as still as statues.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> The bubble stays where you dropped it. Where it overlaps a bendalloy bubble, neither has any effect.</p>
+    </article>
+
+    <article class="entry m-bendalloy" id="bendalloy" data-metal data-rogue="13">
+      <header><span class="disc"></span><h3>Bendalloy</h3><p class="kind"><span>Slider</span><span>External push</span><span class="who-tag">Rogue 13th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">The opposite bubble: time hurries inside. Plan, reload, bandage and reposition between one heartbeat and the next.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>10-ft radius</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">The bubble</span><div>A <span class="n">10-ft</span>-radius sphere centred where you stand. It does not move, and it works for a creature only while it is inside. Ranged attacks crossing its edge either way have disadvantage, except yours.</div></li>
+        <li><span class="act f">Your turn</span><div><b>Slide.</b> You, and each ally inside at the start of its turn, gain one extra action that turn: Attack (one weapon attack; a Coinshot volley counts), Dash, Disengage, Hide or Use an Object.</div></li>
+        <li><span class="act p">Out of combat</span><div><b>Long Slide.</b> Each minute outside is an hour inside, to a maximum of 8 hours inside. A short rest taken entirely inside costs one minute of the world's time.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> The bubble is fixed, and you eat, drink and tire at the inside rate. Where it overlaps a cadmium bubble, neither has any effect.</p>
+    </article>
+
+    <article class="entry m-gold" id="gold" data-metal data-rogue="17">
+      <header><span class="disc"></span><h3>Gold</h3><p class="kind"><span>Augur</span><span>Internal pull</span><span class="who-tag">Rogue 17th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Shows you your own past: who you were, or who you would have been. It stands in front of you, and it is not kind.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>Self</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">While it burns</span><div><b>Past Self.</b> Advantage on saves against effects that would alter your memories, your identity or your shape.</div></li>
+        <li><span class="act p">Once per burn</span><div><b>Checking for Tampering.</b> Name one event in your own life. The DM tells you truthfully whether your memory of it has been altered: not at all, in part, or entirely.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> Only ever your own past. Alloyed with atium it becomes <a href="#malatium">malatium</a>, which shows another's.</p>
+    </article>
+
+    <article class="entry m-electrum" id="electrum" data-metal data-rogue="17">
+      <header><span class="disc"></span><h3>Electrum</h3><p class="kind"><span>Oracle</span><span>Internal push</span><span class="who-tag">Rogue 17th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">A shadow of yourself a few seconds ahead, doing what you are about to do. The real reason to carry it is atium.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn</dd></div><div><dt>Range</dt><dd>Self</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">While it burns</span><div><b>Your Shadow.</b> You cannot be surprised, you have advantage on Dex saves, unseen attackers gain no advantage against you, and you ignore nonmagical difficult terrain. You see a trap, pit or fall a moment before your shadow meets it, and can stop before you trigger it.</div></li>
+        <li><span class="act p">While it burns</span><div><b>Against Atium.</b> A creature burning atium gains none of its benefits against you.</div></li>
+      </ul>
+      <div class="rogue" data-rogue-only="17"><p>Rogue 17th, Glimpse of Atium</p><p>Burn duralumin with electrum and you gain atium's benefits until the end of your next turn, no bead needed. Once per long rest, the glimpse lasts 1 minute instead.</p></div>
+      <p class="catch"><b>The catch.</b> Only your future, never anyone else's, and seeing it tends to change it. The shadow is a suggestion, not a promise.</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ GOD METALS ============ -->
+<section class="sheet" id="god" aria-labelledby="h-god">
+  <div class="band"><h2 id="h-god">God metals</h2><p>Not mined, and not alloyed in any forge you know.</p></div>
+  <div class="entries">
+
+    <article class="entry m-atium" id="atium" data-metal data-rogue="17">
+      <header><span class="disc"></span><h3>Atium</h3><p class="kind"><span>Seer</span><span>The body of Ruin</span><span class="who-tag">Rogue 17th</span></p></header>
+      <p class="locknote">Not mastered at this level: <span class="sv">Con save</span> at the DM's DC before it burns.</p>
+      <p class="gist">Every creature's next moments run ahead of it as a shadow. You answer attacks before they are made, and you do not miss.</p>
+      <dl class="burn"><div><dt>Start</dt><dd>Bonus action</dd></div><div><dt>Lasts</dt><dd>1 minute</dd></div><div><dt>Cost</dt><dd class="cost">1 burn and a bead from the DM</dd></div><div><dt>Range</dt><dd>Self</dd></div></dl>
+      <ul class="opts">
+        <li><span class="act p">While it burns</span><div><b>Seer.</b> Attacks against you have disadvantage; you have advantage on attacks and Dex saves; you cannot be surprised; and you can take one reaction on <b>every creature's turn</b> rather than one per round.</div></li>
+        <li><span class="act p">While it burns</span><div><b>Cancelled.</b> Against a creature burning atium or electrum, neither of you gains these benefits against the other.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> It cannot be bought or forged; you burn it only when the DM places a bead in your hand. When it runs dry you are an ordinary fighter who has stopped being careful.</p>
+    </article>
+
+    <article class="entry m-malatium" id="malatium">
+      <header><span class="disc"></span><h3>Malatium</h3><p class="kind"><span>The Eleventh Metal</span><span>Atium and gold</span></p></header>
+      <p class="gist">Where gold shows your own past, malatium shows another person's, and the lives they did not live.</p>
+      <p class="norules">No rules yet. Burning it is the DM's call.</p>
+      <p class="catch"><b>The catch.</b> It costs atium to make, and it tells you nothing about the next ten seconds.</p>
+    </article>
+
+    <article class="entry m-lerasium" id="lerasium">
+      <header><span class="disc"></span><h3>Lerasium</h3><p class="kind"><span>The bead</span><span>The body of Preservation</span></p></header>
+      <p class="gist">Not burned for an effect but swallowed once. It makes a full Mistborn of whoever takes it, permanently. The made are stronger than the born.</p>
+      <ul class="opts">
+        <li><span class="act p">In play</span><div>The <b>Mistborn feat</b>, or the <b>Rogue: Mistborn</b> archetype at 3rd level. Never both.</div></li>
+      </ul>
+      <p class="catch"><b>The catch.</b> There is no known way to make more, and anyone who learns you hold one has a reason to take it.</p>
+    </article>
+
+  </div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

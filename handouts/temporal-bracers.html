@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal Bracers — proposal for review</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a proposed item as a handout, with the DM's review notes interleaved and switchable off. Same house style as aegis-of-eternity.html. */
+:root {
+  --paper: #e9ebef;
+  --card: #fbfbf9;
+  --ink: #15171d;
+  --ink-soft: #5b6069;
+  --rule: #c9ccd3;
+  --rule-soft: #e2e4e9;
+  --line: #2e3d8c;
+  --gold: #a07f2a;
+  --wash: #f1f2f7;
+  --review: #2f6b5e;
+  --review-wash: #eef5f2;
+  --warn: #8a4b12;
+  --warn-wash: #fbf3e8;
+  --font-display: "Fraunces", "Cambria", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12141a; --card: #1b1e26; --ink: #e9ebf1; --ink-soft: #a0a7b3; --rule: #3a4150; --rule-soft: #282d38;
+    --line: #8ea3ee; --gold: #d8b45a; --wash: #20242f; --review: #7cc7b4; --review-wash: #1a2725; --warn: #e3a866; --warn-wash: #2a2219; color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); line-height: 1.45; font-size: 10.6pt; }
+.wrap { max-width: 840px; margin: 0 auto; padding: 24px 16px 40px; }
+.sheet { background: var(--card); border: 1px solid var(--rule); padding: 26px 30px; display: flex; flex-direction: column; gap: 16px; }
+
+/* Review toggle */
+.toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 10px; font-family: var(--font-data); font-size: 0.72rem; color: var(--ink-soft); }
+.toolbar button { font: inherit; letter-spacing: 0.04em; color: var(--review); background: var(--card); border: 1px solid var(--review); border-radius: 3px; padding: 5px 11px; cursor: pointer; }
+.toolbar button:hover { background: var(--review-wash); }
+body.clean .review, body.clean .review-only { display: none !important; }
+
+/* Masthead */
+.masthead { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 16px; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 12px; }
+.mark { width: 64px; height: 64px; display: block; }
+.kicker { margin: 0; font-family: var(--font-data); font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--line); }
+.masthead h1 { font-family: var(--font-display); font-weight: 700; font-size: 2.15rem; line-height: 1.05; margin: 2px 0 4px; letter-spacing: -0.02em; }
+.req { margin: 0; font-style: italic; color: var(--ink-soft); font-size: 0.86rem; }
+.folio { align-self: start; margin: 0; font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); text-align: right; line-height: 1.5; }
+
+.epigraph { margin: 0; font-family: var(--font-display); font-weight: 500; font-style: italic; font-size: 1.1rem; color: var(--line); text-align: center; max-width: 60ch; margin-inline: auto; }
+.lede { display: flex; flex-direction: column; gap: 7px; max-width: 66ch; margin-inline: auto; }
+.lede p { margin: 0; font-size: 0.93rem; }
+
+h2.band { margin: 8px 0 0; display: flex; align-items: baseline; gap: 10px; font-family: var(--font-data); font-weight: 500;
+  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--line); break-after: avoid; }
+h2.band::after { content: ""; flex: 1 1 40px; height: 1px; background: var(--rule); }
+h2.band.review-band { color: var(--review); }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(3, 120px) 1fr; gap: 10px 14px; align-items: stretch; }
+.tile { background: var(--wash); border: 1px solid var(--rule-soft); border-top: 2px solid var(--gold); padding: 8px 10px 7px; display: flex; flex-direction: column; gap: 1px; }
+.tile .v { font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; line-height: 1; }
+.tile .l { font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.statnotes { margin: 0; padding-left: 16px; display: flex; flex-direction: column; justify-content: center; gap: 3px; font-size: 0.88rem; }
+
+/* Properties */
+.entries { display: flex; flex-direction: column; gap: 14px; }
+.entry { break-inside: avoid; border-top: 1px solid var(--rule-soft); padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.entry:first-child { border-top: 0; padding-top: 0; }
+.entry .head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.entry .n { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--gold); min-width: 1.1em; }
+.entry h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.22rem; letter-spacing: -0.01em; }
+.entry .use { margin-left: auto; font-family: var(--font-data); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 2px; padding: 1px 7px; white-space: nowrap; }
+.entry .use.passive { color: var(--line); border-color: var(--line); }
+.entry .flavour { font-style: italic; color: var(--ink-soft); }
+.entry p { margin: 0; font-size: 0.9rem; }
+.entry ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.entry li { font-size: 0.9rem; }
+
+/* Review notes */
+.review { background: var(--review-wash); border: 1px solid var(--rule-soft); border-left: 3px solid var(--review); padding: 9px 13px; display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+.review .tag { font-family: var(--font-data); font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--review); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.review .tag .pill { border: 1px solid currentColor; border-radius: 2px; padding: 0 6px; letter-spacing: 0.06em; }
+.review .tag .pill.hot { color: var(--warn); }
+.review p, .review li { margin: 0; font-size: 0.86rem; }
+.review ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.review b { font-weight: 600; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; break-inside: avoid; }
+thead th { text-align: left; font-family: var(--font-data); font-weight: 500; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 12px 5px 0; border-bottom: 1px solid var(--rule); }
+tbody td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+td.name { font-weight: 600; white-space: nowrap; }
+.lvl { font-family: var(--font-data); font-size: 0.74rem; white-space: nowrap; }
+.lvl.hi { color: var(--warn); font-weight: 500; }
+.lvl.mid { color: var(--gold); }
+.lvl.lo { color: var(--review); }
+.caption { margin: 4px 0 0; font-size: 0.8rem; color: var(--ink-soft); font-style: italic; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card { border: 1px solid var(--rule-soft); background: var(--wash); padding: 10px 13px; display: flex; flex-direction: column; gap: 5px; break-inside: avoid; }
+.card h4 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1rem; }
+.card p, .card li { margin: 0; font-size: 0.86rem; }
+.card ul, .card ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+
+.quote { border-left: 3px solid var(--gold); padding: 6px 12px; background: var(--wash); display: flex; flex-direction: column; gap: 6px; }
+.quote p { margin: 0; font-size: 0.88rem; }
+.quote .orig { font-family: var(--font-data); font-size: 0.78rem; color: var(--ink-soft); }
+
+.colophon { margin: 0; font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); text-align: center; padding-top: 6px; border-top: 1px solid var(--rule-soft); }
+
+@media (max-width: 680px) {
+  .sheet { padding: 18px 16px; }
+  .masthead { grid-template-columns: auto 1fr; }
+  .folio { grid-column: 1 / -1; text-align: left; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .statnotes { grid-column: 1 / -1; padding-left: 0; }
+  .cols { grid-template-columns: 1fr; }
+  .masthead h1 { font-size: 1.7rem; }
+}
+
+@page { size: A4; margin: 13mm 15mm 14mm; }
+@media print {
+  body { background: #fff; font-size: 10.2pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .toolbar { display: none; }
+  .wrap { max-width: none; padding: 0; }
+  .sheet { background: transparent; border: 0; padding: 0; gap: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="toolbar">
+  <span id="modeLabel">Showing review notes</span>
+  <button type="button" id="toggle">Hide review notes</button>
+</div>
+
+<article class="sheet">
+
+  <header class="masthead">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="var(--line)" stroke-width="2.2"/>
+      <circle cx="32" cy="32" r="22" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="10 3"/>
+      <circle cx="32" cy="32" r="15" fill="none" stroke="var(--rule)" stroke-width="1.4" stroke-dasharray="4 2"/>
+      <path d="M32 23 A9 9 0 0 0 32 41 Z" fill="var(--line)"/>
+      <path d="M34 23 A9 9 0 0 1 34 41 Z" fill="var(--gold)"/>
+    </svg>
+    <div>
+      <p class="kicker">Wondrous item · Bracers · Legendary</p>
+      <h1>Temporal Bracers</h1>
+      <p class="req">Requires attunement by a Mistborn</p>
+    </div>
+    <p class="folio">Book of the Fallen<br>Proposed by Onon<br><span class="review-only">Draft for DM review</span></p>
+  </header>
+
+  <p class="epigraph">“Between the moment a decision is made and the moment it becomes reality, there exists an eternity. One need only learn how to find it.”</p>
+
+  <div class="lede">
+    <p>A pair of intricately crafted blackened steel bracers, inlaid with fine silver inscriptions depicting the sixteen Allomantic symbols. Set into the back of each bracer are three concentric rings of electrum, cadmium and bendalloy, each rotating independently of the others, seemingly without any mechanical means of propulsion.</p>
+    <p>Suspended at the centre of each assembly rests a small fragment of atium, the two halves of a single bead divided during the forging process. Despite appearing physically disconnected, the fragments move in perfect synchronisation, as though they continue to exist as a single object.</p>
+    <p>When activated, the rings accelerate and the atium fragments emit a faint silver-blue glow. Sound becomes distorted, colours become muted, and the world appears to slow. For the briefest of moments, ghostly images of possible futures overlap with reality, allowing the wearer to anticipate events and act before they unfold.</p>
+    <p>Through the enchanting process, the Allomantic properties of each metal have been permanently bound to the bracers. The enchantment is self-sustaining, requiring neither the consumption of the incorporated metals nor the expenditure of the wearer’s own Allomantic reserves.</p>
+  </div>
+
+  <h2 class="band">Charges</h2>
+  <div class="stats">
+    <div class="tile"><span class="v">PB</span><span class="l">Max charges</span></div>
+    <div class="tile"><span class="v">1d6</span><span class="l">Short rest</span></div>
+    <div class="tile"><span class="v">All</span><span class="l">Long rest</span></div>
+    <ul class="statnotes">
+      <li>The bracers hold a number of charges equal to the wearer’s proficiency bonus.</li>
+      <li>They regain 1d6 expended charges on a short rest and all expended charges on a long rest.</li>
+    </ul>
+  </div>
+
+  <div class="review">
+    <div class="tag">Review · charge economy <span class="pill hot">Generous</span></div>
+    <p>1d6 on a short rest refills most of the pool at every tier, so in practice the bracers run at roughly <b>twice PB per short-rest day</b>. Expected charges in a day with one short rest, starting full and spending everything before each rest:</p>
+    <table>
+      <thead><tr><th>Proficiency bonus</th><th class="num">Max</th><th class="num">Avg back on short rest</th><th class="num">Per day, 1 short rest</th><th class="num">Per day, 2 short rests</th></tr></thead>
+      <tbody>
+        <tr><td>+2</td><td class="num">2</td><td class="num">1.8</td><td class="num">3.8</td><td class="num">5.7</td></tr>
+        <tr><td>+3</td><td class="num">3</td><td class="num">2.5</td><td class="num">5.5</td><td class="num">8.0</td></tr>
+        <tr><td>+4</td><td class="num">4</td><td class="num">3.0</td><td class="num">7.0</td><td class="num">10.0</td></tr>
+        <tr><td>+5</td><td class="num">5</td><td class="num">3.3</td><td class="num">8.3</td><td class="num">11.7</td></tr>
+        <tr><td>+6</td><td class="num">6</td><td class="num">3.5</td><td class="num">9.5</td><td class="num">13.0</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Average of min(1d6, charges spent). One charge buys an extra reaction or a +1d8 on a d20; two buy a Moment Between Moments.</p>
+  </div>
+
+  <h2 class="band">Properties</h2>
+  <div class="entries">
+
+    <section class="entry">
+      <div class="head"><span class="n">1</span><h3>Temporal Reflexes</h3><span class="use">1 charge · no action</span></div>
+      <p class="flavour">The enchantment within the bracers allows the wearer to momentarily accelerate their perception of time, granting them the ability to respond to events that would otherwise escape their notice.</p>
+      <p>When you have already expended your reaction, you may expend one charge to take an additional reaction, provided that its normal triggering conditions are met.</p>
+      <ul>
+        <li>You may use this property only once per combat round.</li>
+        <li>You cannot take two reactions in response to the same triggering event.</li>
+        <li>Separate attacks made as part of the same Attack or Multiattack action are considered separate triggering events.</li>
+        <li>All normal requirements and resource costs associated with the reaction still apply.</li>
+        <li>No additional action or bonus action is required to activate this property.</li>
+      </ul>
+      <div class="review">
+        <div class="tag">Review <span class="pill hot">Strong</span> <span class="pill">Clean wording</span></div>
+        <ul>
+          <li>On a Rogue this is a second <b>Uncanny Dodge</b> every round it matters: half damage from two separate hits of a Multiattack. With Sentinel or Mage Slayer it is a second reaction attack. With a Shield spell from any source, two Shields.</li>
+          <li>The bullet list is tight and answers the usual table questions. The only gap: “once per combat round” should say whether that counts from the start of your turn or from initiative top (it matters for whose turn the second reaction lands in). Suggest: <i>“until the start of your next turn.”</i></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="entry">
+      <div class="head"><span class="n">2</span><h3>Temporal Awareness</h3><span class="use passive">Passive</span></div>
+      <p class="flavour">The bracers subtly enhance your perception of the passage of time, allowing you to anticipate danger before it unfolds.</p>
+      <p>While wearing the bracers:</p>
+      <ul>
+        <li>You cannot be surprised while conscious.</li>
+        <li>You add your proficiency bonus to initiative rolls.</li>
+      </ul>
+      <div class="review">
+        <div class="tag">Review <span class="pill">Moderate</span> <span class="pill">Overlaps</span></div>
+        <ul>
+          <li>Close to the Alert feat in a box (the 2024 initiative clause plus the 2014 no-surprise clause). Fine at Legendary on its own.</li>
+          <li><b>Overlap with the Mistborn kit:</b> burning electrum (Oracle, Rogue 17th) already grants “cannot be surprised” in <i>allomancy-metals.html</i>. The bracers give it permanently and for free, which takes some of the reason to burn electrum away once the character reaches it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="entry">
+      <div class="head"><span class="n">3</span><h3>Glimpse of the Future</h3><span class="use">1 charge · no action</span></div>
+      <p class="flavour">The electrum within the bracers allows you to perceive fleeting glimpses of possible futures.</p>
+      <p>When you make an attack roll, ability check or saving throw, you may expend one charge to roll 1d8 and add the result to your roll. You may do so after seeing the original roll but before the outcome is determined.</p>
+      <p>This ability requires no action and may only be used once per roll.</p>
+      <div class="review">
+        <div class="tag">Review <span class="pill hot">Strong</span> <span class="pill">Clean wording</span></div>
+        <ul>
+          <li>A self-only Bardic Inspiration d8 that is spent <b>after</b> seeing the roll (Cutting Words timing), on any d20. Average +4.5 rescues most near-misses on saves against legendary effects, which is where it will be spent.</li>
+          <li>No per-turn cap, so a whole pool can go on one round of saves. If that matters to you, the dial is <i>“once per turn”</i> or a d6.</li>
+          <li>Lore fit is good: electrum shows <i>your own</i> future, which is exactly what a bonus to your own roll is.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="entry">
+      <div class="head"><span class="n">4</span><h3>A Moment Between Moments</h3><span class="use">2 charges · reaction</span></div>
+      <p class="flavour">The concentric rings of the bracers momentarily align, and the world around the wearer appears to stand still. In the space between two heartbeats, the wearer moves with impossible speed.</p>
+      <p>When another creature you can perceive acts or moves, you may use your reaction and expend two charges to immediately move up to your walking speed before the triggering action or movement is resolved. During this movement:</p>
+      <ul>
+        <li>You do not provoke opportunity attacks.</li>
+        <li>You ignore nonmagical difficult terrain.</li>
+        <li>You may move through spaces occupied by hostile creatures, but cannot end your movement in an occupied space.</li>
+      </ul>
+      <p>Upon activating this property, you gain a +2 bonus to AC until the end of the current turn.</p>
+      <p>This movement does not reduce your available movement on your next turn and grants no additional actions or attacks.</p>
+      <p>After completing this movement, you may use Temporal Reflexes to react to the triggering activity, provided you now meet all the requirements of the chosen reaction. This is an exception to the restriction against reacting twice to the same triggering event.</p>
+      <p>If this movement renders the original target of the triggering activity invalid, the triggering creature may select another valid target. If no valid target is available, the triggering attack or effect is not expended.</p>
+      <p>If the triggering activity affects an area, its point of origin, direction and area of effect remain as originally declared.</p>
+      <p>You may activate this ability using either your normal reaction or an additional reaction granted by Temporal Reflexes. If using Temporal Reflexes, its normal charge cost also applies.</p>
+      <div class="review">
+        <div class="tag">Review <span class="pill hot">Very strong</span> <span class="pill hot">Needs rulings</span></div>
+        <ul>
+          <li><b>The area clause is the big one.</b> Because the area stays where it was declared, this is a clean escape from any breath weapon, Fireball, Meteor Swarm or lair action, as long as the edge is within walking speed. A Rogue already has Evasion; this takes the remaining half to zero, twice a short rest or more.</li>
+          <li><b>Melee dodge.</b> Leaving reach makes you an invalid target: the enemy retargets or keeps the attack. Either way the attack on you never happens. Against a solo boss it can cancel its best attack each round the charges last.</li>
+          <li><b>Offensive use.</b> Trigger on a caster starting a spell, step next to it, then Temporal Reflexes into Mage Slayer or a readied attack. Three charges for an interrupt.</li>
+          <li><b>“Acts or moves” needs a definition.</b> Every 5 ft of movement is technically a new trigger. Suggest: <i>“when a creature you can see starts its movement, makes an attack, or begins casting a spell.”</i></li>
+          <li><b>The reaction cap.</b> If Moment is fired with the Temporal Reflexes reaction, the once-per-round limit means no follow-up reaction. The text works, but it’s worth one line saying <i>“you can never take more than two reactions in a round.”</i></li>
+          <li><b>Allies.</b> As written it only protects the wearer; it cannot pull an ally’s attacker off target. Good. Keep it that way.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="review-only" style="display:flex;flex-direction:column;gap:12px">
+    <h2 class="band review-band">Assessment at a glance</h2>
+    <table>
+      <thead><tr><th>Property</th><th>Power</th><th>Wording</th><th>Main issue</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Charges</td><td><span class="lvl hi">Generous</span></td><td><span class="lvl lo">Clear</span></td><td>1d6 on a short rest ≈ near-full refill at every PB</td></tr>
+        <tr><td class="name">Temporal Reflexes</td><td><span class="lvl hi">Strong</span></td><td><span class="lvl lo">Clear</span></td><td>Define when the “round” resets</td></tr>
+        <tr><td class="name">Temporal Awareness</td><td><span class="lvl mid">Moderate</span></td><td><span class="lvl lo">Clear</span></td><td>Duplicates electrum’s no-surprise</td></tr>
+        <tr><td class="name">Glimpse of the Future</td><td><span class="lvl hi">Strong</span></td><td><span class="lvl lo">Clear</span></td><td>No per-turn cap</td></tr>
+        <tr><td class="name">A Moment Between Moments</td><td><span class="lvl hi">Very strong</span></td><td><span class="lvl mid">Needs rulings</span></td><td>Area escape; broad trigger</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Taken together it is four Legendary-grade properties on one charge pool. It sits closer to an Artifact than to a typical Legendary item, which is the call to make first: price it as an artifact-tier crafting job, or trim it to a Legendary.</p>
+
+    <h2 class="band review-band">Lore and campaign fit</h2>
+    <div class="cols">
+      <div class="card">
+        <h4>What works</h4>
+        <ul>
+          <li>The four metals are exactly the temporal quartet: electrum (your own future), atium (everyone’s future), cadmium and bendalloy (time slowed and hurried).</li>
+          <li>The split atium bead moving as one object is a strong image and a good hook for the crafting story.</li>
+          <li>The writing is in the campaign’s voice and the mechanics are written to be argued less, not more.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>What to decide</h4>
+        <ul>
+          <li><b>Allomancy without burning.</b> This would be the first item in the campaign that produces Allomantic effects with no Allomancer burning anything. That is a precedent. If it is self-sustaining, “requires a Mistborn” is flavour only; tying activation to burning a flake of the matching metal would keep the Allomancy in the Allomancer.</li>
+          <li><b>The atium.</b> A whole atium bead is a god-metal ingredient. Where it comes from is part of the price.</li>
+          <li><b>A catch.</b> The campaign’s metals all carry “the catch”. This item has none. An empty pool could leave the wearer a step behind time: disadvantage on initiative and Dex saves until the next rest, say.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="band review-band">Dials, if you want to trim it</h2>
+    <table>
+      <thead><tr><th>Dial</th><th>As written</th><th>Trimmed</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Short rest</td><td>Regain 1d6</td><td>Regain half PB (rounded down)</td></tr>
+        <tr><td class="name">Glimpse</td><td>1d8, any number per turn</td><td>1d8, once per turn — or 1d6</td></tr>
+        <tr><td class="name">Moment: areas</td><td>Area stays where declared</td><td>Leaving the area still costs you: you take half, or a Dex save at advantage</td></tr>
+        <tr><td class="name">Moment: cost</td><td>2 charges</td><td>3 charges, or once per short rest</td></tr>
+        <tr><td class="name">Moment: trigger</td><td>Any creature acts or moves</td><td>Starts its movement, attacks, or begins casting</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Each dial is independent. None of them is needed if you want the item to be the Mistborn’s artifact for the rest of the campaign.</p>
+
+    <h2 class="band review-band">Onon’s crafting note</h2>
+    <div class="quote">
+      <p class="orig">“Skeftomoun genika oti to 1 point sto investigation pou eleges nwritera, kai ta alla 2 points, kai 2 giati auto tha thewreite sigoura legendary, tha mporouse na einai gia to crafting of this.”</p>
+      <p>“I was thinking, in general, that the 1 point in Investigation you mentioned earlier, plus the other 2 points, plus 2 because this would surely count as Legendary, could go toward crafting this.”</p>
+    </div>
+    <p class="caption">So the proposal is roughly 5 points in total (1 + 2 + 2). The Forge as played prices work in DCs and smithing actions (four per downtime), not points, so how these points map onto it is yours to set.</p>
+  </section>
+
+  <p class="colophon">Temporal Bracers · proposed by Onon · Book of the Fallen</p>
+</article>
+</div>
+
+<script>
+  const btn = document.getElementById('toggle');
+  const label = document.getElementById('modeLabel');
+  btn.addEventListener('click', () => {
+    const clean = document.body.classList.toggle('clean');
+    btn.textContent = clean ? 'Show review notes' : 'Hide review notes';
+    label.textContent = clean ? 'Player view' : 'Showing review notes';
+  });
+</script>
+</body>
+</html>

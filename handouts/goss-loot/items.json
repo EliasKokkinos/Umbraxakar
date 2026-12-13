@@ -1,0 +1,280 @@
+{
+  "title": "Session 72 Loot",
+  "kicker": "DM's copy · 22 November 2026",
+  "lede": "What Tehol Beddict and Bug turn up while taking inventory of the castle.",
+  "note": "Not canon until posted. The list is the DM's; who takes what is for the players to settle. Nothing Chaos-touched is in the stash.",
+  "framing": [
+    "The spoils of Goss were never the Tenescowri's. They carried nothing; they never did. What the Dominion's baggage held was the plunder of the towns it had eaten on its march west: Kolanse silver, the plate and strongboxes of Letheri frontier houses whose every debtor and creditor now walked in the horde. The rest came off the walls of Goss: the gear of a frontier town that had armed itself for months against a siege it did not expect to survive. The Company took all of it after the battle, and in the weeks that followed, while they sparred on a seaside hill and met Cotillion among the ruins, it was stolen.",
+    "Tehol Beddict found it. He and Bug are taking inventory of the castle. Tehol, because a man who runs the Rat Catchers Guild for the Company likes to know what the Company owns; Bug, because Tehol told him to. Somewhere between a cellar nobody had opened and a ledger nobody had kept, there it was. Whoever stole it did not get it far. Tehol presents the stash with no ceremony and one dry remark about the Company's bookkeeping, and Bug says nothing at all, which from Bug is a remark of its own.",
+    "<i>Anything the Chaos Necromancers themselves carried was burned at Goss. Chaos stains. Nothing of theirs is in the stash.</i>"
+  ],
+  "items": [
+    {
+      "id": "seal",
+      "name": "Seal of the Drowned House",
+      "kind": "Wondrous item, rare (requires attunement)",
+      "source": "Homebrew",
+      "attunement": true,
+      "story": "The signet of a Letheri frontier finance house that no longer exists. Every soul who owed it or was owed by it walked into Goss as Tenescowri. The seal does not know this. It still carries the full authority of the house.",
+      "rules": [
+        "Letheri officials, bankers and Indebted recognise the seal and treat its bearer as a creditor of standing. You have advantage on Charisma (Persuasion) and Charisma (Intimidation) checks in any matter of debt, coin or contract.",
+        "Once per day you can cast <i>zone of truth</i> from the seal. Letheri who fail the save also cannot lie about money for the duration, in or out of the zone.",
+        "<b>The Ledger Remembers.</b> Tehol Beddict can tell you exactly which house this was, and what it was owed. Whether those debts can still be called in is a question for him."
+      ]
+    },
+    {
+      "id": "plate-of-etherealness",
+      "name": "Plate Armor of Etherealness",
+      "kind": "Armor (plate), legendary (requires attunement)",
+      "source": "DMG'24 p. 286, rebased on warrens",
+      "attunement": true,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#plate%20armor%20of%20etherealness_xdmg"
+      },
+      "rules": [
+        "While you're wearing this armor, you can take a Magic action and use a command word to enter your warren, gaining the effect of the <a href='#etherealness'><i>etherealness</i></a> spell as it is given below. The spell ends immediately if you remove the armor or take a Magic action to repeat the command word. This property of the armor can't be used again until the next dawn."
+      ]
+    },
+    {
+      "id": "robe-of-eyes",
+      "name": "Robe of Eyes",
+      "kind": "Wondrous item, rare (requires attunement)",
+      "source": "DMG'24 p. 297",
+      "attunement": true,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/book.html#XDMG,page:297"
+      },
+      "story": "A watchman's robe from the walls of Goss, Kolanse weave, stitched all over with open eyes in thread that has not faded. Someone stood the night watch in it for months, waiting for the Dominion to come out of the dark. This robe is adorned with eyelike patterns; while you wear it, you gain the following benefits.",
+      "rules": [
+        "<b>All-Around Vision.</b> The robe gives you Advantage on Wisdom (Perception) checks that rely on sight.",
+        "<b>Special Senses.</b> You have Darkvision and Truesight, both with a range of 120 feet.",
+        "<b>Drawbacks.</b> A <i>light</i> spell cast on the robe or a <i>daylight</i> spell cast within 5 feet of the robe gives you the Blinded condition for 1 minute. At the end of each of your turns, you make a Constitution saving throw (DC 11 for <i>light</i> or DC 15 for <i>daylight</i>), ending the condition on yourself on a success."
+      ]
+    },
+    {
+      "id": "storm-giant-strength",
+      "name": "Potion of Storm Giant Strength",
+      "kind": "Potion, legendary",
+      "source": "DMG'24",
+      "attunement": false,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#potion%20of%20storm%20giant%20strength_xdmg"
+      },
+      "rules": [
+        "When you drink this potion, your Strength score changes to 29 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score."
+      ],
+      "open": [
+        "Wording written from memory of the 2024 rules, not copied from the book. Check it against the linked entry before it goes to the players."
+      ]
+    },
+    {
+      "id": "cloud-giant-strength",
+      "name": "Potion of Cloud Giant Strength",
+      "kind": "Potion, very rare",
+      "source": "DMG'24",
+      "attunement": false,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#potion%20of%20cloud%20giant%20strength_xdmg"
+      },
+      "rules": [
+        "When you drink this potion, your Strength score changes to 27 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score."
+      ],
+      "open": [
+        "Wording written from memory of the 2024 rules, not copied from the book. Check it against the linked entry before it goes to the players."
+      ]
+    },
+    {
+      "id": "supreme-healing",
+      "name": "Potion of Supreme Healing",
+      "kind": "Potion, very rare",
+      "source": "DMG'24",
+      "attunement": false,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#potion%20of%20supreme%20healing_xdmg"
+      },
+      "rules": [
+        "You regain 10d4 + 20 Hit Points when you drink this potion. Drinking it, or giving it to another creature, takes a Bonus Action."
+      ],
+      "open": [
+        "Wording written from memory of the 2024 rules, not copied from the book. Check it against the linked entry before it goes to the players."
+      ]
+    },
+    {
+      "id": "vitality",
+      "name": "Potion of Vitality",
+      "kind": "Potion, very rare",
+      "source": "DMG'24",
+      "attunement": false,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#potion%20of%20vitality_xdmg"
+      },
+      "rules": [
+        "When you drink this potion, it removes any Exhaustion levels you have and ends the Poisoned condition on you. For the next 24 hours, you regain the maximum number of Hit Points for any Hit Point Die you spend."
+      ],
+      "open": [
+        "Wording written from memory of the 2024 rules, not copied from the book. Check it against the linked entry before it goes to the players."
+      ]
+    },
+    {
+      "id": "speed",
+      "name": "Potion of Speed",
+      "kind": "Potion, very rare",
+      "source": "DMG'24",
+      "attunement": false,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#potion%20of%20speed_xdmg"
+      },
+      "rules": [
+        "When you drink this potion, you gain the effect of the <i>haste</i> spell for 1 minute (no Concentration required), without the lethargy that normally follows when the spell ends."
+      ],
+      "open": [
+        "Wording written from memory of the 2024 rules, not copied from the book. Check it against the linked entry before it goes to the players."
+      ]
+    },
+    {
+      "id": "pigments",
+      "name": "Nolzur's Marvelous Pigments",
+      "kind": "Wondrous item, very rare",
+      "source": "DMG'24",
+      "attunement": false,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#nolzur's%20marvelous%20pigments_xdmg"
+      },
+      "rules": [
+        "This fine wooden box contains 1d4 pots of pigment and a brush (weighing 1 pound in total). Using the brush and expending 1 pot of pigment, you can paint any number of three-dimensional objects and terrain features (such as walls, doors, trees, flowers, weapons, webs, and pits), provided these elements are all confined to a 20-foot Cube. The effort takes 10 minutes (regardless of the number of elements you create), during which time you must remain in the Cube, and requires Concentration. If your Concentration is broken or you leave the Cube before the work is done, all the painted elements vanish, and the pot of pigment is wasted.",
+        "When the work is done, all the painted objects and terrain features become real. Thus, painting a door on a wall creates an actual door, which can be opened to whatever is beyond. Painting a pit creates a real pit, the entire depth of which must lie within the 20-foot Cube.",
+        "No object created by a pot of pigment can have a value greater than 25 GP, and the total value of all objects created by a pot of pigment can't exceed 500 GP. If you paint objects of greater value (such as a large pile of gold), they look authentic, but close inspection reveals they're made from paste, cookies, or some other worthless material.",
+        "If you paint a form of energy such as fire or lightning, the energy dissipates as soon as you complete the painting, doing no harm."
+      ]
+    },
+    {
+      "id": "scroll-imprisonment",
+      "name": "Spell Scroll (Level 9): Imprisonment",
+      "kind": "Scroll, legendary",
+      "source": "DMG'24",
+      "attunement": false,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#spell%20scroll%20%28level%209%29_xdmg"
+      },
+      "rules": [
+        "A scroll of <a class='ext' href='https://5e.tools/spells.html#imprisonment_xphb' target='_blank' rel='noopener'><i>imprisonment</i></a>. Spell save DC 19, attack bonus +11.",
+        "If the spell is on your spell list you can read the scroll and cast it without Material components, using the spell's normal casting time; the scroll then crumbles to dust. If the spell is of a higher level than you can normally cast, you must succeed on an ability check using your spellcasting ability (DC 10 plus the spell's level, so DC 19) or the scroll is lost with no effect."
+      ],
+      "open": [
+        "Wording written from memory of the 2024 rules, not copied from the book. Check it against the linked entry before it goes to the players."
+      ]
+    },
+    {
+      "id": "periapt",
+      "name": "Periapt of Wound Closure",
+      "kind": "Wondrous item, uncommon (requires attunement)",
+      "source": "DMG'24",
+      "attunement": true,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#periapt%20of%20wound%20closure_xdmg"
+      },
+      "rules": [
+        "While you wear this pendant, you gain the following benefits.",
+        "<b>Life Preservation.</b> Whenever you make a Death Saving Throw, you can change a 9 or lower to a 10, turning a failed save into a successful one.",
+        "<b>Natural Healing Boost.</b> Whenever you roll a Hit Point Die to regain Hit Points, double the number of Hit Points it restores."
+      ],
+      "open": [
+        "Wording written from memory of the 2024 rules, not copied from the book. Check it against the linked entry before it goes to the players."
+      ]
+    },
+    {
+      "id": "sending-stones",
+      "name": "Sending Stones",
+      "kind": "Wondrous item, uncommon",
+      "source": "DMG'24",
+      "attunement": false,
+      "link": {
+        "label": "the item as printed, on 5e.tools",
+        "url": "https://5e.tools/items.html#sending%20stones_xdmg"
+      },
+      "rules": [
+        "Sending Stones come in pairs, with each stone carved to match the other so the pairing is easily recognised. While you touch one stone, you can cast <i>sending</i> from it. The target is the bearer of the other stone. If no creature bears the other stone, you know that fact as soon as you cast the spell, and the spell fails.",
+        "Once <i>sending</i> is cast using either stone, the stones can't be used again until the next dawn. If one of the stones in a pair is destroyed, the other one becomes nonmagical."
+      ],
+      "open": [
+        "Wording written from memory of the 2024 rules, not copied from the book. Check it against the linked entry before it goes to the players."
+      ]
+    },
+    {
+      "id": "omtose",
+      "name": "Omtose",
+      "kind": "Weapon (greatsword), legendary (requires attunement by a wizard, cleric, paladin, or sorcerer)",
+      "source": "Homebrew; taken from the Jaghut Tyrant, Session 69",
+      "attunement": true,
+      "story": "The Frost Blade, claimed from the throne of the Jaghut Tyrant and renamed. <i>Forged of Jaghut iron and a sliver of ancient glacial crystal cut from the throne itself. Its edge does not melt frost, it grows it. The blade hums faintly when cold deepens, and falls silent in the presence of fire.</i>",
+      "rules": [
+        "You gain a +3 bonus to attack and damage rolls made with this magic weapon. On a hit, the target takes an extra 2d12 cold damage.",
+        "The blade sheds a thin pale vapour at all times and is cold to the touch. Untouched water within 10 feet of it freezes within minutes.",
+        "<b>Arcane Focus.</b> While attuned, Omtose functions as an arcane focus / spellcasting focus for any class you have. You gain a +1 bonus to spell attack rolls and the DC of your spell saving throws while wielding it.",
+        "<b>Omtose Phellack Resistance.</b> While attuned, you have resistance to cold and Omtose Phellack damage.",
+        "<b>Voice of Omtose Phellack.</b> Any spell of the Omtose Phellack warren you cast (that is, any spell that deals cold or Omtose Phellack damage) adds an additional 1d12 to its damage roll.",
+        "<b>Frost-Bound Strikes.</b> When you score a critical hit with Omtose, the target's movement speed is reduced by 15 feet until the end of its next turn (no save). This reduction does not stack with itself.",
+        "<b>Glacial Step (1/Day).</b> As a bonus action, you may step into the cold of deep time and reappear elsewhere. You teleport up to 30 feet to an unoccupied space you can see. The square you leave and the square you arrive in are coated in a thin sheen of Omtose Phellack ice for 1 minute, becoming difficult terrain. Each creature within 5 feet of your destination must succeed on a DC 17 Constitution saving throw or take 2d10 cold damage and have its movement speed reduced by 10 feet until the end of its next turn.",
+        "<b>The Throne Remembers.</b> Omtose has 4 charges and regains 1d4 expended charges daily at dawn, provided it has spent the night somewhere below freezing. While holding it you can use an action to expend charges to cast one of the following spells (save DC 17 if it requires a save): <i>ray of frost</i> (3d8 cold), at will, 0 charges; <i>ice knife</i>, 1 charge; <i>sleet storm</i>, 3 charges; <i>ice storm</i>, 4 charges; <i>wall of ice</i>, 4 charges."
+      ]
+    }
+  ],
+  "coin": [
+    "<b>25,000 gold</b> in Letheri coin and Kolanse silver plate."
+  ],
+  "after": [
+    "Move the entries into the loot file under Party Stash; the players divide it from there.",
+    "Strike the \"Goss chest loot\" line from Pending / Outstanding Loot, with the date.",
+    "Add a line to Tehol Beddict's dossier entry: he and Bug turned up the stolen Goss stash while taking inventory of the castle in Arc XII."
+  ],
+  "spells": [
+    {
+      "id": "etherealness",
+      "name": "Etherealness",
+      "kind": "Level 7 Conjuration",
+      "source": "PHB'24 p. 269, rebased on warrens",
+      "link": {
+        "label": "the spell as printed, on 5e.tools",
+        "url": "https://5e.tools/book.html#XPHB,page:269"
+      },
+      "stats": [
+        [
+          "Casting time",
+          "Action"
+        ],
+        [
+          "Range",
+          "Self"
+        ],
+        [
+          "Components",
+          "V, S"
+        ],
+        [
+          "Duration",
+          "8 hours"
+        ]
+      ],
+      "rules": [
+        "You step across the threshold of your warren, where it overlaps the place you stand. You remain on that border for the duration. You can move in any direction; moving up or down costs an extra foot for every foot moved. You can still perceive the world you left, but it looks grey, and you cannot see anything there more than 60 feet away.",
+        "While inside the warren you can affect, and be affected by, only creatures, objects and effects that are in that warren. Creatures outside it cannot perceive or interact with you unless a feature lets them.",
+        "When the spell ends you return to the world in the spot that corresponds to where you stand in the warren. If that space is occupied you are shunted to the nearest unoccupied space and take Force damage equal to twice the number of feet you were moved.",
+        "The spell ends at once if you cast it while already inside a warren, or in a place your warren does not touch.",
+        "<b>Using a higher-level spell slot.</b> You can take up to three willing creatures (yourself included) for each slot level above 7. They must be within 10 feet of you when you cast."
+      ],
+      "open": [
+        "\"A place your warren does not touch\" stands in for the printed rule about planes that do not border the Ethereal, such as the Outer Planes. Which places those are is your call."
+      ]
+    }
+  ]
+}

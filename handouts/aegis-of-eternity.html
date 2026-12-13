@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis of Eternity</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an artifact handout — masthead with mark, epigraph and lede, stat tiles, numbered abilities, boxed curse, lore hooks, summary table. A4, two pages. */
+:root {
+  --paper: #e9ebef;
+  --card: #fbfbf9;
+  --ink: #15171d;
+  --ink-soft: #5b6069;
+  --rule: #c9ccd3;
+  --rule-soft: #e2e4e9;
+  --line: #2e3d8c;
+  --gold: #a07f2a;
+  --wash: #f1f2f7;
+  --curse: #7a2e2e;
+  --curse-wash: #f8f0ee;
+  --font-display: "Fraunces", "Cambria", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12141a; --card: #1b1e26; --ink: #e9ebf1; --ink-soft: #a0a7b3; --rule: #3a4150; --rule-soft: #282d38;
+    --line: #8ea3ee; --gold: #d8b45a; --wash: #20242f; --curse: #e08a8a; --curse-wash: #2a1f1f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12141a; --card: #1b1e26; --ink: #e9ebf1; --ink-soft: #a0a7b3; --rule: #3a4150; --rule-soft: #282d38;
+  --line: #8ea3ee; --gold: #d8b45a; --wash: #20242f; --curse: #e08a8a; --curse-wash: #2a1f1f; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); line-height: 1.45; font-size: 10.6pt; }
+.wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px; }
+.sheet { background: var(--card); border: 1px solid var(--rule); padding: 26px 30px; display: flex; flex-direction: column; gap: 16px; }
+
+/* Masthead */
+.masthead { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 16px; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 12px; }
+.mark { width: 58px; height: 66px; display: block; }
+.kicker { margin: 0; font-family: var(--font-data); font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--line); }
+.masthead h1 { font-family: var(--font-display); font-weight: 700; font-size: 2.15rem; line-height: 1.05; margin: 2px 0 4px; letter-spacing: -0.02em; }
+.req { margin: 0; font-style: italic; color: var(--ink-soft); font-size: 0.86rem; }
+.folio { align-self: start; margin: 0; font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); text-align: right; line-height: 1.5; }
+
+.epigraph { margin: 0; font-family: var(--font-display); font-weight: 500; font-style: italic; font-size: 1.12rem; color: var(--line); text-align: center; letter-spacing: 0.005em; }
+.lede { margin: 0; font-size: 0.95rem; text-align: center; max-width: 62ch; margin-inline: auto; color: var(--ink); }
+
+/* Section bands */
+h2.band { margin: 6px 0 0; display: flex; align-items: baseline; gap: 10px; font-family: var(--font-data); font-weight: 500;
+  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--line); break-after: avoid; }
+h2.band::after { content: ""; flex: 1 1 40px; height: 1px; background: var(--rule); }
+h2.band.curse-band { color: var(--curse); }
+
+/* Base stats */
+.stats { display: grid; grid-template-columns: repeat(3, 110px) 1fr; gap: 10px 14px; align-items: stretch; }
+.tile { background: var(--wash); border: 1px solid var(--rule-soft); border-top: 2px solid var(--gold); padding: 8px 10px 7px; display: flex; flex-direction: column; gap: 1px; }
+.tile .v { font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; line-height: 1; letter-spacing: -0.01em; }
+.tile .l { font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.statnotes { margin: 0; padding-left: 16px; display: flex; flex-direction: column; justify-content: center; gap: 3px; font-size: 0.88rem; }
+.statnotes b, .entry b { font-weight: 600; }
+
+/* Abilities */
+.entries { display: flex; flex-direction: column; gap: 12px; }
+.entry { break-inside: avoid; border-top: 1px solid var(--rule-soft); padding-top: 9px; display: flex; flex-direction: column; gap: 4px; }
+.entry:first-child { border-top: 0; padding-top: 0; }
+.entry .head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.entry .n { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--gold); min-width: 1.1em; }
+.entry h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.22rem; letter-spacing: -0.01em; }
+.entry .use { margin-left: auto; font-family: var(--font-data); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 2px; padding: 1px 7px; white-space: nowrap; }
+.entry .use.passive { color: var(--line); border-color: var(--line); }
+.entry p { margin: 0; font-size: 0.9rem; }
+.entry ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.entry li { font-size: 0.9rem; }
+.entry .after { font-size: 0.88rem; color: var(--ink); }
+.entry .note { font-style: italic; color: var(--ink-soft); font-size: 0.82rem; padding-top: 2px; }
+.entry .note::before { content: "Designer\2019s note. "; font-family: var(--font-data); font-style: normal; font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+
+/* Curse */
+.curse { break-inside: avoid; background: var(--curse-wash); border: 1px solid var(--rule-soft); border-left: 3px solid var(--curse); padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.curse p { margin: 0; font-size: 0.9rem; }
+.curse p.first { font-family: var(--font-display); font-style: italic; font-size: 1rem; color: var(--curse); }
+
+/* Lore */
+.lore { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 0.9rem; break-inside: avoid; }
+
+/* Summary table */
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; break-inside: avoid; }
+thead th { text-align: left; font-family: var(--font-data); font-weight: 500; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 12px 5px 0; border-bottom: 1px solid var(--rule); }
+tbody td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody td:first-child { font-weight: 600; white-space: nowrap; }
+tbody td:last-child { font-family: var(--font-data); font-size: 0.78rem; white-space: nowrap; }
+
+.colophon { margin: 0; font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); text-align: center; padding-top: 6px; border-top: 1px solid var(--rule-soft); }
+
+.pagebreak { break-before: page; }
+
+@media (max-width: 640px) {
+  .sheet { padding: 18px 16px; }
+  .masthead { grid-template-columns: auto 1fr; }
+  .folio { grid-column: 1 / -1; text-align: left; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .statnotes { grid-column: 1 / -1; }
+  .masthead h1 { font-size: 1.7rem; }
+}
+
+@page { size: A4; margin: 13mm 15mm 14mm; }
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; font-size: 10.3pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .wrap { max-width: none; padding: 0; }
+  .sheet { background: transparent; border: 0; padding: 0; gap: 12px; }
+  h2.band { margin-top: 4px; }
+  .entries { gap: 10px; }
+  .entry { padding-top: 7px; }
+  .curse { padding: 8px 14px; }
+  .lore { gap: 2px; }
+  thead th { padding: 3px 12px 4px 0; }
+  tbody td { padding: 3.5px 12px 3.5px 0; }
+  .colophon { padding-top: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<article class="sheet">
+
+  <header class="masthead">
+    <svg class="mark" viewBox="0 0 64 72" aria-hidden="true">
+      <path d="M32 3 L58 12 V34 C58 52 46 64 32 69 C18 64 6 52 6 34 V12 Z" fill="none" stroke="var(--line)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M32 9 L53 16.4 V34 C53 48.6 43.4 58.6 32 63.2 C20.6 58.6 11 48.6 11 34 V16.4 Z" fill="none" stroke="var(--rule)" stroke-width="1"/>
+      <path d="M32 17 L35.6 31.4 L50 35 L35.6 38.6 L32 53 L28.4 38.6 L14 35 L28.4 31.4 Z" fill="var(--gold)"/>
+      <circle cx="32" cy="35" r="2.6" fill="var(--card)"/>
+    </svg>
+    <div>
+      <p class="kicker">Artifact · Shield</p>
+      <h1>Aegis of Eternity</h1>
+      <p class="req">Requires attunement by a paladin, cleric, or fighter of good alignment</p>
+    </div>
+    <p class="folio">Book of the Fallen<br>Col 911</p>
+  </header>
+
+  <p class="epigraph">“When the stars die, only faith endures.”</p>
+  <p class="lede">Forged from the remnants of a slain solar’s halo and the last sparks of a dying star, this vast silver shield gleams with cosmic light. When raised, it hums with divine power — time slows, magic bends, and death itself hesitates.</p>
+
+  <h2 class="band">Base stats</h2>
+  <div class="stats">
+    <div class="tile"><span class="v">+4</span><span class="l">AC bonus</span></div>
+    <div class="tile"><span class="v">35 lb.</span><span class="l">Weight</span></div>
+    <div class="tile"><span class="v">Str 18</span><span class="l">Required</span></div>
+    <ul class="statnotes">
+      <li>You are considered <b>proficient</b> with this shield even if you normally aren’t.</li>
+      <li>You can wield it as a <b>holy symbol</b> and <b>spellcasting focus</b>.</li>
+    </ul>
+  </div>
+
+  <h2 class="band">Abilities</h2>
+  <div class="entries">
+
+    <section class="entry">
+      <div class="head"><span class="n">1</span><h3>Eternal Bulwark</h3><span class="use passive">Passive</span></div>
+      <ul>
+        <li>You and allies within <b>30 feet</b> gain <b>+2 AC</b> while you are conscious and wielding the shield.</li>
+        <li>When you take the <b>Dodge</b> action, allies within 10 feet also gain the benefits of the Dodge action until the start of your next turn.</li>
+      </ul>
+      <p class="note">You literally project your defensive stance outward, turning defence into a group buff.</p>
+    </section>
+
+    <section class="entry">
+      <div class="head"><span class="n">2</span><h3>Chrono Ward</h3><span class="use">Reaction · 2 / long rest</span></div>
+      <p>When a creature you can see within 60 feet takes damage, you can use your <b>reaction</b> to twist time around them.</p>
+      <ul>
+        <li>You <b>negate the damage entirely</b>.</li>
+        <li>The target is suspended in shimmering starlight, <b>frozen in time</b> until the start of your next turn. They can’t be harmed or moved.</li>
+      </ul>
+      <p class="after">Afterward, they return to their position unharmed, as though the attack never occurred.</p>
+      <p class="note">A divine pause button for damage — the ultimate protection moment.</p>
+    </section>
+
+    <section class="entry">
+      <div class="head"><span class="n">3</span><h3>Celestial Reprisal</h3><span class="use">Bonus action · 3 / long rest</span></div>
+      <p>When you or an ally within 30 feet takes damage, you can channel the shield’s energy outward.</p>
+      <ul>
+        <li>The attacker must make a <b>Constitution save (DC 19)</b> or take <b>6d10 radiant damage</b> and be <b>blinded</b> until the end of its next turn.</li>
+        <li>On a success, it takes half damage and isn’t blinded.</li>
+      </ul>
+      <p class="after">If the attacker is an undead, fiend, or aberration, it takes <b>maximum damage</b> instead of rolling.</p>
+      <p class="note">The Aegis punishes the wicked — divine retribution on impact.</p>
+    </section>
+
+    <section class="entry pagebreak">
+      <div class="head"><span class="n">4</span><h3>Light of the Final Dawn</h3><span class="use">Action · 1 / day</span></div>
+      <p>You raise the shield, releasing the energy of a dying star in a <b>60-foot-radius burst</b> centered on you. For 1 minute:</p>
+      <ul>
+        <li>You and allies in the area gain <b>resistance to all damage</b>.</li>
+        <li>Enemies of your choice in the area must make a <b>Constitution saving throw (DC 20)</b> or take <b>10d10 radiant damage</b> and be <b>stunned</b> for 1 round.</li>
+        <li>The area becomes <b>brightly lit</b>, dispelling all magical darkness.</li>
+      </ul>
+      <p class="after">After the effect ends, you gain <b>one level of exhaustion</b>, and the shield dims to dull silver until the next dawn.</p>
+      <p class="note">Think “Divine Supernova” — a literal endgame battlefield reset.</p>
+    </section>
+
+    <section class="entry">
+      <div class="head"><span class="n">5</span><h3>Unbreakable Soul</h3><span class="use passive">Passive</span></div>
+      <p>While attuned to the Aegis:</p>
+      <ul>
+        <li>You cannot be petrified, paralyzed, or dominated.</li>
+        <li>If you die, your body remains pristine and cannot be animated or desecrated.</li>
+        <li>Once per long rest, when you would die, your soul reignites: you instead return to life with <b>half your maximum hit points</b>, and all allies within 30 feet regain <b>30 hit points</b>.</li>
+      </ul>
+      <p class="note">Your death triggers a mass resurrection surge — divine martyrdom.</p>
+    </section>
+
+  </div>
+
+  <h2 class="band curse-band">Curse of the Eternal Watch</h2>
+  <div class="curse">
+    <p class="first">This artifact’s divine nature demands ceaseless vigilance.</p>
+    <p>You cannot willingly flee from combat while any ally remains in danger.</p>
+    <p>If you ever abandon an ally to save yourself, the Aegis cracks and becomes inert until you perform a great act of sacrifice in penance.</p>
+  </div>
+
+  <h2 class="band">Lore hooks</h2>
+  <ul class="lore">
+    <li>The Aegis was once borne by a Solar who defied the gods to protect mortals during the Dawn War. When it fell, its halo became this shield.</li>
+    <li>It reawakens only when a mortal heart shines brighter than the heavens — often at the world’s darkest hour.</li>
+    <li>The Aegis may seek a new bearer after the wielder dies — but only one pure of heart can lift it.</li>
+  </ul>
+
+  <h2 class="band">Gameplay summary</h2>
+  <table>
+    <thead><tr><th>Feature</th><th>Use</th><th>Cooldown</th></tr></thead>
+    <tbody>
+      <tr><td>+4 AC</td><td>Always</td><td>—</td></tr>
+      <tr><td>+2 AC aura</td><td>Always, 30 ft, while conscious</td><td>—</td></tr>
+      <tr><td>Chrono Ward</td><td>Negate all damage to one creature</td><td>2 / long rest</td></tr>
+      <tr><td>Celestial Reprisal</td><td>Radiant retaliation</td><td>3 / long rest</td></tr>
+      <tr><td>Light of the Final Dawn</td><td>Massive defensive &amp; offensive burst</td><td>1 / day</td></tr>
+      <tr><td>Unbreakable Soul</td><td>Resurrection &amp; heal allies</td><td>1 / long rest</td></tr>
+    </tbody>
+  </table>
+
+  <p class="colophon">Aegis of Eternity · Player proposal for Col 911 · Book of the Fallen</p>
+
+</article>
+</div>
+</body>
+</html>

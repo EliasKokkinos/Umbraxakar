@@ -1,0 +1,422 @@
+<title>Johanna's Combat Diagram</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a one-glance combat card. Vitals strip, a pre-fight checklist, then the decision ladder
+   (check from the top, take the first rung that fits), then the four lanes of a turn and the fuel. */
+:root {
+  --paper: #e9e7ee;
+  --card: #f9f8fb;
+  --ink: #17151d;
+  --ink-soft: #5d5968;
+  --rule: #c9c5d3;
+  --rule-soft: #e1dee8;
+  --shadow: #5b3fa6;   /* Meanas, darkness, Shadow Walk */
+  --metal: #8a6a1f;    /* Allomancy */
+  --blade: #2f5f8f;    /* rogue craft and the two blades */
+  --kill: #a3272b;     /* the outcome that ends a creature */
+  --font-display: "Fraunces", "Hoefler Text", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121018; --card: #1b1823; --ink: #ece9f2; --ink-soft: #a39eb0;
+    --rule: #3a3547; --rule-soft: #292533; --shadow: #ab8ef2; --metal: #d9b55e; --blade: #82b2e8; --kill: #f07478;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121018; --card: #1b1823; --ink: #ece9f2; --ink-soft: #a39eb0;
+  --rule: #3a3547; --rule-soft: #292533; --shadow: #ab8ef2; --metal: #d9b55e; --blade: #82b2e8; --kill: #f07478;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); line-height: 1.45; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 22px; }
+.sheet { background: var(--card); border: 1px solid var(--rule); padding: 22px 24px; display: flex; flex-direction: column; gap: 22px; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+ul { padding-left: 15px; }
+b { font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--blade); outline-offset: 2px; }
+
+/* masthead */
+.masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.masthead .eyebrow { font-family: var(--font-data); font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.masthead h1 { font-family: var(--font-display); font-weight: 600; font-size: 2rem; letter-spacing: -0.015em; line-height: 1.1; margin-top: 4px; }
+.masthead .sub { font-size: 0.86rem; color: var(--ink-soft); margin-top: 4px; max-width: 60ch; }
+.controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.switch { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; background: var(--paper); }
+.switch button { appearance: none; border: 0; background: transparent; color: var(--ink); font: 500 0.76rem var(--font-data); padding: 6px 12px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--metal); color: var(--card); }
+.switch-note { font-size: 0.72rem; color: var(--ink-soft); text-align: right; max-width: 34ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-data); font-size: 0.68rem; color: var(--ink-soft); }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--hue); }
+.t-shadow { --hue: var(--shadow); }
+.t-metal { --hue: var(--metal); }
+.t-blade { --hue: var(--blade); }
+
+/* section bands */
+h2.band { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-data); font-weight: 500; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); }
+h2.band em { font-family: var(--font-body); font-style: normal; font-size: 0.78rem; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+h2.band::after { content: ""; flex: 1 1 40px; height: 1px; background: var(--rule); }
+section { display: flex; flex-direction: column; gap: 12px; }
+
+/* vitals */
+.vitals { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px 14px; }
+.tile { min-width: 0; border-top: 2px solid var(--rule); padding-top: 6px; display: flex; flex-direction: column; gap: 1px; }
+.tile .k { font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.tile .v { font-family: var(--font-display); font-weight: 600; font-size: 1.65rem; line-height: 1.1; font-variant-numeric: tabular-nums lining-nums; }
+.tile .s { font-size: 0.74rem; color: var(--ink-soft); }
+.lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 22px; font-size: 0.82rem; }
+.lines p { min-width: 0; }
+.lines .k { font-family: var(--font-data); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-right: 6px; }
+
+/* checklist */
+.check { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px; counter-reset: step; }
+.check li { list-style: none; min-width: 0; font-size: 0.82rem; padding-left: 26px; position: relative; }
+.check li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border: 1px solid var(--ink); border-radius: 50%; font: 500 0.66rem/16px var(--font-data); text-align: center; }
+
+/* the ladder */
+.ladder { list-style: none; padding: 0; position: relative; display: flex; flex-direction: column; }
+.ladder::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: var(--rule); }
+.rung { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.55fr); gap: 0 20px; padding-bottom: 28px; }
+.rung:last-child { padding-bottom: 0; }
+.rung:not(:last-child)::after { content: "if not"; position: absolute; left: 0; width: 36px; bottom: 6px; text-align: center; font-family: var(--font-data); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); background: var(--card); line-height: 1.2; z-index: 1; }
+.node { width: 36px; height: 36px; border-radius: 50%; background: var(--hue); color: var(--card); font: 500 0.95rem var(--font-data); display: grid; place-items: center; position: relative; z-index: 1; }
+.ask { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+.ask h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; line-height: 1.2; letter-spacing: -0.01em; }
+.ask p { font-size: 0.8rem; color: var(--ink-soft); }
+.do { min-width: 0; border-left: 3px solid var(--hue); padding: 4px 0 2px 14px; display: flex; flex-direction: column; gap: 7px; }
+.step { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 0 10px; font-size: 0.82rem; }
+.step .lane { font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hue); padding-top: 3px; }
+.step p { min-width: 0; }
+.step ul { display: flex; flex-direction: column; gap: 2px; }
+.dies { color: var(--kill); font-weight: 600; }
+.sheetnote { color: var(--ink-soft); }
+
+/* lanes */
+.lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 20px; }
+.lanecard { min-width: 0; border-top: 2px solid var(--hue, var(--rule)); padding-top: 7px; display: flex; flex-direction: column; gap: 5px; }
+.lanecard h3 { font-family: var(--font-display); font-weight: 600; font-size: 1rem; }
+.lanecard h3 small { font-family: var(--font-data); font-weight: 400; font-size: 0.66rem; color: var(--ink-soft); margin-left: 6px; letter-spacing: 0.04em; }
+.lanecard ul { display: flex; flex-direction: column; gap: 3px; }
+.lanecard li, .lanecard p { font-size: 0.8rem; }
+.lanecard .rot { font-size: 0.76rem; color: var(--ink-soft); border-top: 1px solid var(--rule-soft); padding-top: 4px; }
+.tag { font-family: var(--font-data); font-size: 0.66rem; color: var(--hue, var(--ink-soft)); }
+
+/* fuel */
+.fuel { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 20px; }
+.fuel .lanecard li b { font-family: var(--font-data); font-weight: 500; font-size: 0.76rem; }
+
+.foot { font-size: 0.74rem; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 10px; display: flex; flex-direction: column; gap: 3px; }
+
+@media (max-width: 900px) {
+  .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vitals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .sheet { padding: 16px; }
+  .masthead h1 { font-size: 1.6rem; }
+  .controls { align-items: flex-start; }
+  .switch-note { text-align: left; }
+  .rung { grid-template-columns: 36px minmax(0, 1fr); gap: 6px 14px; }
+  .do { grid-column: 2; }
+  .lanes { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switch button { transition: background 0.15s ease, color 0.15s ease; }
+}
+
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --paper: #fff; --card: #fff; --ink: #000; --ink-soft: #444; --rule: #999; --rule-soft: #ccc;
+    --shadow: #3f2a7a; --metal: #6f5312; --blade: #1f4568; --kill: #8a1d20; color-scheme: light;
+  }
+  .wrap { max-width: none; padding: 0; }
+  .sheet { border: 0; padding: 0; display: block; }
+  .sheet > * { margin-bottom: 14px; }
+  .switch, .switch-note { display: none; }
+  .rung, .lanecard, .tile { break-inside: avoid; }
+  .ladder { break-before: page; }
+}
+</style>
+
+<div class="wrap">
+<div class="sheet" id="card" data-pewter="on">
+
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Book of the Fallen &middot; combat card</div>
+      <h1>Johanna (Ascendant)</h1>
+      <p class="sub">Level 16 human rogue, Arcane Trickster &middot; Mistborn &middot; Mark of Shadowthrone &middot; Shadowmaster's Agent</p>
+    </div>
+    <div class="controls">
+      <div class="switch" role="group" aria-label="Pewter state">
+        <button type="button" id="pewter-on" aria-pressed="true">Pewter burning</button>
+        <button type="button" id="pewter-off" aria-pressed="false">Not burning</button>
+      </div>
+      <p class="switch-note">The sheet was exported with pewter burning (Str and Dex +4). Flip to see her cold.</p>
+      <div class="legend">
+        <span class="t-shadow">Shadow &amp; Meanas</span>
+        <span class="t-metal">Allomancy</span>
+        <span class="t-blade">Blades &amp; rogue craft</span>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-vitals">
+    <h2 class="band" id="h-vitals">Vitals</h2>
+    <div class="vitals">
+      <div class="tile"><span class="k">Armour class</span><span class="v pw" data-on="21" data-off="19">21</span><span class="s">glamoured studded leather</span></div>
+      <div class="tile"><span class="k">Hit points</span><span class="v">138</span><span class="s">16d8 &middot; Con +4</span></div>
+      <div class="tile"><span class="k">Initiative</span><span class="v pw" data-on="+8" data-off="+6">+8</span><span class="s">with advantage (Ring of Quick Action)</span></div>
+      <div class="tile"><span class="k">Speed</span><span class="v pw" data-on="50 ft" data-off="30 ft">50 ft</span><span class="s">30 base, +20 while pewter burns</span></div>
+      <div class="tile"><span class="k">Blades</span><span class="v pw" data-on="+13" data-off="+11">+13</span><span class="s"><span class="pw" data-on="1d6+8" data-off="1d6+6">1d6+8</span> &middot; Dusk necrotic, Dawn radiant</span></div>
+      <div class="tile"><span class="k">Sneak Attack</span><span class="v">8d6</span><span class="s">once per turn &middot; about 28 extra</span></div>
+      <div class="tile"><span class="k">Stealth</span><span class="v pw" data-on="+28" data-off="+26">+28</span><span class="s">never rolls below <span class="pw" data-on="38" data-off="36">38</span> (Reliable Talent)</span></div>
+      <div class="tile"><span class="k">Allomancy DC</span><span class="v">21</span><span class="s">level 16 + proficiency 5</span></div>
+    </div>
+    <div class="lines">
+      <p><span class="k">Saves</span>Str <span class="pw" data-on="+4" data-off="+2">+4</span> &middot; Dex <span class="pw" data-on="+13" data-off="+11">+13</span> &middot; Con +4 &middot; Int +9 &middot; Wis +6 &middot; Cha +5. <b>Evasion:</b> a passed Dex save for half damage means no damage at all.</p>
+      <p><span class="k">Immune</span>psychic damage &middot; charmed, frightened, stunned, poisoned &middot; magical sleep &middot; scrying and mind-reading.</p>
+      <p><span class="k">Senses</span>sees normally in any darkness, magical included, to 120 ft &middot; Blindsense 10 ft &middot; passive Perception 21.</p>
+      <p><span class="k">Not worn</span>no damage resistances are active: the ten Rings of Resistance sit in the pack.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-before">
+    <h2 class="band" id="h-before">Before initiative <em>four things that are too late once the first blade is out</em></h2>
+    <ol class="check">
+      <li><b>Burn pewter now.</b> Bonus action, takes hold on her next turn, lasts a minute. Str and Dex +4, speed +20 ft.</li>
+      <li><b>Put the right rings on.</b> Janyra's Ring of the Night (Darkness) and the Ring of Silence are in the pack, not on her fingers.</li>
+      <li><b>Detach the Teleportation gem</b> and leave it at the fallback point. The ring only takes her to where the gem lies.</li>
+      <li><b>Hide.</b> An attacker they cannot see has advantage, and advantage is Sneak Attack. Stealth floor <span class="pw" data-on="38" data-off="36">38</span>.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-ladder">
+    <h2 class="band" id="h-ladder">Her turn <em>read from the top; take the first rung that is true</em></h2>
+    <ol class="ladder">
+
+      <li class="rung t-shadow">
+        <div class="node" aria-hidden="true">1</div>
+        <div class="ask">
+          <h3>Are they standing in dim light or darkness?</h3>
+          <p>Within 60 ft, she can see them, and at least one is mortal: not legendary, not an Ascendant, demigod or god, and no higher than her level (16).</p>
+        </div>
+        <div class="do">
+          <div class="step"><span class="lane">Action</span><p><b>Shadow Walk.</b> Up to five targets. Attack each with advantage; Sneak Attack rides on the first only. <span class="dies">Every mortal she hits dies outright.</span> Bosses just take the hit. <span class="sheetnote">A 1st-level Meanas spell on the sheet, so it spends a slot (ten a day).</span></p></div>
+          <div class="step"><span class="lane">Bonus</span><p>Hide, if they cannot see into her darkness. Or burn pewter if she has not yet.</p></div>
+          <div class="step"><span class="lane">Note</span><p>Shadow Walk needs her to see them, so smoke and fog do not count. Only light, or the lack of it.</p></div>
+        </div>
+      </li>
+
+      <li class="rung t-shadow">
+        <div class="node" aria-hidden="true">2</div>
+        <div class="ask">
+          <h3>Bright light, but rung 1 is worth a turn?</h3>
+          <p>She can bring the dark with her, if Janyra's Ring of the Night is on her hand. Three charges a day.</p>
+        </div>
+        <div class="do">
+          <div class="step"><span class="lane">Action</span><p><b>Darkness</b> from the ring: a 15-ft-radius sphere up to 60 ft away, concentration, ten minutes. She sees straight through it (Mark of Shadowthrone); they do not. Next turn is rung 1, and they are blind to her all the while.</p></div>
+          <div class="step"><span class="lane">Bonus</span><p>Hide inside the sphere.</p></div>
+          <div class="step"><span class="lane">No ring</span><p>A smoke grenade (action, 60 ft) heavily obscures a 20-ft radius from the next round. Good for hiding and escaping, useless for Shadow Walk.</p></div>
+        </div>
+      </li>
+
+      <li class="rung t-blade">
+        <div class="node" aria-hidden="true">3</div>
+        <div class="ask">
+          <h3>A boss within reach?</h3>
+          <p>Legendary, Ascendant or above her level: Shadow Walk cannot kill these. Run the Sneak Attack engine instead. Advantage every turn, 8d6 every turn.</p>
+        </div>
+        <div class="do">
+          <div class="step"><span class="lane">Set up</span>
+            <ul>
+              <li><b>Jump into the strike</b> with Falling Dusk: advantage, and the target falls prone. Long jump <span class="pw" data-on="19" data-off="15">19</span> ft after a 10-ft run-up.</li>
+              <li><b>Attack from hiding</b>, or with an ally within 5 ft of the target (then no advantage is needed).</li>
+              <li><b>Mage Hand</b> once (action), then Versatile Trickster each turn (bonus): advantage against anyone within 5 ft of the hand.</li>
+            </ul>
+          </div>
+          <div class="step"><span class="lane">Action</span><p><b>Attack</b> <span class="pw" data-on="+13" data-off="+11">+13</span>: <span class="pw" data-on="1d6+8" data-off="1d6+6">1d6+8</span> plus 8d6 Sneak Attack, about <span class="pw" data-on="40" data-off="38">40</span> on a hit. Dusk deals necrotic, Dawn radiant: pick the blade the target cannot resist.</p></div>
+          <div class="step"><span class="lane">Bonus</span><p>Off-hand swing with the other blade (1d6, no modifier; advantage if the target is prone), or Hide again. Knocked prone herself? Rising Dawn: she stands as part of the attack and gains advantage.</p></div>
+          <div class="step"><span class="lane">Reaction</span><p>Uncanny Dodge when it hits back: half damage.</p></div>
+        </div>
+      </li>
+
+      <li class="rung t-metal">
+        <div class="node" aria-hidden="true">4</div>
+        <div class="ask">
+          <h3>A crowd she cannot reach?</h3>
+          <p>Three or more bunched together, 20 to 60 ft away.</p>
+        </div>
+        <div class="do">
+          <div class="step"><span class="lane">Bonus first</span><p>Burn Steel or Iron. One bonus action, burns for a minute.</p></div>
+          <div class="step"><span class="lane">Action</span><p><b>Metallic Hail:</b> a point 20 to 60 ft away. Everything in a 5-ft radius and along the path makes a Dex save, DC 21: 4d12 (about 26), half on a save. The coins stay there for next time.</p></div>
+          <div class="step"><span class="lane">Or</span>
+            <ul>
+              <li><b>Fragmentation grenade</b> (no burn needed): 60 ft, 20-ft radius, Dex DC 15, 5d6 (about 17). Four carried.</li>
+              <li><b>Coinshot</b> in place of an attack: four coins, 1d12 each, 60 ft (about 26). Coins are not a finesse or ranged weapon, so no Sneak Attack.</li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <li class="rung t-metal">
+        <div class="node" aria-hidden="true">5</div>
+        <div class="ask">
+          <h3>A spellcaster within 5 ft?</h3>
+          <p>Mage Slayer makes her the worst thing a caster can stand next to.</p>
+        </div>
+        <div class="do">
+          <div class="step"><span class="lane">Reaction</span><p><b>Mage Slayer:</b> when they cast, she hits them. Any damage from her gives them disadvantage on the concentration save, and she has advantage on saves against their spells.</p></div>
+          <div class="step"><span class="lane">Bonus</span><p><b>Metal Haze</b> (Steel or Iron burning): 10 ft, Con save DC 21 or blinded until they pass one at the end of their turn. Blinded means advantage, and advantage means Sneak Attack.</p></div>
+          <div class="step"><span class="lane">Bonus</span><p><b>Metal Savant</b> (Iron and Steel burning together): Disarm, Str DC 21 or the weapon flies 10 ft; or Knockdown against metal armour on someone her size, Str DC 21 or prone.</p></div>
+          <div class="step"><span class="lane">In pack</span><p>Ring of Silence, four charges: a 20-ft sphere where nothing verbal gets cast.</p></div>
+        </div>
+      </li>
+
+      <li class="rung t-shadow">
+        <div class="node" aria-hidden="true">6</div>
+        <div class="ask">
+          <h3>Losing?</h3>
+          <p>Under about 45 hit points, surrounded, or the plan is gone. She is a spymaster, not a line soldier.</p>
+        </div>
+        <div class="do">
+          <div class="step"><span class="lane">Action</span><p><b>Step into Meanas</b> (Mark of Shadowthrone): out of the field through the Warren of Shadow. Or <b>Ring of Teleportation</b>, one of six charges: she and up to eight willing creatures within 10 ft arrive where the gem lies, if the gem is detached and elsewhere.</p></div>
+          <div class="step"><span class="lane">Bonus</span><p>Disengage, then walk away without opportunity attacks; or Dash for <span class="pw" data-on="100" data-off="60">100</span> ft of total movement. Falling Dusk draws no opportunity attacks while she jumps or falls.</p></div>
+          <div class="step"><span class="lane">Heal</span><p>A potion is an action: six Greater (4d4+4) and two Superior (8d4+8).</p></div>
+        </div>
+      </li>
+
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-lanes">
+    <h2 class="band" id="h-lanes">The rest of the turn <em>one bonus action, one reaction a round</em></h2>
+    <div class="lanes">
+      <div class="lanecard t-blade">
+        <h3>Bonus action <small>one per turn</small></h3>
+        <ul>
+          <li><b>Cunning Action:</b> Hide, Dash or Disengage. Also steers Mage Hand.</li>
+          <li><b>Burn a metal</b> <span class="tag t-metal">Allomancy</span>: Steel, Iron, both, or Pewter (takes hold next turn).</li>
+          <li><b>Metal Haze</b> <span class="tag t-metal">Steel or Iron</span>: blind one creature within 10 ft, Con DC 21.</li>
+          <li><b>Metal Savant</b> <span class="tag t-metal">Iron + Steel</span>: Disarm or Knockdown, Str DC 21.</li>
+          <li><b>Kestrel in Flight</b> <span class="tag t-metal">Iron + Steel</span>: instead of moving, 40 ft in any direction between two metal anchors. Drop onto someone with Falling Dusk.</li>
+          <li><b>Versatile Trickster:</b> advantage against a creature within 5 ft of her Mage Hand.</li>
+          <li><b>Off-hand attack</b> with the second blade, after the Attack action.</li>
+        </ul>
+      </div>
+      <div class="lanecard t-blade">
+        <h3>Reaction <small>one per round</small></h3>
+        <ul>
+          <li><b>Uncanny Dodge:</b> halve the damage of a hit from an attacker she can see.</li>
+          <li><b>Mage Slayer:</b> a melee attack against a creature within 5 ft that casts a spell.</li>
+          <li><b>Opportunity attack</b> when something walks away.</li>
+        </ul>
+        <p class="rot">Rule of thumb: Dodge the big hit, Slay the caster. She cannot do both in one round.</p>
+      </div>
+      <div class="lanecard t-metal">
+        <h3>Movement</h3>
+        <ul>
+          <li><span class="pw" data-on="50" data-off="30">50</span> ft a turn; <span class="pw" data-on="100" data-off="60">100</span> ft with Dash.</li>
+          <li>Long jump <span class="pw" data-on="19" data-off="15">19</span> ft, high jump <span class="pw" data-on="7" data-off="5">7</span> ft, after a 10-ft run-up.</li>
+          <li><b>Kestrel in Flight:</b> 40 ft in any direction, up included. Needs Iron and Steel burning and metal nearby.</li>
+          <li><b>Pewter Drag:</b> +40 ft for twenty minutes a bead, concentration, no Str or Dex bonus. For the chase, not the fight.</li>
+        </ul>
+      </div>
+      <div class="lanecard t-shadow">
+        <h3>Defence</h3>
+        <ul>
+          <li><b>Evasion:</b> Dex save for half damage becomes none on a pass, half on a fail. Dex save <span class="pw" data-on="+13" data-off="+11">+13</span>.</li>
+          <li><b>Uncanny Dodge</b> on the one hit a round that matters.</li>
+          <li>Wisdom saves with proficiency (+6): Slippery Mind.</li>
+          <li>Immune to psychic damage and to being charmed, frightened, stunned or poisoned. Divination finds nothing.</li>
+          <li>Falling Dusk: no opportunity attacks while jumping or falling.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fuel">
+    <h2 class="band" id="h-fuel">Fuel and the pack <em>what runs out</em></h2>
+    <div class="fuel">
+      <div class="lanecard t-metal">
+        <h3>Metals</h3>
+        <ul>
+          <li><b>Steel 1d4</b> and <b>Iron 1d4</b> free burns a short rest.</li>
+          <li><b>Pewter 1d4</b> free burns a long rest.</li>
+          <li>A burn is a bonus action and lasts one minute. The free ones spend no slot; extra burns can be cast from slots (Steel and Iron 1st level, Pewter 2nd).</li>
+          <li><b>After pewter:</b> Con save DC 15 (she has +4) or one level of exhaustion. Each extra bead within ten minutes: DC +5 and one level more.</li>
+        </ul>
+      </div>
+      <div class="lanecard t-shadow">
+        <h3>Spell slots</h3>
+        <ul>
+          <li><b>1st 4</b> &middot; <b>2nd 3</b> &middot; <b>3rd 3</b>.</li>
+          <li>Known: Mage Hand (cantrip, invisible, Legerdemain), Shadow Walk (1st), the four Allomancy burns.</li>
+          <li>No Arcane Trickster spells are chosen on the sheet. Spell save DC 17, spell attack +9, in case one is added.</li>
+        </ul>
+      </div>
+      <div class="lanecard t-blade">
+        <h3>Charges and consumables</h3>
+        <ul>
+          <li><b>Ring of Teleportation</b> 6 charges, 1d6 back at dawn.</li>
+          <li><b>Fragmentation grenade</b> &times;4 &middot; <b>Smoke grenade</b> &times;2.</li>
+          <li><b>Purple Worm Poison</b> &times;1: an action to coat a blade; the next hit forces a Con save DC 19 against 12d6 poison.</li>
+          <li><b>Potions:</b> Greater Healing &times;6, Superior Healing &times;2.</li>
+        </ul>
+      </div>
+      <div class="lanecard">
+        <h3>In the pack, not worn</h3>
+        <ul>
+          <li><b>Janyra's Ring of the Night:</b> Darkness &times;3 a day, advantage on Stealth in dim light.</li>
+          <li><b>Ring of Silence</b> &times;4 &middot; <b>Ring of Magical Invulnerability:</b> advantage on saves against magic, Globe &times;3.</li>
+          <li><b>Ring of Feather Falling</b> &middot; <b>Ring of Clear Thought</b> &middot; <b>Ring of Valor</b> &middot; <b>Ring of Disguise</b> (Alter Self &times;3).</li>
+          <li><b>Ring of Remedies</b> (Greater Restoration, once a day) &middot; <b>Ring of Antivenom</b>.</li>
+          <li><b>Rings of Resistance</b> &times;10, one damage type each.</li>
+        </ul>
+        <p class="rot">Most of these need attunement. Choose them before the fight, not during it.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Built from the Aurora export <i>johanna (ascendant).pdf</i> of 8 November 2026 (level 16). The <i>Johanna.dnd5e</i> file beside it is the level-14 build from 2023 and was used only to confirm the homebrew sources.</p>
+    <p>The export has pewter burning: Str 19 and Dex 27 are the base 15 and 23 plus 4. The sheet's own attack lines (+11, 1d6+6) are the unburned numbers, which is what the switch shows when pewter is off. Allomancy save DCs are character level plus proficiency, as the spells state.</p>
+  </footer>
+
+</div>
+</div>
+
+<script>
+(function () {
+  var card = document.getElementById('card');
+  var on = document.getElementById('pewter-on');
+  var off = document.getElementById('pewter-off');
+  var values = document.querySelectorAll('.pw');
+  function set(burning) {
+    card.setAttribute('data-pewter', burning ? 'on' : 'off');
+    for (var i = 0; i < values.length; i++) {
+      var el = values[i];
+      el.textContent = burning ? el.getAttribute('data-on') : el.getAttribute('data-off');
+    }
+    on.setAttribute('aria-pressed', burning ? 'true' : 'false');
+    off.setAttribute('aria-pressed', burning ? 'false' : 'true');
+    try { localStorage.setItem('johanna-pewter', burning ? 'on' : 'off'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('johanna-pewter'); } catch (e) {}
+  set(saved !== 'off');
+  on.addEventListener('click', function () { set(true); });
+  off.addEventListener('click', function () { set(false); });
+})();
+</script>

@@ -1,0 +1,97 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Dragnipur</title><style>
+:root{
+  --ink:#1c1b19; --red:#58180d; --rule:#9c2b1b; --gold:#c9ad6a;
+  --tint:#e0e5c1; --stripe:#eef1de; --muted:#5b5750;
+  --serif:"Palatino Linotype","Book Antiqua",Palatino,"Iowan Old Style","URW Palladio L",P052,Georgia,serif;
+  --sans:Optima,Candara,"Gill Sans","Gill Sans MT","Segoe UI","Noto Sans",sans-serif;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 var(--serif);padding:40px 16px 96px;
+  -webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+main{max-width:43rem;margin:0 auto}
+p{margin:0 0 .8em}
+a{color:var(--red);text-decoration-thickness:1px;text-underline-offset:.15em}
+a:hover{color:var(--rule)}
+a:focus-visible{outline:2px solid var(--rule);outline-offset:2px}
+section,article{scroll-margin-top:16px}
+
+/* Headings: red small caps, as in the 5e books */
+h1,h2,h3{font-family:var(--serif);font-weight:400;font-variant:small-caps;color:var(--red);
+  line-height:1.1;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(2.3rem,9vw,3.6rem)}
+h2{font-size:1.9rem;margin-top:2.6rem;padding-bottom:.1em;border-bottom:2px solid var(--gold);margin-bottom:.7rem}
+h3{font-size:1.5rem}
+
+/* Page head */
+.kicker{font-style:italic;color:var(--muted);font-size:.95rem;margin-bottom:.3rem}
+.lede{font-style:italic;font-size:1.2rem;line-height:1.45;margin:.5rem 0 1.3rem}
+nav{font-family:var(--sans);font-size:.95rem;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);
+  padding:.45rem 0;margin-top:1.4rem;display:flex;flex-wrap:wrap;gap:.2rem 1.5rem}
+nav a{text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+
+/* Sidebar boxes: DM notes, never rules text */
+.sidebar{font-family:var(--sans);font-size:.94rem;line-height:1.5;background:var(--tint);
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:.75rem 1rem;margin:1.1rem 0;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sidebar h4{font:700 1.05rem/1.2 var(--sans);font-variant:small-caps;letter-spacing:.03em;margin:0 0 .35rem}
+.sidebar ul{margin:0;padding-left:1.15rem}
+.sidebar li+li{margin-top:.3rem}
+p.sidebar{margin-bottom:0}
+
+/* Chapter-opening drop cap */
+#framing p:first-of-type::first-letter{float:left;font-size:3.9em;line-height:.8;padding:.08em .08em 0 0;color:var(--red)}
+
+/* The list */
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;min-width:34rem;font-family:var(--sans);font-size:.94rem;line-height:1.35}
+th,td{text-align:left;vertical-align:top;padding:.4rem .65rem}
+th{font-weight:700;vertical-align:bottom;border-bottom:1px solid var(--ink)}
+tbody tr:nth-child(odd){background:var(--stripe);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+th:first-child,td:first-child{text-align:center;width:2.4rem}
+td a{font-weight:600}
+
+/* Item and spell entries */
+article{margin-top:2.4rem}
+h3 .num{font-variant:normal;font-size:.75em;color:var(--rule);margin-right:.15em}
+.kind{font-style:italic;margin:.15rem 0 0}
+.taper{height:5px;background:var(--rule);clip-path:polygon(0 0,100% 50%,0 100%);margin:.45rem 0 .75rem;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.stats{margin:0 0 .8rem}
+.stats dt,.stats dd{display:inline;margin:0}
+.stats dt{font-weight:700}
+.stats dt::after{content:":"}
+.rule{margin:0}
+.rule+.rule{text-indent:1.2em}
+.rule>b:first-child{font-style:italic}
+.foot{font-family:var(--sans);font-size:.88rem;margin:1rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}
+section>ul{padding-left:1.3rem;margin:0 0 .8em}
+section>ul li+li{margin-top:.35rem}
+section>ul li::marker{color:var(--rule)}
+
+@media (max-width:520px){
+  body{font-size:17px;padding-top:24px}
+  h2{font-size:1.6rem} h3{font-size:1.35rem}
+}
+
+@page{margin:18mm 16mm}
+@media print{
+  body{font-size:11pt;padding:0}
+  main{max-width:none}
+  nav,.back{display:none}
+  a{color:#000;text-decoration:underline}
+  h1,h2,h3{break-after:avoid}
+  article,.sidebar,tr,li{break-inside:avoid}
+  .kind,.taper,.stats{break-after:avoid}
+  table{min-width:0}
+  .ext::after{content:" (" attr(href) ")";word-break:break-all}
+}
+@media print{article{break-inside:auto}}.glance td:first-child{white-space:nowrap;font-weight:600}</style></head><body><main id='top'>
+<header><p class='kicker'>Book of the Fallen · 22 November 2026</p><h1>Dragnipur</h1><p class='lede'>Weapon (any sword that deals slashing damage), legendary (requires attunement)</p></header>
+<section><article><div class='taper'></div><dl class='stats'><div><dt>Base weapon</dt> <dd>Any sword that deals slashing damage</dd></div><div><dt>Damage</dt> <dd>3d8 slashing, +3</dd></div><div><dt>To hit</dt> <dd>+3</dd></div><div><dt>Extra on every hit</dt> <dd>1d10 Omtose Phellack</dd></div><div><dt>Armour Class</dt> <dd>+1 while wielded (Rime Mail)</dd></div></dl>
+<p class='story'>The black blade of this sword is crafted from a mysterious arcane alloy which seems to only reflect moonlight. Its blade is wider than a typical sword of its type, with a pronounced medial ridge. Its lightness is unparalleled. Sideswept golden quillons protect the hand, while an ornate vine-shaped forward basket surrounds a dull part of the blade.</p><p class='story'>Since Draconus sealed the Verdith'anath shard of Omtose Phellack within it, a cold breathes from the blade. Frost gathers along the ridge and creeps onto whatever the wielder wears.</p>
+<p class='rule'>You gain the following benefits when attuned to Dragnipur.</p><p class='rule'><b>Edge of Darkness.</b> You gain a +3 bonus to attack and damage rolls made with this magic weapon. In addition, the weapon ignores resistance to slashing damage.</p><p class='rule'><b>Breath of Omtose Phellack.</b> When you hit a creature with an attack using this weapon, the target takes an extra 1d10 Omtose Phellack damage. Resistance and immunity to cold damage apply to it.</p><p class='rule'><b>Beheading.</b> When you attack a creature that has at least one head with this weapon and roll a 20 on the attack roll, you cut off one of the creature's heads. The creature dies if it can't survive without the lost head. A creature is immune to this effect if it is immune to slashing damage, doesn't have or need a head, has legendary actions, or the GM decides that the creature is too big for its head to be cut off with this weapon. Such a creature instead takes an extra 8d10 slashing damage from the hit.</p><p class='rule'><b>Disheartening Strike.</b> When you hit a creature with an attack using this weapon, you can fill the target with unsettling dread: the target has disadvantage on the next saving throw it makes before the end of your next turn. The creature ignores this effect if it's immune to the frightened condition. Once you use this property, you can't do so again until the next dusk.</p><p class='rule'><b>Rime Mail.</b> While you wield Dragnipur, a thin sheet of ice covers the armour you wear. It is as strong as steel and far lighter. You gain a +1 bonus to AC.</p><p class='rule'><b>Sight in the Dark.</b> You can see in magical darkness.</p><p class='rule'><b>Fearless.</b> You are immune to being frightened.</p><p class='rule'><b>Gift of Draconus.</b> Any creature slain by the sword can have their soul pulled into it. This is a punishment reserved for the most wretched creatures.</p></article></section>
+<section><h2>At the table</h2><div class='table-wrap'><table class='glance'><thead><tr><th>When</th><th>What happens</th></tr></thead><tbody><tr><td>Every hit</td><td>3d8 + 3 slashing, ignoring slashing resistance, plus 1d10 Omtose Phellack (cold resistance and immunity apply).</td></tr><tr><td>Natural 20</td><td>Beheads. If the target cannot be beheaded, +8d10 slashing instead.</td></tr><tr><td>Once per dusk</td><td>Disheartening Strike: disadvantage on the target&#x27;s next saving throw before the end of your next turn.</td></tr><tr><td>Always on</td><td>+1 AC while wielded; sight in magical darkness; immune to being frightened.</td></tr><tr><td>On a kill</td><td>Gift of Draconus: the soul can be pulled into the sword.</td></tr><tr><td>During the Blade Dance</td><td>Dragnipur deals a further +2d8 (from the bladesinger&#x27;s own feature, not from the sword).</td></tr></tbody></table></div></section>
+<aside class='sidebar open'><h4>About this page</h4><p>Four of the bold lead-ins above (Edge of Darkness, Beheading, Sight in the Dark, Fearless) are labels added for this page; those properties have no name in the Aurora entry. The rules text itself is unchanged.</p></aside>
+</main></body></html>

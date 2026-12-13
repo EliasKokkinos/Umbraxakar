@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bhederin King — monster sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: DM monster sheet. Encounter at a glance, the King's statblock, the herd's statblock,
+   trackers, how to run it, how the party breaks it. A4, prints in 3–4 pages. */
+:root {
+  --paper: #efe9e2; --card: #fcfaf7; --ink: #1d1612; --ink-soft: #6a5b52; --rule: #d6c9bd; --rule-soft: #ebe2d9;
+  --line: #a8401c; --gold: #a07f2a; --wash: #f6efe7; --ember: #d9631e;
+  --font-display: "Fraunces", "Cambria", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15110f; --card: #1e1815; --ink: #f0e7df; --ink-soft: #b3a397; --rule: #463a33; --rule-soft: #2e2622;
+    --line: #f08a52; --gold: #d8b45a; --wash: #261f1b; --ember: #f39a5c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15110f; --card: #1e1815; --ink: #f0e7df; --ink-soft: #b3a397; --rule: #463a33; --rule-soft: #2e2622;
+  --line: #f08a52; --gold: #d8b45a; --wash: #261f1b; --ember: #f39a5c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); line-height: 1.42; font-size: 10.4pt; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+.sheet { background: var(--card); border: 1px solid var(--rule); padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Header */
+.masthead { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 12px; }
+.mark { width: 54px; height: 54px; display: block; }
+.masthead h1 { font-family: var(--font-display); font-weight: 700; font-size: 2.1rem; line-height: 1.05; margin: 0 0 6px; letter-spacing: -0.02em; }
+.idrow { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
+.idrow li { display: flex; flex-direction: column; }
+.idrow .k, .tile .l, .ab .k, .kv dt, thead th, .panel h3 { font-family: var(--font-data); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.idrow .v { font-size: 0.88rem; font-weight: 500; }
+
+.readaloud { margin: 0; border-left: 3px solid var(--ember); background: var(--wash); padding: 10px 14px; font-family: var(--font-display); font-style: italic; font-size: 1rem; }
+
+/* Bands */
+h2.band { margin: 6px 0 0; display: flex; align-items: baseline; gap: 10px; font-family: var(--font-data); font-weight: 500;
+  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--line); break-after: avoid; }
+h2.band::after { content: ""; flex: 1 1 40px; height: 1px; background: var(--rule); }
+
+/* Tiles and abilities */
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+.tile { background: var(--wash); border: 1px solid var(--rule-soft); border-top: 2px solid var(--gold); padding: 6px 9px 5px; display: flex; flex-direction: column; }
+.tile .v { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; line-height: 1.1; }
+.tile .v small { font-family: var(--font-data); font-size: 0.66rem; font-weight: 400; color: var(--ink-soft); }
+.abil { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+.ab { border: 1px solid var(--rule-soft); text-align: center; padding: 5px 4px; display: flex; flex-direction: column; }
+.ab .s { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.1; }
+.ab .m { font-family: var(--font-data); font-size: 0.76rem; }
+.ab .sv { font-family: var(--font-data); font-size: 0.64rem; color: var(--line); border-top: 1px solid var(--rule-soft); margin-top: 3px; padding-top: 3px; }
+.kv { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 0.86rem; }
+.kv dt { padding-top: 3px; }
+.kv dd { margin: 0; }
+
+/* Statblock */
+.stat { border: 1px solid var(--rule); border-top: 4px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--card); }
+.stat-head h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--line); line-height: 1.1; }
+.stat-head p { margin: 2px 0 0; font-style: italic; color: var(--ink-soft); font-size: 0.88rem; }
+.group-title { margin: 4px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--line); border-bottom: 1px solid var(--rule); padding-bottom: 2px; break-after: avoid; }
+.feats { display: flex; flex-direction: column; gap: 7px; }
+.feat { break-inside: avoid; margin: 0; font-size: 0.9rem; }
+.feat > b:first-child { font-family: var(--font-display); font-weight: 600; font-style: italic; font-size: 0.98rem; }
+.feat .tag { font-family: var(--font-data); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 2px; padding: 0 5px; margin-left: 4px; white-space: nowrap; font-style: normal; }
+.feat ul { margin: 3px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.note { font-size: 0.82rem; color: var(--ink-soft); margin: 0; }
+.note b { color: var(--ink); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+thead th { text-align: left; font-weight: 500; padding: 4px 10px 5px 0; border-bottom: 1px solid var(--rule); }
+tbody td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody td:first-child { font-weight: 600; }
+td.num { font-family: var(--font-data); font-size: 0.78rem; white-space: nowrap; }
+.table-scroll { overflow-x: auto; }
+
+/* Trackers */
+.trackers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+.trk { border: 1px solid var(--rule); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; break-inside: avoid; }
+.trk h4 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.trk h4 span { font-family: var(--font-data); font-weight: 400; font-size: 0.66rem; color: var(--ink-soft); letter-spacing: 0.04em; }
+.trk .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; border-bottom: 1px dotted var(--rule); padding-bottom: 4px; }
+.trk .row:last-child { border-bottom: 0; padding-bottom: 0; }
+.boxes { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.boxes i { width: 12px; height: 12px; border: 1.4px solid var(--line); border-radius: 50%; display: inline-block; }
+.pool { font-family: var(--font-data); font-size: 0.8rem; border: 1px solid var(--rule); padding: 1px 6px; min-width: 120px; min-height: 1.5em; text-align: right; color: var(--ink-soft); }
+
+/* Lists */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; align-items: start; }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 0.9rem; }
+.steps b { font-weight: 600; }
+.panel h3 { margin: 0 0 5px; font-weight: 500; }
+.panel p { margin: 0 0 6px; font-size: 0.9rem; }
+.panel ul { margin: 0; padding-left: 18px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 4px; }
+.colophon { margin: 8px 0 0; font-family: var(--font-data); font-size: 0.62rem; letter-spacing: 0.08em; color: var(--ink-soft); text-align: center; }
+
+.theme-toggle { position: fixed; top: 10px; right: 10px; font-family: var(--font-data); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--card); color: var(--ink); border: 1px solid var(--rule); padding: 5px 9px; cursor: pointer; }
+
+@media (max-width: 720px) {
+  .sheet { padding: 18px 14px; }
+  .masthead h1 { font-size: 1.7rem; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .abil { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols, .trackers { grid-template-columns: 1fr; }
+}
+@media print {
+  :root { color-scheme: light; }
+  html { font-size: 14.5px; }
+  body { background: #fff; font-size: 9.2pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .wrap { max-width: none; padding: 0; }
+  .sheet { border: 0; padding: 0; background: transparent; gap: 10px; }
+  .theme-toggle { display: none; }
+  .pagebreak { break-before: page; }
+  .feat, tr, .trk { break-inside: avoid; }
+}
+@page { size: A4; margin: 12mm 13mm; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" onclick="(function(){var r=document.documentElement;var d=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);r.setAttribute('data-theme',d?'light':'dark');})()">Light / dark</button>
+<div class="wrap">
+<article class="sheet">
+
+<header class="masthead">
+  <svg class="mark" viewBox="0 0 58 58" aria-hidden="true">
+    <circle cx="29" cy="29" r="26" fill="none" stroke="var(--gold)" stroke-width="2.4"/>
+    <circle cx="29" cy="29" r="20.5" fill="none" stroke="var(--gold)" stroke-width="0.8" stroke-dasharray="2 2.4"/>
+    <path d="M14 30 C14 20 21 17 25 21 M44 30 C44 20 37 17 33 21" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M22 26 h14 v8 q-7 9 -14 0 z" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M24 44 q2 -4 0 -7 q4 2 5 -2 q1 4 5 2 q-2 3 0 7" fill="none" stroke="var(--ember)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div>
+    <h1>The Bhederin King</h1>
+    <ul class="idrow">
+      <li><span class="k">Kind</span><span class="v">Soletaken of Telas · lord of a herd of storm bhederin</span></li>
+      <li><span class="k">Where</span><span class="v">The Beast Hold · contender for the throne</span></li>
+      <li><span class="k">Party</span><span class="v">5 characters, around 17th level, Ascendants</span></li>
+      <li><span class="k">Map</span><span class="v">Grasslands – Field (Dynamic Maps)</span></li>
+    </ul>
+  </div>
+</header>
+
+<p class="readaloud">The grass is the colour of summer and the ground is already shaking. Thunder out of a clear sky, then a line of light along the horizon, then the line is moving: bhederin, hundreds of them, each the size of a cart, lightning crawling through the cracks in their hides. In the middle of the storm one bull is burning. He stands taller than the rest, the grass catches fire where he walks, and every head in the stampede turns when he does.</p>
+
+<h2 class="band">The fight at a glance</h2>
+<dl class="kv">
+  <dt>On the field</dt><dd>The King and <b>3 or 4 herds</b>. A herd is one Gargantuan swarm of about forty storm bhederin in a 20 × 20 ft space (4 × 4 squares). The King is a Soletaken: a man who veers into one vast bull burning with Telas. The herds are real beasts, charged with Serc, and they follow him into fire.</dd>
+  <dt>Warrens</dt><dd><b>Telas</b>, the warren of fire, is the King's. <b>Serc</b>, the Path of the Sky, is the herds' lightning. Telas damage counts as fire and Serc damage as lightning for resistances and immunities.</dd>
+  <dt>Turn order</dt><dd>Roll initiative once for the King. <b>Every herd takes its turn straight after his</b>, in any order you like. One block of enemy turns keeps the table fast.</dd>
+  <dt>Setup</dt><dd>Party in the open middle, near the lone boulder. Herds at the map edges, two on the long side opposite the party and one at each short end, so the charges cross. The King stands on the big rock outcrop in the corner and comes down in round 1.</dd>
+  <dt>How it ends</dt><dd>While a herd is left, the King can't stay down (<i>The Herd Burns for Him</i>). The party has to break the herds or he keeps getting back up. He is clever and proud: he won't retreat, but he will talk if the party gives him reason to, in his man's shape.</dd>
+  <dt>Watch for</dt><dd>The King is <b>immune to Telas (fire)</b>; the herds are <b>immune to Serc (lightning)</b> and resist Telas. Cold and Ruse damage put the King's fire out (<i>Quenched</i>).</dd>
+</dl>
+
+<h2 class="band">The Bhederin King</h2>
+<section class="stat">
+  <div class="stat-head">
+    <h3>The Bhederin King</h3>
+    <p>Gargantuan monstrosity (shapechanger, Soletaken of the Beast Hold), unaligned · aspected of Telas</p>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span class="v">28</span><span class="l">Armour class</span></div>
+    <div class="tile"><span class="v">888 <small>48d20+384</small></span><span class="l">Hit points</span></div>
+    <div class="tile"><span class="v">60 ft</span><span class="l">Speed</span></div>
+    <div class="tile"><span class="v">+1</span><span class="l">Initiative</span></div>
+    <div class="tile"><span class="v">+8</span><span class="l">Proficiency</span></div>
+    <div class="tile"><span class="v">28 <small>120,000 XP</small></span><span class="l">Challenge</span></div>
+  </div>
+  <div class="abil">
+    <div class="ab"><span class="k">STR</span><span class="s">28</span><span class="m">+9</span><span class="sv">save +17</span></div>
+    <div class="ab"><span class="k">DEX</span><span class="s">12</span><span class="m">+1</span><span class="sv">save +1</span></div>
+    <div class="ab"><span class="k">CON</span><span class="s">26</span><span class="m">+8</span><span class="sv">save +16</span></div>
+    <div class="ab"><span class="k">INT</span><span class="s">16</span><span class="m">+3</span><span class="sv">save +3</span></div>
+    <div class="ab"><span class="k">WIS</span><span class="s">16</span><span class="m">+3</span><span class="sv">save +11</span></div>
+    <div class="ab"><span class="k">CHA</span><span class="s">18</span><span class="m">+4</span><span class="sv">save +4</span></div>
+  </div>
+  <dl class="kv">
+    <dt>Skills</dt><dd>Athletics +17, Perception +11</dd>
+    <dt>Immune</dt><dd>Telas (fire) damage; charmed, frightened</dd>
+    <dt>Senses</dt><dd>Tremorsense 120 ft, passive Perception 21</dd>
+    <dt>Languages</dt><dd>Common and the speech of the Hold; as the bull he can only bellow, but understands everything</dd>
+  </dl>
+
+  <h4 class="group-title">Traits</h4>
+  <div class="feats">
+    <p class="feat"><b>Shapechanger.</b> As an action, the King veers into his man's shape or back. As a man he is Large, his speed is 40 ft, he can speak, and he loses Gore and Pyre Charge. His other statistics don't change. Anything he wears or carries is absorbed into the bull. He fights the battle as the bull.</p>
+    <p class="feat"><b>The Herd Burns for Him.</b> When the King drops to 0 hit points and at least one herd is left, he doesn't die. The herd with the most hit points runs into him and its storm pours into his body: remove that herd from the map. The King gets back up with hit points equal to what that herd had left, up to 888. Every condition on him ends. He keeps his remaining Legendary Resistances. When no herd is left, 0 hit points kills him.</p>
+    <p class="feat"><b>Legendary Resistance</b><span class="tag">3 / day</span> When the King fails a saving throw, he can choose to succeed instead.</p>
+    <p class="feat"><b>Heart of Telas.</b> A creature that starts its turn within 10 ft of the King takes 22 (5d8) Telas damage.</p>
+    <p class="feat"><b>Quenched.</b> When the King takes cold or Ruse damage, his Telas gutters until the end of his next turn: no Heart of Telas, his attacks and Pyre Charge deal no Telas damage, and Pyre Charge leaves no burning grass.</p>
+    <p class="feat"><b>Lord of the Herd.</b> The King feels every herd through the ground and knows where each one is. While a herd is within 10 ft of him, he can't be surprised and attacks against him don't gain advantage from the attacker being unseen.</p>
+  </div>
+
+  <h4 class="group-title">Actions</h4>
+  <div class="feats">
+    <p class="feat"><b>Multiattack.</b> One Gore and two Hooves.</p>
+    <p class="feat"><b>Gore.</b> <i>Melee:</i> +18 to hit, reach 15 ft, one target. <i>Hit:</i> 49 (6d12 + 10) piercing plus 21 (6d6) Telas. If the King moved at least 30 ft straight toward the target this turn, the target takes an extra 26 (4d12) piercing and must succeed on a DC 24 Strength save or be knocked prone.</p>
+    <p class="feat"><b>Hooves.</b> <i>Melee:</i> +18 to hit, reach 10 ft, one target. <i>Hit:</i> 32 (4d10 + 10) bludgeoning, or 54 (8d10 + 10) against a prone target.</p>
+    <p class="feat"><b>Pyre Charge</b><span class="tag">Recharge 5–6</span> The King moves up to 120 ft in a straight line and can pass through the space of any Huge or smaller creature. Each creature whose space he enters makes a DC 22 Dexterity save, once per charge. <i>Fail:</i> 66 (12d10) bludgeoning plus 36 (8d8) Telas, and knocked prone. <i>Success:</i> half damage and stays standing. The path becomes burning grass 20 ft wide until the start of his next turn: a creature takes 13 (3d8) Telas when it enters it for the first time on a turn or starts its turn there. This movement provokes opportunity attacks as normal. If an opportunity attack reduces his speed to 0, the charge stops there.</p>
+  </div>
+
+  <h4 class="group-title">Bonus action</h4>
+  <div class="feats">
+    <p class="feat"><b>Into the Herd.</b> The King moves up to 60 ft into a herd's space, or swaps places with a herd within 60 ft, without provoking opportunity attacks. Any grapple or restraint on him ends.</p>
+  </div>
+
+  <h4 class="group-title">Reaction</h4>
+  <div class="feats">
+    <p class="feat"><b>Shield of Bodies.</b> When an attack hits the King while a herd is within 10 ft of him, bulls throw themselves into the blow. The herd takes the damage instead.</p>
+  </div>
+
+  <h4 class="group-title">Legendary actions <span class="tag">3 per round</span></h4>
+  <div class="feats">
+    <p class="feat">The King takes these at the end of another creature's turn. He regains spent actions at the start of his turn.</p>
+    <p class="feat"><b>Stamp.</b> One Hooves attack.</p>
+    <p class="feat"><b>Drive the Herd</b><span class="tag">costs 2</span> One herd uses Stampede, moving up to 30 ft.</p>
+    <p class="feat"><b>Bellow</b><span class="tag">costs 2</span> Each creature of the King's choice within 120 ft that can hear him makes a DC 19 Wisdom save. On a failure it is frightened until the end of its next turn. While frightened this way, it has disadvantage on saves against Stampede, Arc of Serc and Pyre Charge.</p>
+  </div>
+</section>
+
+<h2 class="band">The herds</h2>
+<section class="stat">
+  <div class="stat-head">
+    <h3>Herd of Storm Bhederin</h3>
+    <p>Gargantuan swarm of Large beasts (the King's herd), unaligned · aspected of Serc · about forty bulls</p>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span class="v">21</span><span class="l">Armour class</span></div>
+    <div class="tile"><span class="v">372 <small>24d20+120</small></span><span class="l">Hit points</span></div>
+    <div class="tile"><span class="v">50 ft</span><span class="l">Speed</span></div>
+    <div class="tile"><span class="v">—</span><span class="l">Acts after King</span></div>
+    <div class="tile"><span class="v">+6</span><span class="l">Proficiency</span></div>
+    <div class="tile"><span class="v">18 <small>20,000 XP</small></span><span class="l">Challenge</span></div>
+  </div>
+  <div class="abil">
+    <div class="ab"><span class="k">STR</span><span class="s">24</span><span class="m">+7</span><span class="sv">save +13</span></div>
+    <div class="ab"><span class="k">DEX</span><span class="s">10</span><span class="m">+0</span><span class="sv">save +0</span></div>
+    <div class="ab"><span class="k">CON</span><span class="s">20</span><span class="m">+5</span><span class="sv">save +11</span></div>
+    <div class="ab"><span class="k">INT</span><span class="s">3</span><span class="m">−4</span><span class="sv">save −4</span></div>
+    <div class="ab"><span class="k">WIS</span><span class="s">12</span><span class="m">+1</span><span class="sv">save +1</span></div>
+    <div class="ab"><span class="k">CHA</span><span class="s">6</span><span class="m">−2</span><span class="sv">save −2</span></div>
+  </div>
+  <dl class="kv">
+    <dt>Immune</dt><dd>Serc (lightning) damage; charmed, frightened, grappled, paralysed, petrified, prone, restrained, stunned</dd>
+    <dt>Resist</dt><dd>Telas (fire) damage</dd>
+    <dt>Senses</dt><dd>Tremorsense 60 ft, passive Perception 11</dd>
+    <dt>Languages</dt><dd>—</dd>
+  </dl>
+
+  <h4 class="group-title">Traits</h4>
+  <div class="feats">
+    <p class="feat"><b>Herd.</b> The herd can enter and stay in other creatures' spaces, and they can move through its space. It can't regain hit points or gain temporary hit points. At 0 hit points it is <b>broken</b>: the bulls scatter into the grass and the King can't use that herd for <i>The Herd Burns for Him</i>.</p>
+    <p class="feat"><b>Unstoppable.</b> During a Stampede, the herd's speed can't be reduced and nonmagical difficult terrain doesn't slow it. Magical difficult terrain still does. An opportunity attack can't stop a Stampede.</p>
+    <p class="feat"><b>Mass of Bodies.</b> An effect that would grapple or restrain the herd instead halves its speed until the end of its next turn. An effect that would knock it prone or stun it instead ends its current move.</p>
+    <p class="feat"><b>Storm Trail.</b> Every square the herd crosses during a Stampede crackles with Serc until the start of the King's next turn. A creature takes 9 (2d8) Serc damage when it enters a crackling square for the first time on a turn or starts its turn there.</p>
+    <p class="feat"><b>Thinned.</b> At half hit points or fewer (186), the herd's damage is halved. It no longer gets a Horns attack after a Stampede, and it can't use Arc of Serc.</p>
+  </div>
+
+  <h4 class="group-title">Actions</h4>
+  <div class="feats">
+    <p class="feat"><b>Stampede.</b> The herd moves up to 60 ft in a straight line. It may turn once, up to 45°. Each creature whose space it enters makes a DC 19 Dexterity save, once per Stampede. <i>Fail:</i> 40 (6d10 + 7) bludgeoning plus 18 (4d8) Serc, and knocked prone. <i>Success:</i> half damage and stays standing. If the herd ends its move in or next to a prone creature, it makes one Horns attack against that creature as part of this action.</p>
+    <p class="feat"><b>Multiattack.</b> Used instead of Stampede. Two Horns attacks.</p>
+    <p class="feat"><b>Horns.</b> <i>Melee:</i> +14 to hit, reach 5 ft, one creature in or next to the herd's space. <i>Hit:</i> 29 (4d10 + 7) piercing plus 9 (2d8) Serc.</p>
+  </div>
+
+  <h4 class="group-title">Bonus action</h4>
+  <div class="feats">
+    <p class="feat"><b>Arc of Serc</b><span class="tag">Recharge 5–6</span> Lightning leaps from the herd to up to three creatures it can sense within 60 ft. Each makes a DC 19 Dexterity save, taking 36 (8d8) Serc damage on a failure, or half on a success. A creature wearing metal armour has disadvantage on the save.</p>
+  </div>
+</section>
+
+<h2 class="band">Trackers</h2>
+<div class="trackers">
+  <div class="trk">
+    <h4>The King <span>AC 28 · 888 HP</span></h4>
+    <div class="row"><span>Hit points</span><span class="pool">/ 888</span></div>
+    <div class="row"><span>Legendary Resistance</span><span class="boxes"><i></i><i></i><i></i></span></div>
+    <div class="row"><span>Pyre Charge ready</span><span class="boxes"><i></i></span></div>
+    <div class="row"><span>Times risen (The Herd Burns for Him)</span><span class="boxes"><i></i><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="trk">
+    <h4>Herd I <span>AC 21 · thinned at 186</span></h4>
+    <div class="row"><span>Hit points</span><span class="pool">/ 372</span></div>
+    <div class="row"><span>Arc of Serc ready · Thinned · Broken</span><span class="boxes"><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="trk">
+    <h4>Herd II <span>AC 21 · thinned at 186</span></h4>
+    <div class="row"><span>Hit points</span><span class="pool">/ 372</span></div>
+    <div class="row"><span>Arc of Serc ready · Thinned · Broken</span><span class="boxes"><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="trk">
+    <h4>Herd III <span>AC 21 · thinned at 186</span></h4>
+    <div class="row"><span>Hit points</span><span class="pool">/ 372</span></div>
+    <div class="row"><span>Arc of Serc ready · Thinned · Broken</span><span class="boxes"><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="trk">
+    <h4>Herd IV <span>AC 21 · thinned at 186</span></h4>
+    <div class="row"><span>Hit points</span><span class="pool">/ 372</span></div>
+    <div class="row"><span>Arc of Serc ready · Thinned · Broken</span><span class="boxes"><i></i><i></i><i></i></span></div>
+  </div>
+</div>
+
+<h2 class="band">Running it</h2>
+<div class="cols">
+  <div class="panel">
+    <h3>Round by round</h3>
+    <ol class="steps">
+      <li><b>Round 1.</b> The King comes off the rocks with Pyre Charge through the thickest knot of the party. Every herd stampedes, from different sides, so the lanes cross, and every herd opens with Arc of Serc. Spend the first legendary actions on Bellow.</li>
+      <li><b>Round 2.</b> Herds that ended next to prone characters use Multiattack. The others turn and charge again. The King gores whoever is nearest. Use Drive the Herd to cut off anyone running for the boulders.</li>
+      <li><b>Once the King is focused.</b> He uses Shield of Bodies every round while a herd is close, then goes Into the Herd and lets the bulls carry him clear before charging back. When Pyre Charge recharges, use it.</li>
+      <li><b>Each time he rises.</b> Describe a whole herd running into him, the lightning leaving their hides and climbing into his fire. The table should feel each herd they break.</li>
+    </ol>
+  </div>
+  <div class="panel">
+    <h3>How he thinks</h3>
+    <ul>
+      <li>He is cunning. He picks out the healer and the caster, and pens them in with burning grass and storm trails before he charges.</li>
+      <li>He lines up herd charges so that one knocks a character prone and the next tramples them.</li>
+      <li>He aims Arc of Serc at whoever wears the most metal. Onos in plate is his first choice.</li>
+      <li>He remembers who braced or turned a herd and keeps the herds away from them.</li>
+      <li>He never retreats from his own grass. If the fight is lost, he veers to a man and offers terms before the last herd breaks.</li>
+      <li>When only one herd is left, he keeps it close as his last body and fights beside it.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="band">How the party breaks a stampede</h2>
+<p class="note">Tell the players these exist once someone tries something like them. Each one is something a character can do, not a hidden weakness.</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Move</th><th>What it takes</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>Brace</td><td>Reaction, holding a shield or polearm and standing</td><td>Make a <b>Strength</b> save instead of Dexterity against a Stampede. On a success: no damage, the herd parts around you, and you make one melee weapon attack against it. <i>Onos's Strength save is +13.</i></td></tr>
+    <tr><td>Turn the herd</td><td>Action, herd within 30 ft and can see you. DC 20 Intimidation or Animal Handling</td><td>The herd's next Stampede goes in a direction you choose and doesn't pass through you. One attempt per herd per round. <i>Veronica's Intimidation is +13.</i></td></tr>
+    <tr><td>Get behind the rock</td><td>End your turn directly behind a boulder relative to the charge</td><td>The stampede splits around the rock. You aren't in its path.</td></tr>
+    <tr><td>Quench the King</td><td>Cold or Ruse damage on the King</td><td>No Heart of Telas, no Telas damage and no burning grass until the end of his next turn. Saltwake does Ruse on every hit.</td></tr>
+    <tr><td>Slow a herd</td><td>Magical difficult terrain, or an effect that restrains it</td><td>Unstoppable doesn't cover magical terrain. <i>Veronica's Aura of the Undertow</i> costs a charging herd double movement. <i>Drag of the Deep</i> halves its speed.</td></tr>
+    <tr><td>Stop the King</td><td>An opportunity attack that reduces speed to 0</td><td>Pyre Charge stops where he's hit. <i>Onos's Sentinel</i> does exactly this. Herds can't be stopped this way. The King can.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 class="band">Why these numbers</h2>
+<div class="cols">
+  <div class="panel">
+    <h3>Measured against Onos</h3>
+    <p>Matriarch's Kiss: +15 to hit, about 23.5 a hit (1d8+10 slashing, 1d8 piercing, 1d8 necrotic), three attacks, plus Riposte or Sentinel most rounds. Against <b>AC 28</b> he hits 40% of the time: about <b>42 damage a round</b>, about 70 with Action Surge.</p>
+    <p>Alone, that's 21 rounds or more to take the King's 888 hit points, before any herd raises him. The King's Multiattack against Onos's AC 25 hits about 70% of the time for about 95 a round. Onos can't solo him.</p>
+  </div>
+  <div class="panel">
+    <h3>The whole table</h3>
+    <p><b>Three herds:</b> King 888 + 1,116 herd HP = 2,004. <b>Four herds:</b> 888 + 1,488 = 2,376. With AC 28 and 21 the table lands fewer hits: at about 350 a round, three herds is about six rounds and four herds about seven, longer with Shield of Bodies.</p>
+    <ul>
+      <li><b>Too easy:</b> Arc of Serc recharges on 4–6, or Shield of Bodies works with a herd up to 30 ft away.</li>
+      <li><b>Too hard:</b> herds are thinned at 240 HP instead of 186, or Arc of Serc loses its disadvantage against metal armour.</li>
+      <li>Watch round 2: four herds and the King can put out well over 400 damage a round if every charge lands.</li>
+    </ul>
+  </div>
+</div>
+
+<p class="colophon">Book of the Fallen · Flight of Dragons · The Beast Hold · The Bhederin King · DM sheet, December 2026</p>
+
+</article>
+</div>
+</body>
+</html>

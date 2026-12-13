@@ -1,0 +1,514 @@
+<title>The Sixteen Metals</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: three print sheets (A4), each a header band over four labelled rows of four metal cards. */
+:root {
+  --paper: #e8ebee;          /* pale rolled steel */
+  --card: #f7f9fa;
+  --ink: #171a1f;
+  --ink-soft: #565d68;
+  --rule: #c3c9d0;
+  --line: #27509c;           /* allomantic steel line, blue */
+  --brass: #8a6a1f;          /* feruchemy */
+  --font-display: "Fraunces", "Hoefler Text", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14171c; --card: #1d2127; --ink: #e9edf2; --ink-soft: #9aa4b1;
+    --rule: #333a44; --line: #7aa2ec; --brass: #d8b45c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14171c; --card: #1d2127; --ink: #e9edf2; --ink-soft: #9aa4b1;
+  --rule: #333a44; --line: #7aa2ec; --brass: #d8b45c; color-scheme: dark;
+}
+
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); line-height: 1.45; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; padding-block: 24px; display: flex; flex-direction: column; gap: 28px; }
+
+.note { font-family: var(--font-data); font-size: 0.74rem; letter-spacing: 0.02em; color: var(--ink-soft);
+  border: 1px dashed var(--rule); border-radius: 2px; padding: 8px 10px; }
+
+.sheet { background: var(--card); border: 1px solid var(--rule); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+.masthead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid var(--line); padding-bottom: 8px; }
+.sheet--feru .masthead { border-bottom-color: var(--brass); }
+.masthead h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.masthead .sub { color: var(--ink-soft); font-size: 0.82rem; max-width: 62ch; }
+.masthead .folio { margin-left: auto; font-family: var(--font-data); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+
+.group { display: flex; flex-direction: column; gap: 7px; }
+.group > h2 { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;
+  font-family: var(--font-data); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--line); }
+.sheet--feru .group > h2 { color: var(--brass); }
+.group > h2 em { font-family: var(--font-body); font-style: normal; font-size: 0.74rem; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.group > h2::after { content: ""; flex: 1 1 60px; height: 1px; background: var(--rule); }
+
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.metal { min-width: 0; border: 1px solid var(--rule); border-top: 2px solid var(--swatch, var(--rule));
+  background: transparent; padding: 7px 8px 8px; display: flex; flex-direction: column; gap: 3px; }
+.metal h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; letter-spacing: -0.01em; }
+.metal .who { font-family: var(--font-data); font-size: 0.7rem; color: var(--ink); }
+.metal .axis { margin: 0; font-size: 0.66rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
+.metal .gist { margin: 2px 0 0; font-size: 0.78rem; }
+.metal .status { margin-top: auto; padding-top: 4px; font-family: var(--font-data); font-size: 0.64rem; color: var(--ink-soft); }
+.metal .status.live { color: var(--line); }
+.sheet--feru .metal .status.live { color: var(--brass); }
+.head { display: flex; align-items: center; gap: 6px; }
+.dot { flex: 0 0 auto; width: 13px; height: 13px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, var(--sheen), var(--swatch) 70%); border: 1px solid rgba(0,0,0,0.28); }
+
+/* metal swatches */
+.m-iron      { --swatch: #6f7378; --sheen: #aeb3b9; }
+.m-steel     { --swatch: #93a0ad; --sheen: #e7edf4; }
+.m-tin       { --swatch: #b9c0c6; --sheen: #f2f5f8; }
+.m-pewter    { --swatch: #84807a; --sheen: #bdb7ac; }
+.m-zinc      { --swatch: #8d99a3; --sheen: #d6dee4; }
+.m-brass     { --swatch: #b1872f; --sheen: #ecd089; }
+.m-copper    { --swatch: #a2552c; --sheen: #e09a63; }
+.m-bronze    { --swatch: #7d5a28; --sheen: #c49a4c; }
+.m-aluminum  { --swatch: #aab2ba; --sheen: #eef2f6; }
+.m-duralumin { --swatch: #9aa3ab; --sheen: #e2e8ed; }
+.m-chromium  { --swatch: #8694a1; --sheen: #f4f9fc; }
+.m-nicrosil  { --swatch: #7d8a85; --sheen: #c3ccc6; }
+.m-gold      { --swatch: #a8852a; --sheen: #f3d679; }
+.m-electrum  { --swatch: #b6a55c; --sheen: #efe6b4; }
+.m-cadmium   { --swatch: #7e8f92; --sheen: #cdd9d9; }
+.m-bendalloy { --swatch: #94898f; --sheen: #dbd0d5; }
+.m-atium     { --swatch: #2f3240; --sheen: #8b90a8; }
+.m-malatium  { --swatch: #3b3342; --sheen: #93869f; }
+.m-lerasium  { --swatch: #b9b2a2; --sheen: #f7f2e6; }
+
+.divine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.divine .metal { border-top-width: 3px; }
+
+/* table-rules sheet */
+.rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.rules section { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rules h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 0.98rem; }
+.rules h3 span { font-family: var(--font-data); font-weight: 400; font-size: 0.66rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-soft); margin-left: 6px; }
+.rules p, .rules li { font-size: 0.79rem; margin: 0; }
+.rules ul { margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 2px; }
+.rules dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 9px; font-size: 0.79rem; }
+.rules dt { font-family: var(--font-data); font-size: 0.72rem; color: var(--ink-soft); }
+.rules dd { margin: 0; }
+.span2 { grid-column: 1 / -1; }
+.lede { font-size: 0.82rem; color: var(--ink-soft); }
+.tag { font-family: var(--font-data); font-size: 0.66rem; letter-spacing: 0.04em; border: 1px solid var(--rule);
+  padding: 1px 5px; color: var(--ink-soft); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.kicker { font-family: var(--font-data); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.warnband { border-left: 3px solid var(--brass); padding: 7px 10px; background: color-mix(in srgb, var(--brass) 8%, transparent); font-size: 0.8rem; }
+
+@media (max-width: 860px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rules { grid-template-columns: 1fr; } .divine { grid-template-columns: 1fr; } }
+@media (max-width: 430px) { .cards { grid-template-columns: 1fr; } .sheet { padding: 14px; } }
+
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --paper: #ffffff; --card: #ffffff; --ink: #000000; --ink-soft: #4a4a4a;
+    --rule: #b0b0b0; --line: #1c3f80; --brass: #6f5312; color-scheme: light;
+  }
+  .wrap { max-width: none; padding: 0; gap: 0; }
+  .note { display: none; }
+  .sheet { border: 0; padding: 0; break-after: page; font-size: 9.6pt; }
+  .sheet:last-child { break-after: auto; }
+  .masthead h1 { font-size: 17pt; }
+  .masthead .sub { font-size: 8.4pt; }
+  .metal h3 { font-size: 11pt; }
+  .metal .gist { font-size: 8.4pt; }
+  .metal .axis, .metal .status, .metal .who { font-size: 7.4pt; }
+  .group > h2 { font-size: 7.6pt; }
+  .rules p, .rules li, .rules dl { font-size: 8.6pt; }
+  .cards, .divine, .rules { gap: 5px 12px; }
+  .group, .metal, section { break-inside: avoid; }
+}
+</style>
+
+<div class="wrap">
+
+  <p class="note">Three sheets, A4: the allomantic metals, the Book of the Fallen rules that exist for them, and the feruchemical metals. Print with your browser's print command (Ctrl / Cmd + P).</p>
+
+  <!-- ============ SHEET 1 — ALLOMANCY ============ -->
+  <div class="sheet">
+    <div class="masthead">
+      <h1>Allomancy</h1>
+      <p class="sub">Swallow the metal, burn it, spend it. Sixteen metals in eight pairs: each pair one metal that pulls and one that pushes, one turned outward on the world and one turned inward on the burner.</p>
+      <span class="folio">Book of the Fallen · Sheet 1 of 3</span>
+    </div>
+
+    <section class="group">
+      <h2>Physical <em>body, senses, and the metal around you</em></h2>
+      <div class="cards">
+        <article class="metal m-iron">
+          <div class="head"><span class="dot"></span><h3>Iron</h3></div>
+          <span class="who">Lurcher</span>
+          <p class="axis">External · Pull</p>
+          <p class="gist">Pulls metal toward you. Lighter than you, it flies to you; heavier, you fly to it.</p>
+          <p class="status live">In play · 1st-level burn</p>
+        </article>
+        <article class="metal m-steel">
+          <div class="head"><span class="dot"></span><h3>Steel</h3></div>
+          <span class="who">Coinshot</span>
+          <p class="axis">External · Push</p>
+          <p class="gist">Pushes metal away. Coins become bullets; an anchor underfoot becomes a leap.</p>
+          <p class="status live">In play · 1st-level burn</p>
+        </article>
+        <article class="metal m-tin">
+          <div class="head"><span class="dot"></span><h3>Tin</h3></div>
+          <span class="who">Tineye</span>
+          <p class="axis">Internal · Pull</p>
+          <p class="gist">Sharpens all five senses at once — and bright light or loud noise becomes agony.</p>
+          <p class="status live">In play · Rogue Mistborn 9</p>
+        </article>
+        <article class="metal m-pewter">
+          <div class="head"><span class="dot"></span><h3>Pewter</h3></div>
+          <span class="who">Thug / Pewterarm</span>
+          <p class="axis">Internal · Push</p>
+          <p class="gist">Strength, speed, balance and the ability to shrug off wounds. The debt comes due after.</p>
+          <p class="status live">In play · 2nd-level burn</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Mental <em>emotion, and who can hear you burning</em></h2>
+      <div class="cards">
+        <article class="metal m-zinc">
+          <div class="head"><span class="dot"></span><h3>Zinc</h3></div>
+          <span class="who">Rioter</span>
+          <p class="axis">External · Pull</p>
+          <p class="gist">Inflames an emotion already in a target — fear into panic, doubt into rage.</p>
+          <p class="status live">In play · Rogue Mistborn 13</p>
+        </article>
+        <article class="metal m-brass">
+          <div class="head"><span class="dot"></span><h3>Brass</h3></div>
+          <span class="who">Soother</span>
+          <p class="axis">External · Push</p>
+          <p class="gist">Damps emotions down. Suspicion cools, anger drains, a guard stops caring.</p>
+          <p class="status live">In play · Rogue Mistborn 13</p>
+        </article>
+        <article class="metal m-copper">
+          <div class="head"><span class="dot"></span><h3>Copper</h3></div>
+          <span class="who">Smoker / Coppercloud</span>
+          <p class="axis">Internal · Push</p>
+          <p class="gist">Hides your burning, and everyone in your cloud, from Seekers. Also shields the mind.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-bronze">
+          <div class="head"><span class="dot"></span><h3>Bronze</h3></div>
+          <span class="who">Seeker</span>
+          <p class="axis">Internal · Pull</p>
+          <p class="gist">Hears the rhythm of other allomancers burning nearby, and which kind of metal it is.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Enhancement <em>metal spent on metal</em></h2>
+      <div class="cards">
+        <article class="metal m-chromium">
+          <div class="head"><span class="dot"></span><h3>Chromium</h3></div>
+          <span class="who">Leecher</span>
+          <p class="axis">External · Pull</p>
+          <p class="gist">On a touch, strips another allomancer's reserves to nothing.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-nicrosil">
+          <div class="head"><span class="dot"></span><h3>Nicrosil</h3></div>
+          <span class="who">Nicroburst</span>
+          <p class="axis">External · Push</p>
+          <p class="gist">On a touch, blows an ally's burning metal all at once into one enormous effect.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-aluminum">
+          <div class="head"><span class="dot"></span><h3>Aluminum</h3></div>
+          <span class="who">Aluminum Gnat</span>
+          <p class="axis">Internal · Pull</p>
+          <p class="gist">Burns away your own reserves instantly. The metal itself blocks allomancy — it cannot be pushed or pulled.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-duralumin">
+          <div class="head"><span class="dot"></span><h3>Duralumin</h3></div>
+          <span class="who">Duralumin Gnat</span>
+          <p class="axis">Internal · Push</p>
+          <p class="gist">Spends every other metal you are burning in a single flare, and leaves you empty.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Temporal <em>time, and what you are not supposed to see</em></h2>
+      <div class="cards">
+        <article class="metal m-cadmium">
+          <div class="head"><span class="dot"></span><h3>Cadmium</h3></div>
+          <span class="who">Pulser</span>
+          <p class="axis">External · Pull</p>
+          <p class="gist">Drops a bubble of slowed time around you; the world outside races past.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-bendalloy">
+          <div class="head"><span class="dot"></span><h3>Bendalloy</h3></div>
+          <span class="who">Slider</span>
+          <p class="axis">External · Push</p>
+          <p class="gist">Speeds time inside the bubble — minutes of work while the room hangs still.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-gold">
+          <div class="head"><span class="dot"></span><h3>Gold</h3></div>
+          <span class="who">Augur</span>
+          <p class="axis">Internal · Pull</p>
+          <p class="gist">Shows the self you would have been had you chosen otherwise. Few burn it twice.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-electrum">
+          <div class="head"><span class="dot"></span><h3>Electrum</h3></div>
+          <span class="who">Oracle</span>
+          <p class="axis">Internal · Push</p>
+          <p class="gist">Shows your own next few seconds — enough to dodge a blade you never saw.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>God metals <em>not mined, not alloyed</em></h2>
+      <div class="divine">
+        <article class="metal m-atium">
+          <div class="head"><span class="dot"></span><h3>Atium</h3></div>
+          <span class="who">Seer</span>
+          <p class="gist">Shows every creature's next moments as a shadow ahead of it. An atium burner is nearly untouchable — until the reserve runs dry.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-malatium">
+          <div class="head"><span class="dot"></span><h3>Malatium</h3></div>
+          <span class="who">Eleventh Metal</span>
+          <p class="gist">Atium alloyed with gold: shows another person's past, and the lives they did not live.</p>
+          <p class="status">No table rules yet</p>
+        </article>
+        <article class="metal m-lerasium">
+          <div class="head"><span class="dot"></span><h3>Lerasium</h3></div>
+          <span class="who">The bead</span>
+          <p class="gist">Swallowed, it makes a Mistborn of anyone. This is how every Mistborn in the company was made.</p>
+          <p class="status live">In play · the rite</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ SHEET 2 — TABLE RULES ============ -->
+  <div class="sheet">
+    <div class="masthead">
+      <h1>Burning at the table</h1>
+      <p class="sub">Everything Aurora actually grants a Mistborn in this campaign. Metals not listed here have no rules yet — rule them at the table.</p>
+      <span class="folio">Book of the Fallen · Sheet 2 of 3</span>
+    </div>
+
+    <div class="rules">
+      <section class="span2">
+        <h3>Becoming Mistborn <span>Lerasium</span></h3>
+        <p>Some are born to it; the rest are made by a secret rite — a swallowed bead of Lerasium. Take the <strong>Mistborn</strong> feat, or the <strong>Rogue: Mistborn</strong> roguish archetype at 3rd level. Mistborn hide what they can do, from everyone, including each other.</p>
+        <dl>
+          <dt>At once</dt><dd>You can burn a number of metals simultaneously equal to your Intelligence or Wisdom modifier.</dd>
+          <dt>Untrained</dt><dd>Burning a metal your level has not mastered needs a Constitution save, DC at the DM's call.</dd>
+          <dt>Metal</dt><dd>Each burn consumes a bead of that metal, and the metal must be non-magical.</dd>
+          <dt>Save DC</dt><dd class="num">Your character level + proficiency bonus, for every allomantic effect below.</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Iron &amp; Steel <span>Lurcher, Coinshot · lvl 3</span></h3>
+        <p>Burn both without a Constitution save. As a bonus action, pull or push anything near your own size up to 40 feet. Free burns: <span class="num">1d4</span> steel and <span class="num">1d4</span> iron per short rest, no spell slot.</p>
+        <ul>
+          <li><strong>Push / Pull.</strong> Move your own weight in metal about 40 feet.</li>
+          <li><strong>Coinshot.</strong> Replace one or more attacks: hurl or pull coins equal to your Intelligence modifier (min 1) at a target up to 60 feet, <span class="num">1d12</span> piercing each.</li>
+          <li><strong>Metallic Hail.</strong> Action. A storm of coins at a point 20–60 feet off. Everything in a 5-foot radius, or in the path, makes a Dexterity save: <span class="num">4d12</span> piercing, half on a success. The coins stay where they land, for anyone to use next round.</li>
+          <li><strong>Metal Haze.</strong> Bonus action. Metal dust into the eyes of a creature within 10 feet: Constitution save or blinded, save again at the end of each of its turns.</li>
+          <li><em>Iron only:</em> throwing shards up to 10 feet is free; 10–60 feet costs a bonus action, once per turn.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>Iron and Steel together <span>Kestrel · lvl 3</span></h3>
+        <ul>
+          <li><strong>Kestrel in Flight.</strong> Bonus action. With two metal anchors within 120 feet, hover and replace your move with 40 feet in any direction — roughly 60 feet of height. Both metals must keep burning; fall unconscious or lose one and the flight ends. Landing is safe if you can slow yourself on a single metal.</li>
+          <li><strong>Disarm.</strong> Bonus action. Tug and push a metal item in a creature's hands: Strength save or it flies 10 feet toward or away from you.</li>
+          <li><strong>Knockdown.</strong> Bonus action. Wrench the metal armour of a humanoid your size: Strength save or prone.</li>
+          <li>Metallic Hail and Metal Haze work here too.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>Pewter <span>Thug · 2nd-level burn</span></h3>
+        <ul>
+          <li><strong>Thug.</strong> Strength and Dexterity <span class="num">+4</span>, speed <span class="num">+20</span> feet, carrying capacity doubled, for 1 minute.</li>
+          <li><strong>Pewter drag.</strong> Concentration, 20 minutes per bead: speed <span class="num">+40</span> feet and triple carrying capacity, nothing else.</li>
+          <li><strong>The debt.</strong> When the burn ends, DC <span class="num">15</span> or a level of exhaustion. Every extra bead burned within 10 minutes raises the DC by <span class="num">5</span> and the exhaustion by one level.</li>
+          <li>Rogue Mistborn burns pewter <span class="num">1d4</span> times per long rest free of a slot.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>Rogue Mistborn <span>archetype track</span></h3>
+        <dl>
+          <dt>3rd</dt><dd>Lurcher and Coinshot — iron and steel, no save.</dd>
+          <dt>9th</dt><dd>Thug and Tineye — pewter and tin, no save. Tin adds your proficiency bonus to Investigation, Perception and Survival while it burns. <span class="num">1d4</span> of each per long rest.</dd>
+          <dt>13th</dt><dd>Rioter and Soother — zinc and brass, no save. Reach <span class="num">1d8</span> creatures; each one failing a Wisdom save (DC = Mistborn level + proficiency) is inflamed or soothed. <span class="num">1d4</span> of each per long rest. You also add your Charisma modifier to initiative.</dd>
+          <dt>17th</dt><dd>Legendary Cunning — whenever an ally makes an opportunity attack, you may make a ranged attack at that same creature with advantage.</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Feats for allomancers</h3>
+        <ul>
+          <li><strong>Mistborn.</strong> The rite itself: Allomancy, plus <span class="num">1d4</span> steel and <span class="num">1d4</span> iron per short rest and <span class="num">1d4</span> pewter per long rest, without spending a slot.</li>
+          <li><strong>Allomantic Charger.</strong> Dash or Jump by allomancy, then as a bonus action attack or Shove with advantage. Move 10 feet in a straight line first (or land within reach of the target) for <span class="num">+5</span> damage, or push the target 10 feet.</li>
+          <li><strong>Allomantic Strike</strong> <span class="tag">Battle Master</span> With three attacks available and a metal weapon in hand, spend one superiority die and give up three attacks for a single strike: add the die to the attack or the damage after you roll, and a hit is an automatic critical. An allied Lurcher or Coinshot within 60 feet of the target can spend a reaction to imbalance it for <span class="num">+5</span> to hit; from 16th level you do that yourself.</li>
+        </ul>
+      </section>
+
+      <section class="span2">
+        <h3>Not yet written <span>DM's call</span></h3>
+        <p>Copper, bronze, chromium, nicrosil, aluminum, duralumin, cadmium, bendalloy, gold, electrum, atium and malatium have lore but no mechanics in this campaign. A Mistborn who finds beads of them is in uncharted ground — ask before you burn.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ SHEET 3 — FERUCHEMY ============ -->
+  <div class="sheet sheet--feru">
+    <div class="masthead">
+      <h1>Feruchemy</h1>
+      <p class="sub">The same sixteen metals, used the other way round. A Feruchemist stores an attribute in a metalmind by going without it, then withdraws more of it later. Nothing is created — only moved through time.</p>
+      <span class="folio">Book of the Fallen · Sheet 3 of 3</span>
+    </div>
+
+    <p class="warnband"><strong>No Book of the Fallen rules exist for Feruchemy yet.</strong> This sheet is lore reference only: there is no feat, subclass or spell for it in Aurora. Treat every line below as a thing a character could do, with numbers the DM sets.</p>
+
+    <section class="group">
+      <h2>Physical <em>stored in iron, steel, tin, pewter</em></h2>
+      <div class="cards">
+        <article class="metal m-iron">
+          <div class="head"><span class="dot"></span><h3>Iron</h3></div>
+          <span class="who">Skimmer</span>
+          <p class="gist">Stores weight. Go light enough to run on snow, or come down heavy enough to crack a floor.</p>
+        </article>
+        <article class="metal m-steel">
+          <div class="head"><span class="dot"></span><h3>Steel</h3></div>
+          <span class="who">Steelrunner</span>
+          <p class="gist">Stores physical speed. Move sluggishly for an hour, then cross a city in minutes.</p>
+        </article>
+        <article class="metal m-tin">
+          <div class="head"><span class="dot"></span><h3>Tin</h3></div>
+          <span class="who">Windwhisperer</span>
+          <p class="gist">Stores senses, one at a time. Go half-deaf now to hear a whisper through a wall later.</p>
+        </article>
+        <article class="metal m-pewter">
+          <div class="head"><span class="dot"></span><h3>Pewter</h3></div>
+          <span class="who">Brute</span>
+          <p class="gist">Stores physical strength. Weak while filling; briefly stronger than any man while spending.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Cognitive <em>stored in zinc, brass, copper, bronze</em></h2>
+      <div class="cards">
+        <article class="metal m-zinc">
+          <div class="head"><span class="dot"></span><h3>Zinc</h3></div>
+          <span class="who">Sparker</span>
+          <p class="gist">Stores mental speed. Think slow and dull, then think faster than anyone in the room.</p>
+        </article>
+        <article class="metal m-brass">
+          <div class="head"><span class="dot"></span><h3>Brass</h3></div>
+          <span class="who">Firesoul</span>
+          <p class="gist">Stores warmth. Shiver through the day, then walk unburnt through cold or flame.</p>
+        </article>
+        <article class="metal m-copper">
+          <div class="head"><span class="dot"></span><h3>Copper</h3></div>
+          <span class="who">Archivist</span>
+          <p class="gist">Stores memories whole and perfect. Written down, a coppermind outlasts the one who filled it.</p>
+        </article>
+        <article class="metal m-bronze">
+          <div class="head"><span class="dot"></span><h3>Bronze</h3></div>
+          <span class="who">Sentry</span>
+          <p class="gist">Stores wakefulness. Sleep long and deep now to stand watch for days without rest.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Hybrid <em>stored in gold, electrum, cadmium, bendalloy</em></h2>
+      <div class="cards">
+        <article class="metal m-gold">
+          <div class="head"><span class="dot"></span><h3>Gold</h3></div>
+          <span class="who">Bloodmaker</span>
+          <p class="gist">Stores health. Spend it and wounds close as they are made; the sickness was already paid for.</p>
+        </article>
+        <article class="metal m-electrum">
+          <div class="head"><span class="dot"></span><h3>Electrum</h3></div>
+          <span class="who">Pinnacle</span>
+          <p class="gist">Stores determination. Listless while filling, immovable in will while tapping.</p>
+        </article>
+        <article class="metal m-cadmium">
+          <div class="head"><span class="dot"></span><h3>Cadmium</h3></div>
+          <span class="who">Gasper</span>
+          <p class="gist">Stores breath. Pant for an hour, then go without air entirely — underwater, or in smoke.</p>
+        </article>
+        <article class="metal m-bendalloy">
+          <div class="head"><span class="dot"></span><h3>Bendalloy</h3></div>
+          <span class="who">Subsumer</span>
+          <p class="gist">Stores nourishment. Eat enormously without being fed, then cross a desert on nothing.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Spiritual <em>stored in aluminum, duralumin, chromium, nicrosil</em></h2>
+      <div class="cards">
+        <article class="metal m-aluminum">
+          <div class="head"><span class="dot"></span><h3>Aluminum</h3></div>
+          <span class="who">Trueself</span>
+          <p class="gist">Stores identity. Empty of self, you can be anyone; full, you are wholly and unalterably you.</p>
+        </article>
+        <article class="metal m-duralumin">
+          <div class="head"><span class="dot"></span><h3>Duralumin</h3></div>
+          <span class="who">Connector</span>
+          <p class="gist">Stores connection. Be forgettable to strangers now, be an old friend to them later.</p>
+        </article>
+        <article class="metal m-chromium">
+          <div class="head"><span class="dot"></span><h3>Chromium</h3></div>
+          <span class="who">Spinner</span>
+          <p class="gist">Stores fortune. Suffer wretched luck to fill it; spend it and the dice come up yours.</p>
+        </article>
+        <article class="metal m-nicrosil">
+          <div class="head"><span class="dot"></span><h3>Nicrosil</h3></div>
+          <span class="who">Soulbearer</span>
+          <p class="gist">Stores Investiture itself — raw magical power, including other powers, set aside for later.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="rules">
+      <section>
+        <h3>God metals <span>beyond the sixteen</span></h3>
+        <dl>
+          <dt>Atium</dt><dd>Stores age. Spend years as an old man to be young again when it matters.</dd>
+          <dt>Lerasium</dt><dd>Stores allomantic power itself. No one at this table has seen it done.</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Two words worth knowing</h3>
+        <ul>
+          <li><strong>Twinborn.</strong> One allomantic metal and one feruchemical metal in the same person. The pair matters more than either half.</li>
+          <li><strong>Compounding.</strong> Burn a metalmind you filled yourself and the stored attribute comes back multiplied many times over. This is how legends are made, and why Feruchemists are careful who knows what they are.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+</div>
