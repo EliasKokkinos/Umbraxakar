@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import catalogueJson from '../../../public/forge.json';
 import type { Catalogue } from './catalogue';
 import { defaultCommission, type Commission } from './commission';
-import { chance, price } from './rules';
+import { chance, dieFaces, price, rollName } from './rules';
 
 const catalogue = catalogueJson as unknown as Catalogue;
 
@@ -214,5 +214,142 @@ describe('the odds', () => {
 
   it('gives advantage as two tries at the same number', () => {
     expect(chance(30, 16, true)).toBeCloseTo(1 - 0.65 * 0.65, 5);
+  });
+
+  it('never asks for a natural 1, which always fails, and agrees with its own chance', () => {
+    // Morgran at +16 against DC 17 would "need a 1", but a 1 fails: the face is 2, at 95%.
+    const [smith, enchant] = price(defaultCommission(catalogue), catalogue).steps;
+    expect(smith.roll.needs).toBe(2);
+    expect(smith.roll.chance).toBe(0.95);
+    expect(enchant.roll.needs).toBe(2);
+  });
+
+  it('asks for no more than a natural 20, which always succeeds', () => {
+    // Darwin (+12) taking a piece to +3 at the Island Forge with three unfavoured effects.
+    const ledger = price(
+      commission({
+        mode: 'enchant',
+        sourceName: 'a blade',
+        magic: 3,
+        enchanterId: 'darwin',
+        forgeId: 'island',
+        effects: [
+          { name: 'one', warrenId: 'oppon' },
+          { name: 'two', warrenId: 'oppon' },
+          { name: 'three', warrenId: 'oppon' },
+        ],
+      }),
+      catalogue,
+    );
+    const enchant = ledger.steps[0];
+    expect(enchant.dc).toBe(40);
+    expect(enchant.roll.needs).toBe(20);
+    expect(enchant.roll.chance).toBe(0.05);
+  });
+});
+
+describe('the bands and what each is worth', () => {
+  const darkAvenger = commission({
+    mode: 'rework',
+    sourceName: 'the Leech',
+    magic: 3,
+    assistantId: 'darwin',
+    materialIds: ['necromantic-alloy'],
+    effects: [
+      { name: 'blood-drinking', warrenId: 'hood' },
+      { name: 'Kurald Galain darkness', warrenId: 'kurald-galain' },
+      { name: 'a spell slot on a critical', warrenId: 'oppon' },
+    ],
+    studySource: 'the Holy Avenger',
+    studyLegendary: true,
+  });
+
+  it('gives the chance of landing in each band, the floor included, and they sum to one', () => {
+    const enchant = price(darkAvenger, catalogue).steps[2];
+    // With advantage: 32 needs a 16 (43.75%), 29 a 13 (64%), 26 a 10 (79.75%), 23 a 7 (91%).
+    const expected = [0.4375, 0.64 - 0.4375, 0.7975 - 0.64, 0.91 - 0.7975, 0.09];
+    enchant.bands.forEach((b, i) => expect(b.chance).toBeCloseTo(expected[i], 10));
+    expect(enchant.bands.reduce((s, b) => s + b.chance, 0)).toBeCloseTo(1, 10);
+    expect(enchant.bands.map((b) => Boolean(b.floor))).toEqual([false, false, false, false, true]);
+  });
+
+  it('shows a band the roll cannot land in as nothing, rather than repeating the one above', () => {
+    const enchant = price(defaultCommission(catalogue), catalogue).steps[1];
+    expect(enchant.bands.map((b) => [b.dc, b.outcome, b.chance])).toEqual([
+      [12, 'the effect takes', 0.95],
+      [9, 'Magic +1 holds, no effect takes', 0],
+      [8, 'nothing takes', expect.closeTo(0.05, 10)],
+    ]);
+  });
+
+  it('gives a study and a smith roll two bands, made or not', () => {
+    const [study, smith] = price(darkAvenger, catalogue).steps;
+    expect(study.bands.map((b) => [b.dc, b.outcome])).toEqual([
+      [22, 'the source is learned'],
+      [21, 'it fails'],
+    ]);
+    expect(smith.bands.map((b) => [b.dc, b.outcome])).toEqual([
+      [25, 'the piece is made'],
+      [24, 'it fails'],
+    ]);
+    expect(smith.bands[0].chance).toBeCloseTo(0.6, 10);
+    expect(smith.bands[1].chance).toBeCloseTo(0.4, 10);
+  });
+
+  it('lays the d20 out so each band weighs exactly its chance', () => {
+    for (const k of [defaultCommission(catalogue), darkAvenger]) {
+      for (const step of price(k, catalogue).steps) {
+        const faces = dieFaces(step);
+        expect(faces).toHaveLength(20);
+        expect(faces[0].band).toBe(step.bands.length - 1); // a natural 1 always fails
+        expect(faces[19].band).toBe(0); // a natural 20 always reaches the top
+        step.bands.forEach((band, i) => {
+          const weight = faces.filter((f) => f.band === i).reduce((s, f) => s + f.weight, 0);
+          expect(weight).toBeCloseTo(band.chance, 10);
+        });
+      }
+    }
+  });
+
+  it('weighs the faces by the higher of two dice under advantage', () => {
+    const enchant = price(darkAvenger, catalogue).steps[2];
+    const faces = dieFaces(enchant);
+    expect(faces[0].weight).toBeCloseTo(1 / 400, 10);
+    expect(faces[19].weight).toBeCloseTo(39 / 400, 10);
+  });
+});
+
+describe('what a favour saved', () => {
+  it('carries the waived surcharge and who waived it on a favoured warren', () => {
+    const enchant = price(defaultCommission(catalogue), catalogue).steps[1];
+    const favour = enchant.lines.find((l) => l.kind === 'favour');
+    expect(favour).toMatchObject({ struck: true, value: 0, waived: 2, favouredBy: 'the Castle Forge', effect: 0 });
+  });
+
+  it('waives nothing on an unfavoured warren or on a forge whose difficulty is already nothing', () => {
+    const enchant = price(
+      commission({ effects: [{ name: 'luck', warrenId: 'oppon' }] }),
+      catalogue,
+    ).steps[1];
+    const favour = enchant.lines.find((l) => l.kind === 'favour');
+    expect(favour).toMatchObject({ value: 2 });
+    expect(favour?.waived).toBeUndefined();
+    const forge = enchant.lines.find((l) => l.kind === 'forge');
+    expect(forge).toMatchObject({ struck: true, value: 0 });
+    expect(forge?.waived).toBeUndefined();
+  });
+
+  it('names every line by what it prices', () => {
+    const [smith, enchant] = price(defaultCommission(catalogue), catalogue).steps;
+    expect(smith.lines.map((l) => l.kind)).toEqual(['base', 'magic', 'metal', 'slots', 'forge']);
+    expect(enchant.lines.map((l) => l.kind)).toEqual(['base', 'magic', 'effect', 'favour', 'forge', 'craft']);
+  });
+});
+
+describe('the name of each roll', () => {
+  it('calls a study a study, not an enchant', () => {
+    expect(rollName('study')).toBe('Studying');
+    expect(rollName('smith')).toBe('Smithing');
+    expect(rollName('enchant')).toBe('Enchanting');
   });
 });

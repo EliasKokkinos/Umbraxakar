@@ -10,6 +10,7 @@
     "test:watch": "vitest",
     "build:data": "tsc -p tsconfig.tools.json && node .codex-build/tools/build-codex.js",
     "serve:built": "node tools/serve.mjs 7402",
+    "test:serve": "node --test tools/serve.check.mjs",
     "build:data:player": "tsc -p tsconfig.tools.json && node .codex-build/tools/build-codex.js --player",
     "build:player": "npm run build:data:player && ng build"
   },

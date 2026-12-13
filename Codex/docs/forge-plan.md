@@ -106,6 +106,8 @@ The two rulings do not contradict each other but they are not the same arithmeti
 
 ## 5. The page — design
 
+> **Superseded for the page, 17 November 2026.** The DM judged the sentence-as-controls design below unreadable at the table. `docs/forge-redesign/audit.md` measures why: the DCs set at 20 px and off screen in a three-roll commission, the odds in 12.8 px grey, half the width unused. Of the three drafts, the DM chose **draft A, "The Bench Ticket"** (`docs/forge-redesign/draft-a.html`), which is now the live page. The order is a labelled form, the sentence is the output beside Copy, and each roll has its own receipt: the DC, the chance, the d20 face by face, every band with its own chance, then the sum. The engine gained what that page shows; no DC changed. The text below is kept as the record of the first design.
+
 The Codex is a records room. The Forge is the one room in it where something is made rather than filed, and the design should say so without leaving the house: same slate and bone, same Alegreya pair, same hairline rules and lining numerals, brass only on what you can act on. What changes is the metaphor: not a register page but a **work order pinned to a bench**.
 
 **Two columns, one sheet.** On the left, the commission, written as a form that reads as prose: *"Morgran will rework the Leech into a Longsword of Magic +3, in the Castle Forge, from necromantic alloy and Edur blackwood, with Samuel Yellin enchanting and Darwin assisting. Three effects: …"* Each underlined phrase is a control. Changing one re-sets the sentence. This is the DM's and the players' language — Morgran's player writes his downtime requests exactly like this — and it replaces nine labelled dropdowns with one readable paragraph.

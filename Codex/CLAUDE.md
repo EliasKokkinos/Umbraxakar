@@ -14,7 +14,7 @@ In this folder you are **Johanna** — see `E:\Projects\Umbraxakar\.claude\agent
 
 A browsable directory of every NPC the Iron Company has met: a searchable, filterable roster with a dossier behind each name — and, since November 2026, **The Forge**, a work order page that prices a smithing commission in the DM's arithmetic. Planned as the third Umbrel app (id `umbraxakar-codex`, port **7402**; Chaos Engine owns 7400, Chaos Maps 7401).
 
-**Built so far: the parser, the roster and record screens, and the Forge.** Not yet deployed — no Dockerfile, no Umbrel manifest. `.claude/launch.json` at the repo root starts the dev server for the browser pane.
+**Built so far: the parser, the roster and record screens, and the Forge.** Deployed as an Umbrel app since 21 November 2026 (see *Hosting on Umbrel*). `.claude/launch.json` at the repo root starts the dev server for the browser pane.
 
 ---
 
@@ -36,6 +36,14 @@ A browsable directory of every NPC the Iron Company has met: a searchable, filte
 - **`npm run build:player` is what ships.** It regenerates `npcs.json` from the *player* payload and then builds. A plain `npm run build` ships whatever `npcs.json` happens to hold, which during development is the DM build.
 - The build **exits non-zero on a cross-check error** so a deploy script can refuse a dossier that would route two people to one page. Review-level findings print and do not fail it; they need a person, not a gate.
 
+### Hosting on Umbrel
+The Codex is an **Umbrel app**: id `umbraxakar-codex`, port **7402**, installed from the community store at `https://github.com/EliasKokkinos/umbraxakar-umbrel-apps` (local clone `E:\Projects\umbraxakar-umbrel-apps`), where its manifest, compose and dashboard icon live. It follows Chaos Maps exactly; `Chaos Maps/CLAUDE.md` explains the private registry and the PowerShell traps, and none of that is repeated here.
+- `Deploy to Umbrel.bat` runs `deploy/deploy-umbrel.ps1`: every test, `build:player`, the image, a ship into the box's registry, and a recreate of the app's container. On a box where the app is not installed yet it stops after the registry and says to install it from the store.
+- **The Umbrel serves the player edition, always.** There is no login in front of the app, so the script builds with `build:player`, then reads `audience` out of the built `npcs.json` and refuses to ship anything but `player`. Afterwards it runs `build:data` again so the dev server on the PC is back on the DM payload.
+- **A cross-check error stops the deploy**, because `build:data` exits non-zero. That is the gate working: fix the dossier, not the script.
+- `tools/serve.mjs` is the static server in the image, copied from Chaos Maps. Its tests are `tools/serve.check.mjs` (`npm run test:serve`, Node's own runner). The file is deliberately not named `*.test.*`, which Vitest would pick up and fail on.
+- The container is stateless: no volume, nothing to back up.
+
 ### Layout
 `src/app/dossier/` is the **pure parser**. **Nothing in it may import Angular.**
 - `arcs.ts` — Roman numerals and arc references. The Prologue is arc 0.
@@ -52,10 +60,10 @@ A browsable directory of every NPC the Iron Company has met: a searchable, filte
 - `record/record-screen.*` — one dossier.
 
 `src/app/forge/` is **The Forge**, the third screen (`/forge`): a work order for the Castle Forge that prices a commission in the DM's own smithing arithmetic. It shares the Codex's chrome and nothing else; it never touches the dossier parser or the NPC payload. `docs/forge-plan.md` is its spec and the record of the decisions behind it.
-- `forge/rules.ts` — the law: `price(commission, catalogue) → Ledger`. Pure, no Angular. **`rules.spec.ts` holds the DM's two table rulings (January 2023, March 2024) verbatim and the engine reproduces every number in them.** A change to the arithmetic that breaks a fixture is a change to the law, and the DM decides those, not the code.
+- `forge/rules.ts` — the law: `price(commission, catalogue) → Ledger`. Pure, no Angular. **`rules.spec.ts` holds the DM's two table rulings (January 2023, March 2024) verbatim and the engine reproduces every number in them.** A change to the arithmetic that breaks a fixture is a change to the law, and the DM decides those, not the code. Besides the DCs it states what the page shows: every step's bands with the chance of landing in each (the floor included; a study or smith roll is two bands, made or not), the d20 face needed (never below 2, never above 20), the faces of the die (`dieFaces`), and on a favoured line the surcharge it waived.
 - `forge/catalogue.ts` — the types for `public/forge.json` and `validateCatalogue`, which refuses a catalogue that breaks the house rules. Pure, no Angular.
 - `forge/commission.ts` — the commission model and `describe`, the one-sentence rendering the Copy button hands to Discord. Pure, no Angular.
-- `forge/forge-screen.*` — the page: the sentence whose phrases are the controls, and the ledger.
+- `forge/forge-screen.*` — the page, since 17 November 2026 draft A of `docs/forge-redesign/` ("The Bench Ticket"): a labelled order form on the left, the commission sentence as output with Copy, and one receipt per roll (the DC, the chance, the d20 face by face, the bands, then the sum). It replaced the first design, a sentence whose phrases were the controls; `docs/forge-redesign/audit.md` says why. Its own rules: nothing read is under 14px, control borders use `--line-strong` (3:1), and `--fg-faint` is never used for data.
 - `public/forge.json` — the catalogue: forge, smith, enchanters, assistants, warrens, materials, items, and every number in the rules. **Fetched at runtime so the DM can change a ruling without a build.** Entries marked `[P]` are proposals; the `open` list is what still awaits the DM.
 
 `tools/build-codex.ts` is the CLI. It is compiled by `tsconfig.tools.json` into `.codex-build/` (gitignored) and run from there, which is why the parser modules import each other without file extensions.
@@ -75,7 +83,7 @@ A browsable directory of every NPC the Iron Company has met: a searchable, filte
 - **Nothing is ever written back to the archive.** The parser reads. Corrections are made by hand in `npc-detailed.md`, where they can be reviewed.
 - **The Forge never prices Chaos.** No warren in `forge.json` may be Chaos and no Chaos-touched material may be usable — `validateCatalogue` refuses the file and the page shows the refusal, not the catalogue. Chaos stains; it unmakes; nothing it has touched is ever usable by the players (DM ruling, 17 November 2026). The one Chaos material in the list exists so the players can see it refused.
 - **The Forge rolls no dice and records nothing.** It states the difficulty and the actions. The dice stay at the table, and there is no history to leak. The page ships identically in both builds.
-- **A favoured warren is struck, not hidden.** When a material or the forge makes an effect free, the ledger shows the line struck through at nothing, so the player sees what blackwood or the Castle Forge bought them. The material is credited before the forge, as the January 2023 ruling credited blackwood.
+- **A favoured warren is struck, not hidden.** When a material or the forge spares an effect its surcharge, the ledger shows the surcharge struck with nothing beside it (~~+2~~ 0) and who favoured it, so the player sees what blackwood or the Castle Forge bought them. The material is credited before the forge, as the January 2023 ruling credited blackwood.
 
 ---
 

@@ -72,7 +72,7 @@ export const PORTRAITS: Readonly<Record<string, string>> = {
   'tehold-beddict': 'Previous Sessions/Session 58/Home Base/Tehol Beddict.jpg',
   'the-crippled-god': 'Previous Sessions/Session 48 - 49/C.G/God - Crippled God - Alalu.jpg',
   'the-lord-ruler': 'Session 69 - 71/Kredik Shaw/Lord/images.jpg',
-  'the-panion-seer-thetas': 'Previous Sessions/Session 26-27/Enemies/Seer/Panion Seer.jpg',
+  'father-light-thetas-the-panion-seer': 'Previous Sessions/Session 26-27/Enemies/Seer/Panion Seer.jpg',
   'the-shield': 'Previous Sessions/Session 58/The Shield.jpg',
   'tiamat': 'Previous Sessions/Session 42 - 43 Round Table/All/Tiamat.jpg',
   'tom': '_Quick Access/_Allies/Tom.jpg',
@@ -117,7 +117,7 @@ export const PORTRAIT_GALLERIES: Readonly<Record<string, readonly string[]>> = {
     'Previous Sessions/Session 42 - 43 Round Table/All/Meanas.jpg',
   ],
   // Thetas, the man under the lich
-  'the-panion-seer-thetas': [
+  'father-light-thetas-the-panion-seer': [
     'Session 67 - 68/Enemies/Thetas.jpg',
   ],
 };

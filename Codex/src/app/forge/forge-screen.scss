@@ -1,680 +1,1014 @@
-// The Forge: a work order pinned to the bench.
+// The Forge: a work order pinned to the bench (draft A, "The Bench Ticket", November 2026).
 //
-// Same room as the roster — slate and bone, hairline rules, lining figures, brass only
-// on what you can act on — but a different piece of furniture. The roster is a register;
-// this is a bench with a sheet on it. Two columns on one sheet: the commission on the
-// left, written as a sentence whose phrases are the controls, and the ledger on the
-// right, every roll summed the way the DM writes them, dotted leaders carrying the eye
-// from the reason to the number.
+// Same room as the roster: slate and bone, brass only on what you can act on, lining
+// figures, no all-caps. A different piece of furniture, though, and it is laid out for
+// the job. The order is a labelled form on the left, every choice visible at once, with
+// segmented buttons wherever there are a handful of options. On the right, the commission
+// sentence as output beside Copy, then one receipt per roll, read top-down in order of
+// importance: the DC as the largest thing on the page, the chance, the d20 laid out face
+// by face, the bands with the chance of each, and only then the sum.
 //
-// The controls are typeset, not boxed. A select dressed as an underlined phrase in the
-// sentence's own serif reads as the player's own words with the variable parts marked,
-// and nine labelled dropdowns become one paragraph. The underline is brass so the eye
-// knows what can be changed; nothing else on the sheet is brass except the Copy button.
+// Three rules from the November audit (docs/forge-redesign/audit.md):
+// - Nothing anyone reads is under 14px, and numbers the reader acts on are 15px or more.
+// - Every control boundary is --line-strong, 3:1 or better; --line stays a hairline.
+// - --fg-faint is for metadata (hints, the die's scale); data is --fg or --fg-dim.
 
 :host {
   display: block;
 }
 
-// ---- masthead, as the roster's ----
-.masthead {
-  background: var(--surface);
-
-  .wrap {
-    padding-block: 18px 20px;
-  }
+.forge-wrap {
+  max-width: 2000px;
+  margin: 0 auto;
+  padding-left: max(16px, 2.4vw, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, 2.4vw, env(safe-area-inset-right, 0px));
 }
 
-.crumb {
-  margin-bottom: 14px;
-  font-size: var(--t-mid);
-
-  a {
-    color: var(--fg-dim);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--fg);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-  }
+// ---- masthead: one row, not the roster's index page ----
+.masthead {
+  background: var(--surface);
 }
 
 .mast-row {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 28px;
+  align-items: baseline;
+  gap: 8px 28px;
   flex-wrap: wrap;
+  padding-block: 14px 14px;
 }
 
-.mast-id {
-  flex: 1 1 280px;
-  min-width: 0;
-}
+.crumb {
+  color: var(--fg-dim);
+  font-size: 15px;
+  text-decoration: none;
 
-.eyebrow {
-  font-size: var(--t-small);
-  letter-spacing: 0.02em;
-  color: var(--fg-faint);
-  margin: 0 0 4px;
+  &:hover {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 h1 {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.7rem, 5vw, var(--t-h1));
-  line-height: 1.04;
+  font-size: 30px;
+  line-height: 1;
   margin: 0;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
 }
 
 .mast-sub {
   color: var(--fg-dim);
-  font-size: var(--t-mid);
-  margin: 6px 0 0;
-  max-width: 56ch;
+  font-size: 16px;
+  margin: 0;
+  flex: 1 1 320px;
 }
 
 .asof {
-  font-size: var(--t-small);
+  font-size: 14px;
   color: var(--fg-faint);
   margin: 0;
-  padding-bottom: 4px;
 }
 
-main .wrap {
-  padding-block: 22px 96px;
-}
-
-// ---- the sheet ----
+// ---- the bench: the order beside the result ----
 .bench {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 0;
+  grid-template-columns: minmax(360px, 470px) minmax(0, 1fr);
+  gap: 28px;
+  padding-top: 24px;
+  padding-bottom: 40px;
+  align-items: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+  }
+
+  @media (max-width: 699px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  margin: 14px 0 4px;
+}
+
+// ---- the order ----
+.order {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-
-  @media (max-width: 860px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.sec {
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: var(--t-small);
-  letter-spacing: 0.01em;
-  color: var(--fg-faint);
-  margin: 0 0 14px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--line-soft);
-
-  &.sub {
-    margin-top: 26px;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-}
-
-.room {
-  font-weight: 400;
-}
-
-// ---- the commission ----
-.order {
-  padding: 20px 24px 24px;
-  border-right: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 22px 20px;
   min-width: 0;
 
-  @media (max-width: 860px) {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+  @media (max-width: 699px) {
+    padding-inline: 16px;
   }
 }
 
-// The sentence is the record's own words, so it is set in the serif at reading size
-// with a generous measure, and the controls inside it inherit that face.
-.sentence {
-  font-family: var(--font-display);
-  font-size: var(--t-lede);
-  line-height: 1.9;
-  margin: 0;
-  max-width: 60ch;
-  text-wrap: pretty;
-}
-
-// A control that is a phrase. The visible part is a span exactly as wide as its words,
-// underlined in brass with a small chevron; the real <select> lies over it at zero
-// opacity, so the mouse, the keyboard and the screen reader all get a native control
-// while the eye gets prose. A select sized by the browser would be as wide as its
-// longest option, which no sentence survives.
-.phrase {
-  position: relative;
-  display: inline-block;
-  font: inherit;
-  color: var(--fg);
-  border-bottom: 1px solid var(--accent);
-  padding: 0 0.72em 0 0.1em;
-  margin: 0 0.02em;
-  line-height: 1.5;
-  vertical-align: baseline;
-  max-width: 100%;
-  white-space: nowrap;
-
-  // The chevron, drawn in the accent so it follows the theme.
-  &::after {
-    content: '';
-    position: absolute;
-    right: 0.14em;
-    top: 50%;
-    width: 0.3em;
-    height: 0.3em;
-    border-right: 1.3px solid var(--accent);
-    border-bottom: 1.3px solid var(--accent);
-    transform: translateY(-70%) rotate(45deg);
-    pointer-events: none;
-  }
-
-  &:hover {
-    background-color: var(--accent-soft);
-  }
-
-  &:focus-within {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
-  }
-
-  &.num .p-text {
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-
-  // The text inputs and the toggle are the control itself, styled the same way.
-  &.text,
-  &.toggle {
-    background: none;
-    border: 0;
-    border-bottom: 1px solid var(--accent);
-    border-radius: 0;
-    color: inherit;
-    padding-right: 0.1em;
-    cursor: text;
-    appearance: none;
-
-    &::after {
-      display: none;
-    }
-  }
-
-  &.text {
-    min-width: 6ch;
-    max-width: 28ch;
-
-    &::placeholder {
-      color: var(--fg-faint);
-      font-style: italic;
-    }
-  }
-
-  &.toggle {
-    cursor: pointer;
-    font-style: italic;
-  }
-}
-
-.p-text {
-  white-space: nowrap;
-}
-
-.p-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font: inherit;
-  margin: 0;
-
-  option,
-  optgroup {
-    font-family: var(--font-ui);
-    font-size: var(--t-body);
-    color: var(--fg);
-    background: var(--surface-2);
-  }
-}
-
-// "and another material": a phrase that is an action rather than a value, so italic
-// and dim until pointed at, and no underline — it is not a thing with a current value.
-.phrase-act {
-  font: inherit;
-  font-style: italic;
-  color: var(--fg-faint);
-  background: none;
+.field {
   border: 0;
-  padding: 0;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--accent);
-  }
-}
-
-.order-acts {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-.act {
-  font: inherit;
-  font-family: var(--font-ui);
-  font-size: var(--t-mid);
-  color: var(--fg-dim);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 6px 12px;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    color: var(--fg);
-    border-color: var(--fg-faint);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  &.brass {
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
-    background: var(--accent-soft);
-    font-weight: 500;
-  }
-
-  &.quiet {
-    background: none;
-    border-color: transparent;
-    padding-left: 0;
-  }
-}
-
-.hint {
-  font-size: var(--t-small);
-  color: var(--fg-faint);
-}
-
-// ---- the effects ----
-// Each effect is one ruled row: its ordinal in a figure column, what it does, the warren
-// it draws on. The inputs are boxed here because they sit in a list, not in prose.
-.effects {
-  list-style: none;
   margin: 0;
-  padding: 0;
-}
-
-.effect {
-  display: grid;
-  grid-template-columns: 2ch minmax(0, 1fr) auto minmax(0, 1fr) auto;
-  gap: 8px 10px;
-  align-items: center;
-  padding: 8px 0;
+  min-width: 0;
+  // A legend sits above the fieldset's padding, so the field's top space is the legend's own.
+  padding: 0 0 12px;
   border-bottom: 1px solid var(--line-soft);
-
-  @media (max-width: 520px) {
-    grid-template-columns: 2ch minmax(0, 1fr) auto;
-
-    .e-by {
-      display: none;
-    }
-
-    .e-warren {
-      grid-column: 2 / 3;
-    }
-
-    .e-remove {
-      grid-column: 3;
-      grid-row: 1 / span 2;
-    }
-  }
-}
-
-.e-ord {
-  color: var(--fg-faint);
-  font-size: var(--t-small);
-  text-align: right;
-}
-
-.e-by {
-  color: var(--fg-faint);
-  font-family: var(--font-display);
-  font-style: italic;
-}
-
-.e-name,
-.e-warren {
-  font: inherit;
-  font-size: var(--t-body);
-  color: var(--fg);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 6px 9px;
-  min-width: 0;
-  width: 100%;
-}
-
-.e-name {
-  font-family: var(--font-display);
-
-  &::placeholder {
-    color: var(--fg-faint);
-    font-style: italic;
-  }
-}
-
-.e-warren {
-  appearance: none;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'><path d='M1 1.5 5 5.5l4-4' fill='none' stroke='%239b968a' stroke-width='1.5' stroke-linecap='round'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 9px center;
-  padding-right: 26px;
-}
-
-.e-remove {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  color: var(--fg-faint);
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--bad);
-    border-color: var(--line);
-  }
-}
-
-// The sentence as it will be pasted: quieter than the live one, in the sans, because
-// it is the application's rendering and not the player's words any more.
-.copy {
-  margin-top: 26px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-soft);
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  flex-wrap: wrap;
-}
-
-.copy-text {
-  flex: 1 1 32ch;
-  margin: 0;
-  font-size: var(--t-mid);
-  color: var(--fg-dim);
-  line-height: 1.55;
-}
-
-// ---- the ledger ----
-.ledger {
-  padding: 20px 22px 0;
-  background: var(--surface-2);
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.warning {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
-  border-left-width: 3px;
-  border-radius: var(--radius-sm);
-  font-size: var(--t-mid);
-  color: var(--fg);
-  background: color-mix(in srgb, var(--warn) 8%, transparent);
-}
-
-.step {
-  padding: 0 0 18px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--line);
 
   &:last-of-type {
     border-bottom: 0;
   }
 }
 
-.step-head {
+.lab {
   display: flex;
-  gap: 10px;
+  justify-content: space-between;
   align-items: baseline;
-  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 0 0;
   margin-bottom: 8px;
-}
-
-.step-n {
-  font-size: var(--t-small);
-  color: var(--fg-faint);
+  font-size: 15px;
   font-weight: 500;
+  color: var(--fg);
+
+  small {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--fg-dim);
+  }
 }
 
-.step-title {
-  font-family: var(--font-display);
-  font-size: var(--t-body);
-  font-weight: 700;
-  flex: 1 1 auto;
+.row2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+
+  @media (max-width: 699px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gap-top {
+  margin-top: 10px;
+}
+
+.stack {
+  display: grid;
+  gap: 4px;
   min-width: 0;
+
+  .help {
+    margin: 0;
+  }
 }
 
-.step-cost {
-  font-size: var(--t-small);
+.help {
+  font-size: 14px;
+  color: var(--fg-faint);
+  margin: 7px 0 0;
+}
+
+// A segmented control: real radio inputs under the labels, so arrow keys move the choice
+// and a screen reader hears a radio group.
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  overflow: hidden;
+
+  label {
+    position: relative;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: block;
+    padding: 7px 14px;
+    font-size: 16px;
+    color: var(--fg-dim);
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
+    cursor: pointer;
+
+    @media (max-width: 699px) {
+      padding: 8px 11px;
+    }
+  }
+
+  label:last-child span {
+    border-right: 0;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 14px;
+    color: var(--fg-dim);
+    margin-left: 2px;
+  }
+
+  input:checked + span {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent);
+
+    em {
+      color: var(--accent-ink);
+    }
+  }
+
+  input:hover + span {
+    color: var(--fg);
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  label {
+    position: relative;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: block;
+    padding: 5px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 15px;
+    color: var(--fg-dim);
+    cursor: pointer;
+  }
+
+  input:checked + span {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.assist-lab {
+  margin: 12px 0 6px;
+
+  span {
+    color: var(--fg-dim);
+  }
+}
+
+select,
+input[type='text'] {
+  font: inherit;
+  font-size: 16px;
+  color: var(--fg);
+  background-color: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 7px 10px;
+  width: 100%;
+  min-width: 0;
+
+  &:hover {
+    border-color: var(--fg-dim);
+  }
+}
+
+input[type='text']::placeholder {
   color: var(--fg-faint);
   font-style: italic;
 }
 
-// A ledger line: reason, dotted leader, the power if there is one, the number.
-.lines {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: var(--t-mid);
+select {
+  appearance: none;
+  padding-right: 30px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--fg-dim) 50%),
+    linear-gradient(135deg, var(--fg-dim) 50%, transparent 50%);
+  background-position:
+    right 15px center,
+    right 10px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+
+  option,
+  optgroup {
+    color: var(--fg);
+    background: var(--surface-2);
+  }
 }
 
-.line {
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+
+  .help {
+    margin: 0;
+  }
+}
+
+.study-on {
   display: grid;
-  grid-template-columns: auto minmax(12px, 1fr) auto 3.2ch;
-  gap: 0 8px;
-  align-items: baseline;
-  padding: 2px 0;
-  color: var(--fg-dim);
+  gap: 8px;
+  margin-top: 10px;
+}
 
-  &.struck {
-    color: var(--fg-faint);
+// ---- the effects ----
+.slots {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+  margin-left: 6px;
 
-    .l-label {
-      text-decoration: line-through;
-      text-decoration-color: color-mix(in srgb, var(--fg-faint) 70%, transparent);
+  i {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--accent);
+    border-radius: 2px;
+  }
+
+  .full {
+    background: var(--accent);
+  }
+
+  .old {
+    border-color: var(--fg-dim);
+    background: var(--fg-dim);
+  }
+}
+
+.effect {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 36px;
+  gap: 6px 8px;
+  align-items: start;
+  padding: 8px 0;
+
+  // On a phone the ordinal gives its column to the warren, which then has the whole row.
+  @media (max-width: 699px) {
+    grid-template-columns: minmax(0, 1fr) 36px;
+
+    .ord {
+      display: none;
     }
   }
 }
 
-.l-label {
-  min-width: 0;
-}
-
-.l-leader {
-  border-bottom: 1px dotted var(--line);
-  position: relative;
-  top: -0.35em;
-}
-
-.l-formula {
-  color: var(--fg-faint);
-  font-size: var(--t-small);
-}
-
-.l-value {
+.ord {
+  font-size: 15px;
+  color: var(--fg-dim);
   text-align: right;
-  color: var(--fg);
+  padding-top: 9px;
 }
 
-.total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 8px 0 0;
-  padding-top: 7px;
-  border-top: 1px solid var(--line);
-  font-size: var(--t-mid);
-  color: var(--fg-dim);
-}
-
-.t-dc {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--t-h3);
-  color: var(--fg);
-}
-
-// The graded roll: each band a line, the top band in ink, the failure in oxblood.
-.bands {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 8px 0 0;
-  border-top: 1px dotted var(--line);
-  font-size: var(--t-small);
-}
-
-.band {
+// The name and the warren each get a full row, so the warren's value is never cut off:
+// the name beside the remove button, the warren and its favour under both.
+.pair {
   display: grid;
-  grid-template-columns: 6.5ch minmax(0, 1fr) 4ch;
-  gap: 8px;
-  padding: 2px 0;
-  color: var(--fg-dim);
+  grid-template-columns: minmax(0, 1fr) 44px;
+  grid-column: 2 / 4;
+  grid-row: 1;
+  gap: 6px 0;
+  min-width: 0;
 
-  &.top {
-    color: var(--fg);
-    font-weight: 500;
+  input {
+    grid-column: 1;
   }
 
-  &.fail {
+  select,
+  .tag {
+    grid-column: 1 / 3;
+  }
+
+  @media (max-width: 699px) {
+    grid-column: 1 / 3;
+  }
+}
+
+.effect .icon-btn {
+  grid-column: 3;
+  grid-row: 1;
+
+  @media (max-width: 699px) {
+    grid-column: 2;
+  }
+}
+
+.tag {
+  font-size: 14px;
+
+  &.fav {
+    color: var(--ok);
+  }
+
+  &.unfav {
+    color: var(--warn);
+  }
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--fg-dim);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--line-strong);
     color: var(--bad);
   }
 }
 
-.b-dc {
-  text-align: right;
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+
+  .help {
+    margin: 0;
+  }
 }
 
-.b-odds {
-  text-align: right;
-  color: var(--fg-faint);
+.btn {
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 14px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--fg);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  // Disabled says so with a dashed edge and readable text, not by fading to illegibility.
+  &:disabled {
+    color: var(--fg-dim);
+    border-style: dashed;
+    background: none;
+    cursor: not-allowed;
+  }
+
+  &.brass {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    white-space: nowrap;
+  }
 }
 
-.roll {
+.small-print {
+  font-size: 14px;
+  color: var(--fg-dim);
+  margin-top: 18px;
+  line-height: 1.55;
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.linkish {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.open-list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+
+  li {
+    margin: 4px 0;
+  }
+}
+
+// ---- the result ----
+.result {
+  min-width: 0;
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 28px;
+  align-items: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px 22px 18px;
+
+  @media (max-width: 699px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The sentence as it will be posted: the player's words, so the serif, at reading size.
+.says {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 78ch;
+  text-wrap: pretty;
+
+  @media (max-width: 699px) {
+    font-size: 18px;
+  }
+}
+
+.side {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+
+  @media (max-width: 699px) {
+    justify-items: start;
+  }
+}
+
+.actions {
+  margin: 0;
+  font-size: 16px;
+  color: var(--fg-dim);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+
+  strong {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .over {
+    color: var(--bad);
+  }
+}
+
+.pips {
+  display: inline-flex;
+  gap: 4px;
+
+  i {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1.5px solid var(--line-strong);
+  }
+
+  .used {
+    background: var(--fg);
+    border-color: var(--fg);
+  }
+
+  .over {
+    background: var(--bad);
+    border-color: var(--bad);
+  }
+}
+
+// The DCs on one line, for when the third receipt has wrapped below the fold.
+.glance {
+  display: none;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+
+  @media (min-width: 700px) and (max-width: 1500px) {
+    display: flex;
+  }
+
+  button {
+    font: inherit;
+    font-size: 15px;
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    color: var(--fg-dim);
+    cursor: pointer;
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: var(--fg);
+  }
+}
+
+.warn {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, var(--surface));
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.receipts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.receipt {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px 20px 18px;
+  min-width: 0;
+  scroll-margin-top: 12px;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.r-head {
   display: flex;
   justify-content: space-between;
   gap: 10px;
+  align-items: baseline;
   flex-wrap: wrap;
-  margin: 10px 0 0;
-  font-size: var(--t-small);
-  color: var(--fg-faint);
-}
-
-.r-odds {
+  font-size: 15px;
   color: var(--fg-dim);
 }
 
-.note {
-  margin: 8px 0 0;
-  font-size: var(--t-small);
-  color: var(--warn);
-}
-
-// The foot of the ledger closes with a double rule, as the roster's masthead does, and
-// on a phone it pins to the bottom so the count is in view while the order is edited.
-.actions {
-  margin-top: auto;
-  padding: 12px 0 14px;
-  border-top: 1px solid var(--line);
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
+.kind {
   font-family: var(--font-display);
-  font-size: var(--t-body);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--fg);
+  margin: 0;
+}
 
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 3px;
-    height: 1px;
-    background: var(--line-soft);
+.r-who {
+  font-size: 15px;
+  color: var(--fg-dim);
+  margin: 2px 0 0;
+}
+
+// The answer: the largest thing on the page.
+.dc {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  margin: 10px 0 2px;
+}
+
+.big {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 76px;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+
+  small {
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--fg-dim);
+    margin-right: 6px;
+    letter-spacing: 0;
   }
 
-  @media (max-width: 860px) {
-    position: sticky;
-    bottom: 0;
-    background: var(--surface-2);
-    margin-inline: -22px;
-    padding-inline: 22px;
+  @media (max-width: 699px) {
+    font-size: 60px;
+  }
+
+  // Moved with the last edit: the number warms to brass and settles.
+  &.changed {
+    animation: moved 900ms ease-out;
   }
 }
 
-.over {
-  color: var(--warn);
-  font-family: var(--font-ui);
-  font-size: var(--t-small);
+@keyframes moved {
+  from {
+    color: var(--accent-ink);
+  }
 }
 
-// ---- small print ----
-.smallprint {
-  margin-top: 16px;
-  font-size: var(--t-small);
+.odds {
+  margin: 0;
+  font-size: 17px;
+  color: var(--fg-dim);
+  line-height: 1.35;
+
+  strong {
+    display: block;
+    font-size: 30px;
+    color: var(--fg);
+    font-weight: 500;
+  }
+}
+
+// The d20, face by face, coloured by the band each face lands in.
+.die {
+  margin: 12px 0 4px;
+}
+
+.faces,
+.scale {
+  display: grid;
+  gap: 2px;
+}
+
+.faces i {
+  height: 22px;
+  border-radius: 2px;
+}
+
+.scale {
+  margin-top: 3px;
+  font-size: 14px;
   color: var(--fg-faint);
-  max-width: 70ch;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
 
-  p {
-    margin: 0 0 6px;
-  }
-
-  code {
-    font-size: 0.95em;
+  span {
+    overflow: visible;
+    white-space: nowrap;
   }
 }
 
-.open {
-  margin: 6px 0 0;
-  padding-left: 18px;
+// Band tones, shared by the die, the band swatches.
+.top {
+  background: var(--ok);
+}
+
+.part {
+  background: var(--accent);
+}
+
+.part-low {
+  background: color-mix(in srgb, var(--accent) 55%, var(--surface-2));
+}
+
+.hold {
+  background: color-mix(in srgb, var(--fg-faint) 55%, var(--surface-2));
+}
+
+.fail {
+  background: var(--bad);
+}
+
+.bands {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 16px;
 
   li {
-    margin: 3px 0;
+    display: grid;
+    grid-template-columns: 14px 5.2ch minmax(0, 1fr) 4.6ch;
+    gap: 8px;
+    align-items: center;
+    padding: 3px 0;
+    color: var(--fg-dim);
+    background: none;
+
+    &.top .o {
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    &.floor .d,
+    &.floor .o {
+      color: var(--bad);
+    }
+  }
+
+  i {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+  }
+
+  .d {
+    text-align: right;
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .p {
+    text-align: right;
+    color: var(--fg);
+  }
+}
+
+.adv {
+  font-size: 14px;
+  color: var(--fg-dim);
+  margin: 6px 0 0;
+}
+
+// The sum: reason, dotted leader, the power if there is one, the number.
+.sum {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+
+  h4 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--fg-dim);
+    margin: 0 0 6px;
+  }
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(10px, 1fr) auto 3.2ch;
+  gap: 0 8px;
+  align-items: baseline;
+  margin: 0;
+  padding: 3px 0;
+  font-size: 16px;
+
+  .l {
+    color: var(--fg);
+    min-width: 0;
+  }
+
+  .lead {
+    border-bottom: 1px dotted var(--line-strong);
+    position: relative;
+    top: -0.3em;
+  }
+
+  .f {
+    color: var(--fg-dim);
+    font-size: 15px;
+  }
+
+  .v {
+    text-align: right;
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  &.sub .l {
+    padding-left: 16px;
+  }
+
+  // A favour: struck at what it would have cost, nothing beside it, and who to thank.
+  &.waived {
+    .l {
+      color: var(--fg-dim);
+    }
+
+    strong {
+      font-weight: 500;
+      color: var(--ok);
+    }
+
+    s {
+      color: var(--fg-dim);
+    }
+
+    .v {
+      color: var(--ok);
+    }
+  }
+
+  &.total {
+    border-top: 1.5px solid var(--fg-dim);
+    margin-top: 6px;
+    padding-top: 6px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+  }
+}
+
+.note {
+  font-size: 15px;
+  color: var(--warn);
+  margin: 10px 0 0;
+}
+
+// ---- the phone's dock: the DCs in view while the order is edited ----
+.dock {
+  display: none;
+
+  @media (max-width: 699px) {
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  button {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--fg);
+    cursor: pointer;
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 22px;
+  }
+
+  span {
+    color: var(--fg-dim);
+    font-size: 14px;
   }
 }
 
 // ---- states ----
 .plate {
+  margin-top: 24px;
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
 
   &.error {
     border-left: 3px solid var(--bad);
@@ -682,7 +1016,7 @@ main .wrap {
 
   strong {
     font-family: var(--font-display);
-    font-size: var(--t-h3);
+    font-size: 20px;
   }
 
   p {
@@ -692,7 +1026,6 @@ main .wrap {
 }
 
 .skel {
-  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -704,9 +1037,17 @@ main .wrap {
   border-radius: 2px;
   background: var(--line-soft);
 
-  &.w90 { width: 90%; }
-  &.w70 { width: 70%; }
-  &.w40 { width: 40%; }
+  &.w90 {
+    width: 90%;
+  }
+
+  &.w70 {
+    width: 70%;
+  }
+
+  &.w40 {
+    width: 40%;
+  }
 }
 
 .sr-only {

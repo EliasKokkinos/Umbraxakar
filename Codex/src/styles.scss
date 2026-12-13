@@ -64,6 +64,12 @@
 
   --accent: #7a5a19;
   --accent-soft: #ebe1c6;
+  // Text on --accent-soft (a selected control), and text on a solid brass button.
+  --accent-ink: #5c430f;
+  --on-accent: #fbfbf9;
+  // The boundary of a control: 3:1 or better against both surfaces (WCAG 1.4.11).
+  // --line is a hairline for ruling things off and is not enough to outline an input.
+  --line-strong: #80858c;
 
   --shadow: 0 1px 2px rgb(24 27 33 / 7%);
   --shadow-lift: 0 1px 2px rgb(24 27 33 / 8%), 0 14px 32px rgb(24 27 33 / 14%);
@@ -112,6 +118,9 @@
 
   --accent: #c9a55a; // brass
   --accent-soft: #312a18;
+  --accent-ink: #e2c27c;
+  --on-accent: #1b2030;
+  --line-strong: #737d98;
 
   --shadow: 0 1px 0 rgb(0 0 0 / 30%);
   --shadow-lift: 0 1px 0 rgb(0 0 0 / 30%), 0 16px 36px rgb(0 0 0 / 50%);
