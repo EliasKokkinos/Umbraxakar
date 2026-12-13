@@ -3,10 +3,17 @@
 //
 //   Local launcher:  node tools/serve.mjs 4200            (browser storage, as before)
 //   Umbrel (Docker): APP_DIR=/app/browser DATA_DIR=/data HOST=0.0.0.0 PORT=7400 node serve.mjs
+//
+// Cloudflare Access (cf-access.mjs): with CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD both set,
+// every request but /api/health is checked first. A request that carries an Access token, or
+// that names the public domain (PUBLIC_DOMAIN, default umbraxakar.com), needs a valid token
+// for this app, or it gets 403. On the LAN and the tailnet a request without a token still
+// passes, unless ALLOW_LAN=false. Without the two variables nothing changes.
 import { createServer } from 'node:http';
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { accessGateFromEnv, describeGate, refuse } from './cf-access.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -167,13 +174,16 @@ async function isFile(path) {
   }
 }
 
-export function createApp({ appDir, dataDir = null }) {
+/** `access`, when given, is the Cloudflare Access gate from cf-access.mjs. */
+export function createApp({ appDir, dataDir = null, access = null }) {
   const root = resolve(appDir);
   const store = dataDir ? dataStore(resolve(dataDir)) : null;
 
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://local');
+
+      if (access && url.pathname !== '/api/health' && !(await access.check(req)).allow) return refuse(res);
 
       if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
         // Without a data directory there is no API: the app falls back to browser storage.
@@ -208,7 +218,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.argv[2] ?? process.env.PORT ?? 4200);
   const host = process.env.HOST ?? '127.0.0.1';
 
-  const server = createApp({ appDir, dataDir });
+  const access = accessGateFromEnv(process.env);
+  const server = createApp({ appDir, dataDir, access });
   server.on('error', (e) => {
     if (e.code === 'EADDRINUSE') {
       console.log(`Port ${port} is already in use: the Chaos Engine may already be running.`);
@@ -219,6 +230,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   server.listen(port, host, () => {
     console.log(`The Chaos Engine is running at http://localhost:${port}/dm`);
     console.log(dataDir ? `Game data is kept in ${resolve(dataDir)}` : 'Game data is kept in the browser.');
+    console.log(describeGate(access));
     console.log('Close this window to stop it.');
   });
 }

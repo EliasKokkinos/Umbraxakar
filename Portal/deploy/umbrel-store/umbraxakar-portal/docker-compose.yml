@@ -1,0 +1,25 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: umbraxakar-portal_server_1
+      APP_PORT: 7404
+      # No Umbrel login in front. Cloudflare Access is the login: the Portal answers 403 to
+      # every page that does not carry a valid Access token, on any address. Umbrel's own
+      # login would only put a second sign-in behind Cloudflare's.
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    # Built on the dev PC and loaded into this box's own registry by the deploy script.
+    # It has to come from a registry: umbreld pulls every image in this file on install
+    # and on update, so a `docker load`ed image is not enough. The registry listens on
+    # loopback only.
+    image: localhost:5000/portal:latest
+    restart: on-failure
+    environment:
+      - DATA_DIR=/data
+    volumes:
+      # config.json and cf-api-token, written there by the DM over ssh. NEVER put the token,
+      # or any other secret, in this file: this repository is public.
+      - ${APP_DATA_DIR}/data:/data

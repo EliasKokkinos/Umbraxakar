@@ -1,6 +1,8 @@
 // node --test tools/serve.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { request } from 'node:http';
 import { mkdtemp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -14,6 +16,7 @@ import {
   sniffImage,
   startServer,
 } from './serve.mjs';
+import { accessGateFromEnv } from './cf-access.mjs';
 
 async function fixture() {
   const dir = await mkdtemp(join(tmpdir(), 'chaos-maps-'));
@@ -267,4 +270,99 @@ test('the DM key is generated once and then kept', async () => {
   const second = await resolveDmKey(dir, '');
   assert.equal(second.key, first.key);
   assert.deepEqual(await resolveDmKey(dir, '  from-env  '), { key: 'from-env', from: 'env' });
+});
+
+// ---- Cloudflare Access ----
+
+const TEAM = 'umbraxakar-test.cloudflareaccess.com';
+const AUD = 'maps-aud-0123456789abcdef';
+const ACCESS_ENV = { CF_ACCESS_TEAM_DOMAIN: TEAM, CF_ACCESS_AUD: AUD };
+const signingKey = (() => {
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  return { privateKey, jwk: { ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256' } };
+})();
+const jwks = async () => ({ keys: [signingKey.jwk] });
+
+function accessToken(claims = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  const part = (v) => Buffer.from(JSON.stringify(v)).toString('base64url');
+  const head = part({ alg: 'RS256', kid: 'k1', typ: 'JWT' });
+  const body = part({ aud: [AUD], iss: `https://${TEAM}`, email: 'dm@example.com', exp: now + 600, nbf: now, iat: now, ...claims });
+  return `${head}.${body}.${sign('RSA-SHA256', Buffer.from(`${head}.${body}`), signingKey.privateKey).toString('base64url')}`;
+}
+
+/** A GET with the Host and token of our choosing (fetch will not send a chosen Host). */
+function hit(base, path, { host, token, headers = {} } = {}) {
+  return new Promise((done, fail) => {
+    const h = { ...headers };
+    if (host) h.host = host;
+    if (token) h['cf-access-jwt-assertion'] = token;
+    const req = request(base + path, { headers: h }, (res) => {
+      res.resume();
+      res.on('end', () => done(res.statusCode));
+    });
+    req.on('error', fail);
+    req.end();
+  });
+}
+
+async function accessServer(t, env = ACCESS_ENV) {
+  const app = await fixture();
+  const dir = await mkdtemp(join(tmpdir(), 'chaos-maps-access-'));
+  const access = accessGateFromEnv(env, { fetchJwks: jwks });
+  const server = await startServer({ appDir: app, host: '127.0.0.1', port: 0, data: { dir, key: KEY }, access });
+  t.after(() => server.close());
+  return `http://127.0.0.1:${server.address().port}`;
+}
+
+test('access: off unless both CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD are set', async (t) => {
+  assert.equal(accessGateFromEnv({}), null);
+  assert.equal(accessGateFromEnv({ CF_ACCESS_TEAM_DOMAIN: TEAM }), null);
+  assert.equal(accessGateFromEnv({ CF_ACCESS_AUD: AUD }), null);
+  // Off: the public host without a token is served as before.
+  const base = await accessServer(t, {});
+  assert.equal(await hit(base, '/control', { host: 'maps.umbraxakar.com' }), 200);
+});
+
+test('access: a valid token for this app passes, on the public host and on the LAN', async (t) => {
+  const base = await accessServer(t);
+  assert.equal(await hit(base, '/control', { host: 'maps.umbraxakar.com', token: accessToken() }), 200);
+  assert.equal(await hit(base, '/present', { host: 'umbrel.local:7401', token: accessToken() }), 200);
+  // The DM key is still needed on top of Access.
+  assert.equal(await hit(base, '/api/auth', { host: 'maps.umbraxakar.com', token: accessToken() }), 401);
+  assert.equal(await hit(base, '/api/auth', { host: 'maps.umbraxakar.com', token: accessToken(), headers: { [KEY_HEADER]: KEY } }), 204);
+});
+
+test('access: an invalid token is refused wherever it is sent', async (t) => {
+  const base = await accessServer(t);
+  for (const token of ['junk', accessToken({ aud: ['engine-aud'] }), accessToken({ exp: 1 }), accessToken({ iss: 'https://other.cloudflareaccess.com' })]) {
+    assert.equal(await hit(base, '/control', { host: 'maps.umbraxakar.com', token }), 403);
+    assert.equal(await hit(base, '/control', { host: 'umbrel.local:7401', token }), 403);
+  }
+});
+
+test('access: the public host without a token is refused, routes, assets and API alike', async (t) => {
+  const base = await accessServer(t);
+  for (const path of ['/', '/control', '/main-ABCD1234.js', '/api/data/sessions', '/api/auth']) {
+    assert.equal(await hit(base, path, { host: 'maps.umbraxakar.com' }), 403, path);
+  }
+  assert.equal(await hit(base, '/control', { host: 'umbraxakar.com' }), 403);
+  assert.equal(await hit(base, '/control', { host: 'umbrel.local', headers: { 'x-forwarded-host': 'maps.umbraxakar.com' } }), 403);
+});
+
+test('access: the LAN without a token passes, unless ALLOW_LAN=false', async (t) => {
+  const base = await accessServer(t);
+  for (const host of ['umbrel.local:7401', '192.168.1.20:7401', '100.78.163.65:7401', 'localhost:7401']) {
+    assert.equal(await hit(base, '/control', { host }), 200, host);
+  }
+  assert.equal(await hit(base, '/control', { host: 'example.org' }), 403);
+  const strict = await accessServer(t, { ...ACCESS_ENV, ALLOW_LAN: 'false' });
+  assert.equal(await hit(strict, '/control', { host: 'umbrel.local:7401' }), 403);
+  assert.equal(await hit(strict, '/control', { host: 'umbrel.local:7401', token: accessToken() }), 200);
+});
+
+test('access: the health check stays open', async (t) => {
+  const base = await accessServer(t, { ...ACCESS_ENV, ALLOW_LAN: 'false' });
+  assert.equal(await hit(base, '/api/health', { host: 'maps.umbraxakar.com' }), 200);
+  assert.equal(await hit(base, '/api/health', { host: 'umbrel.local:7401' }), 200);
 });

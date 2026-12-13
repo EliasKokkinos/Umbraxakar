@@ -43,6 +43,7 @@ The Codex is an **Umbrel app**: id `umbraxakar-codex`, port **7402**, installed 
 - **A cross-check error stops the deploy**, because `build:data` exits non-zero. That is the gate working: fix the dossier, not the script.
 - `tools/serve.mjs` is the static server in the image, copied from Chaos Maps. Its tests are `tools/serve.check.mjs` (`npm run test:serve`, Node's own runner). The file is deliberately not named `*.test.*`, which Vitest would pick up and fail on.
 - The container is stateless: no volume, nothing to back up.
+- **Cloudflare Access.** The Codex is also published at `codex.umbraxakar.com` through a Cloudflare Tunnel behind Cloudflare Access (`Portal/README.md`). `tools/serve.mjs` checks the token itself as well, with `tools/cf-access.mjs`, a byte-identical copy of the Portal's verifier (the Dockerfile and `.dockerignore` must ship it). **The LAN policy:** off unless `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are both set. With them, a request carrying a `Cf-Access-Jwt-Assertion` header, or naming `umbraxakar.com` or a name under it (`PUBLIC_DOMAIN`), needs a valid token for the Codex's AUD or gets 403; a request without a token on a home or tailnet address (`umbrel.local`, the box's IP, the Tailscale IP, `localhost`) still passes unless `ALLOW_LAN=false`; any other address without one is refused; `/api/health` is always open. Access does not change what the image holds: it is still the player edition, always.
 
 ### Layout
 `src/app/dossier/` is the **pure parser**. **Nothing in it may import Angular.**

@@ -23,11 +23,19 @@
 // generated into DATA_DIR/dm-key on first run. The TV never needs it.
 //
 // Map files are never stored here. They stay on the DM's disk.
+//
+// Cloudflare Access (cf-access.mjs): with CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD both set,
+// every request but /api/health is checked before anything else, the DM key included. A
+// request that carries an Access token, or that names the public domain (PUBLIC_DOMAIN,
+// default umbraxakar.com), needs a valid token for this app, or it gets 403. On the LAN and
+// the tailnet a request without a token still passes, unless ALLOW_LAN=false. Without the
+// two variables nothing changes.
 import { createServer } from 'node:http';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { accessGateFromEnv, describeGate, refuse } from './cf-access.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -265,14 +273,23 @@ async function handleApi(req, res, path, data) {
 /**
  * `options.data`, when given, is `{ dir, key }` and turns on the data API. Without it the
  * server is static and every data route answers 404.
+ *
+ * `options.access`, when given, is the Cloudflare Access gate from cf-access.mjs. Every
+ * request but the health check has to pass it first.
  */
 export function createApp(appDir, options = {}) {
   const indexPath = join(resolve(appDir), 'index.html');
   const data = options.data ? { dir: resolve(options.data.dir), key: options.data.key } : null;
+  const access = options.access ?? null;
 
   return async function handle(req, res) {
     const url = req.url ?? '/';
     const path = url.split('?')[0];
+
+    if (access && path !== '/api/health' && !(await access.check(req)).allow) {
+      refuse(res);
+      return;
+    }
 
     if (path === '/api' || path.startsWith('/api/')) {
       try {
@@ -335,8 +352,8 @@ export function createApp(appDir, options = {}) {
   };
 }
 
-export function startServer({ appDir, host, port, data }) {
-  const app = createApp(appDir, { data });
+export function startServer({ appDir, host, port, data, access }) {
+  const app = createApp(appDir, { data, access });
   const server = createServer((req, res) => {
     app(req, res).catch(() => {
       if (!res.headersSent) res.writeHead(500);
@@ -359,7 +376,9 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     data = { dir: dataDir, key };
     console.log(`Keeping data in ${resolve(dataDir)}. DM key: ${from === 'env' ? 'from DM_KEY' : `in ${from}`}`);
   }
-  const server = await startServer({ appDir, host, port, data });
+  const access = accessGateFromEnv(process.env);
+  console.log(describeGate(access));
+  const server = await startServer({ appDir, host, port, data, access });
   const shown = host === '0.0.0.0' ? 'localhost' : host;
   console.log(`Chaos Maps on http://${shown}:${port}/control  (TV: /present)`);
   for (const signal of ['SIGINT', 'SIGTERM']) {

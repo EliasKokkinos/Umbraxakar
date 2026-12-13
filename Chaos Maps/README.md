@@ -139,6 +139,25 @@ own compose files. The container is **stateless** — unlike the Engine there is
 `DATA_DIR` and no volume, because every grid preset lives in the browser. There is nothing
 on the Umbrel to back up.
 
+### Cloudflare Access: the LAN policy
+
+Chaos Maps is also published at `maps.umbraxakar.com` through a Cloudflare Tunnel, behind
+Cloudflare Access (`Portal/README.md` explains the arrangement). The server checks the Access
+token itself as well, in `tools/cf-access.mjs`, a copy of the Portal's verifier.
+
+The check is **off** unless both `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are set. With them:
+
+- A request that carries a `Cf-Access-Jwt-Assertion` header must carry a valid token for this
+  app's AUD tag, or it gets 403.
+- A request for `umbraxakar.com` or any name under it (`PUBLIC_DOMAIN`) without a token gets 403.
+- **The LAN policy:** a request without a token on a home or tailnet address (`umbrel.local`,
+  the box's IP, the Tailscale IP, `localhost`, a `*.ts.net` name) still passes, exactly as
+  before, unless `ALLOW_LAN=false`. Any other address without a token is refused.
+- `/api/health` is always open.
+
+The DM key is unchanged and still needed on top. The compose change is listed in
+`Portal/deploy/STORE-CHANGES.md`.
+
 ### Why there is a registry
 
 umbreld pulls every `image:` in an app's compose on install and on update, through the

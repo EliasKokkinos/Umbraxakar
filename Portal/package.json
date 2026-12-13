@@ -1,0 +1,14 @@
+{
+  "name": "umbraxakar-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The front door at umbraxakar.com: the apps a signed-in user may open, decided by Cloudflare Access.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/main.mjs",
+    "dev": "node -e \"process.env.PORTAL_DEV = '1'; import('./server/main.mjs')\"",
+    "test": "node --test \"server/*.test.mjs\""
+  }
+}

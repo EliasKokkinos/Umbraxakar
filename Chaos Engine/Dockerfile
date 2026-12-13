@@ -4,7 +4,7 @@ FROM node:24-alpine
 
 WORKDIR /app
 COPY dist/chaos-engine/browser ./browser
-COPY tools/serve.mjs ./serve.mjs
+COPY tools/serve.mjs tools/cf-access.mjs ./
 
 ENV APP_DIR=/app/browser \
     DATA_DIR=/data \

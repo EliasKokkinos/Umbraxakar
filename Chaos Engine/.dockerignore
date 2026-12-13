@@ -2,3 +2,4 @@
 *
 !dist/chaos-engine/browser/**
 !tools/serve.mjs
+!tools/cf-access.mjs

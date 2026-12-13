@@ -2,3 +2,4 @@
 *
 !dist/codex/browser/**
 !tools/serve.mjs
+!tools/cf-access.mjs

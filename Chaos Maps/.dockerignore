@@ -2,3 +2,4 @@
 *
 !dist/chaos-maps/browser/**
 !tools/serve.mjs
+!tools/cf-access.mjs

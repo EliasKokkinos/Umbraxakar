@@ -1,0 +1,2 @@
+# The local data folder: config.json and cf-api-token when running outside Docker.
+/.data/

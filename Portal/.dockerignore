@@ -1,0 +1,11 @@
+# Only the server and its public files go into the image. No tests, no local data.
+*
+!server/app.mjs
+!server/cf-access.mjs
+!server/cloudflare-api.mjs
+!server/config.mjs
+!server/dev.mjs
+!server/main.mjs
+!server/policy.mjs
+!server/render.mjs
+!public/**

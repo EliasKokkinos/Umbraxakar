@@ -1,0 +1,35 @@
+manifestVersion: 1.1
+id: umbraxakar-portal
+category: networking
+name: Portal
+version: "1.0.0"
+tagline: The front door to the campaign's apps
+description: >-
+  The page at umbraxakar.com. It greets whoever signed in through Cloudflare Access
+  and shows a tile for each app that person may open: the Chaos Engine, Chaos
+  Maps, the Codex, Olympus, or only some of them.
+
+
+  Which apps a person may open is decided by Cloudflare Access itself. The Portal
+  reads the Access applications, their policies and the Access groups through the
+  Cloudflare API, and renders on the server only the tiles that person's email
+  passes. An app they may not open is not hidden in the page: it is not in it.
+
+
+  It needs two files in its data folder before it shows anything: config.json and
+  cf-api-token. See the Portal's README for how to write them. Opened directly on
+  the home network it answers 403, by design: every page needs a Cloudflare Access
+  token.
+developer: Book of the Fallen
+website: https://github.com/EliasKokkinos/umbraxakar-umbrel-apps
+repo: https://github.com/EliasKokkinos/Umbraxakar
+support: https://github.com/EliasKokkinos/umbraxakar-umbrel-apps/issues
+port: 7404
+gallery: []
+icon: https://raw.githubusercontent.com/EliasKokkinos/umbraxakar-umbrel-apps/main/umbraxakar-portal/icon.svg
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+torOnly: false
+releaseNotes: ""
+submitter: Book of the Fallen

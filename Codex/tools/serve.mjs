@@ -6,10 +6,17 @@
 // Purely static, like the Chaos Maps server it was taken from. The Codex is generated
 // from the archive at build time and the Forge records nothing, so the image holds the
 // whole app and there is nothing on the Umbrel's disk to back up.
+//
+// Cloudflare Access (cf-access.mjs): with CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD both set,
+// every request but /api/health is checked first. A request that carries an Access token, or
+// that names the public domain (PUBLIC_DOMAIN, default umbraxakar.com), needs a valid token
+// for this app, or it gets 403. On the LAN and the tailnet a request without a token still
+// passes, unless ALLOW_LAN=false. Without the two variables nothing changes.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { accessGateFromEnv, describeGate, refuse } from './cf-access.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -52,11 +59,18 @@ export function looksLikeAsset(urlPath) {
   return extname(urlPath.split('?')[0]) !== '';
 }
 
-export function createApp(appDir) {
+/** `options.access`, when given, is the Cloudflare Access gate from cf-access.mjs. */
+export function createApp(appDir, options = {}) {
   const indexPath = join(resolve(appDir), 'index.html');
+  const access = options.access ?? null;
 
   return async function handle(req, res) {
     const url = req.url ?? '/';
+
+    if (access && url.split('?')[0] !== '/api/health' && !(await access.check(req)).allow) {
+      refuse(res);
+      return;
+    }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { allow: 'GET, HEAD' }).end();
@@ -116,9 +130,10 @@ export function createApp(appDir) {
   };
 }
 
-export function startServer({ appDir, host, port }) {
+export function startServer({ appDir, host, port, access }) {
+  const app = createApp(appDir, { access });
   const server = createServer((req, res) => {
-    createApp(appDir)(req, res).catch(() => {
+    app(req, res).catch(() => {
       if (!res.headersSent) res.writeHead(500);
       res.end('Server error');
     });
@@ -131,7 +146,9 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   const port = Number(process.argv[2] ?? process.env['PORT'] ?? 7402);
   const host = process.env['HOST'] ?? '127.0.0.1';
   const appDir = process.env['APP_DIR'] ?? resolve('dist/codex/browser');
-  const server = await startServer({ appDir, host, port });
+  const access = accessGateFromEnv(process.env);
+  console.log(describeGate(access));
+  const server = await startServer({ appDir, host, port, access });
   const shown = host === '0.0.0.0' ? 'localhost' : host;
   console.log(`The Codex on http://${shown}:${port}/  (the Forge: /forge)`);
   for (const signal of ['SIGINT', 'SIGTERM']) {
