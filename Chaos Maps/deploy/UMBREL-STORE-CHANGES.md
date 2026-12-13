@@ -48,7 +48,7 @@ writes a random key to `/data/dm-key`, which is this file on the box:
 ~/umbrel/app-data/umbraxakar-chaos-maps/data/dm-key
 ```
 
-Read it once with `ssh umbrel@umbrel.local cat ~/umbrel/app-data/umbraxakar-chaos-maps/data/dm-key`
+Read it once with `ssh umbrel@umbrel.local 'cat ~/umbrel/app-data/umbraxakar-chaos-maps/data/dm-key'`. Keep the quotes: without them the PC's own shell expands `~` before ssh sends it
 and enter it in the app. It survives updates, because it lives in the volume.
 
 **Never put a literal `DM_KEY` in this compose file.** The store repo is public on GitHub.
@@ -93,8 +93,11 @@ volume lands in the right folder. Two steps, in order:
    environment come from there.
 2. Run `Deploy to Umbrel.bat` as usual.
 
-The container runs as the `node` user (uid 1000), which matches the `umbrel` user that owns
-`app-data`, so the volume is writable without a `chown`.
+The container runs as the `node` user (uid 1000), which matches the `umbrel` user. **The store
+app must ship `data/.gitkeep`** so umbreld creates `data/` owned by `umbrel`. Without it Docker
+creates the bind-mount folder as root, the app cannot write `dm-key`, and the container
+restart-loops with `EACCES`. That happened on the first 1.1.0 install and was fixed by removing
+the empty root-owned folder and recreating it as `umbrel`.
 
 ## 5. Moving today's grids across
 
