@@ -4,7 +4,7 @@
 		<name>Umbraxakar</name>
 		<description>Book of the Fallen</description>
 		<author>Elias Kokkinos</author>
-		<update version="0.1.26"><!--THIS IS THE VERSION YOU WANT TO CHANGE-->
+		<update version="0.1.28"><!--THIS IS THE VERSION YOU WANT TO CHANGE-->
 			<file name="testing-nikos-cretan.index" url="https://raw.githubusercontent.com/EliasKokkinos/Umbraxakar/Nikos-the-Cretan/testing-nikos-cretan.index" />
 		</update>
 	</info>
@@ -18,5 +18,6 @@
 		<file name="rings.xml" url="https://raw.githubusercontent.com/EliasKokkinos/umbraxakar/Nikos-the-Cretan/core/rings.xml" />
 		<file name="scrolls.xml" url="https://raw.githubusercontent.com/EliasKokkinos/umbraxakar/Nikos-the-Cretan/core/scrolls.xml" />
 		<file name="misc-items.xml" url="https://raw.githubusercontent.com/EliasKokkinos/umbraxakar/Nikos-the-Cretan/core/misc-items.xml" />
+		<file name="rogue-mistborn.xml" url="https://raw.githubusercontent.com/EliasKokkinos/umbraxakar/Nikos-the-Cretan/core/rogue-mistborn.xml" />
 	</files>
 </index>

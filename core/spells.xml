@@ -5,7 +5,7 @@
 		<description>
 		Contains Custom Spells created specifically for the campaign &quot;Book of the Fallen&quot;.
 		</description>
-		<update version="1.0.3">
+		<update version="1.1.0">
 			<file name="botf-custom-spells.xml" url="https://raw.githubusercontent.com/EliasKokkinos/umbraxakar/master/core/spells.xml"/>
 		</update>
 	</info>
@@ -82,11 +82,11 @@
 			<p class="indent"><b><i>Coinshot. </i></b>Replace one or more Attacks with coinshot, where you can hurl a number of coins, or other similarly shaped metal, 
 			equal to your intelligence modifier (minimum of 1) towards an enemy at a distance of up to 60 feet causing 1d12 piercing damage for each coin. </p>
 			<p class="indent"><b><i>Metallic Hail. </i></b>As an Action direct a hail of metallic shards (usually coins) at a point of at least 20 feet away from you, 
-			to a max of 60 feet. Each creature in a 5-foot-radius sphere centered on that point, OR in the path of the shards/coins, must make a Dexterity saving throw
-			 equal to your Character Level + Proficiency Bonus. A target takes 4d12 piercing damage on a failed save, or half as much damage on a successful one. 
+			to a max of 60 feet. Each creature in a 5-foot-radius sphere centered on that point, OR in the path of the shards/coins, must make a Dexterity saving throw against your Allomancy save DC. A target takes 4d12 piercing damage on a failed save, or half as much damage on a successful one. 
 			 The coins/shards land at that sphere and can be used in subsequent turns by Allomancers. </p>
 			<p class="indent"><b><i>Metal Haze. </i></b>As a Bonus Action push metallic dust into the eyes of a creature withing 10 feet. The creature must succeed on a 
-			constitution saving throw equal to your Character Level + Proficiency Bonus or be blinded. The creature can repeat the saving throw at the end of their round.</p>
+			constitution saving throw against your Allomancy save DC or be blinded. The creature can repeat the saving throw at the end of their round.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
 		</description>
 		<setters>
 			<set name="keywords"></set>
@@ -107,19 +107,12 @@
 	<element name="Allomancy: Iron" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYIRON">
 		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
 		<description>
-			<p class="flavor">You have the ability to burn Iron.<b><i>This spell is only available to Mistborn. </i></b></p>
-			<p>Lurchers have the ability to burn Iron, which allows them to Pull on nearby metals. 
-			The Lurchers abilities mirror that of Coinshots with the caveat that the metal must originate in a location away from them, in order to pull it. 
-			Throwing metal shards to a distance of 10 feet from them is a free action, and to a distance between 10 and 60 feet requires a bonus action. (can be done once per turn). </p>
-			<p class="indent"><b><i>Pulling. </i></b>You can pull the equivalent to your weight practically 40 feet.</p>
-			<p class="indent"><b><i>Coinshot. </i></b>Replace one or more Attacks with coinshot, where you can Pull a number of coins, or other similarly shaped metal, 
-			equal to your intelligence modifier (minimum of 1) towards an enemy at a distance of up to 60 feet causing 1d12 piercing damage for each coin.  </p>
-			<p class="indent"><b><i>Metallic Hail. </i></b>As an Action direct a hail of metallic shards (usually coins) at a point of at least 20 feet away from the target, 
-			to a max of 60 feet. Each creature in a 5-foot-radius sphere centered on that point, OR in the path of the shards/coins, must make a Dexterity saving throw equal 
-			to your Character Level + Proficiency Bonus. A target takes 4d12 piercing damage on a failed save, or half as much damage on a successful one. The coins/shards 
-			land at that sphere and can be used in subsequent turns by Allomancers.</p>
-			<p class="indent"><b><i>Metal Haze. </i></b>As a Bonus Action push metallic dust into the eyes of a creature withing 10 feet. The creature must succeed on a constitution 
-			saving throw equal to your Character Level + Proficiency Bonus or be blinded. The creature can repeat the saving throw at the end of their round.</p>
+			<p class="flavor">You have the ability to burn Iron. <b><i>This spell is only available to Mistborn.</i></b></p>
+			<p>Lurchers burn iron to Pull on nearby metal. Where a Coinshot throws metal away, a Lurcher brings it in: the blade, the armour and the man inside it, the arrow in flight, the coins a Coinshot has already spent. A Pull needs an anchor that is not on you: dropping or tossing a piece of metal within 10 feet of you is free, and throwing one 10 to 60 feet away is a bonus action, once per turn.</p>
+			<p class="indent"><b><i>Pulling. </i></b>You can pull the equivalent of your own weight up to 40 feet. Pull on something heavier or well anchored and you are the one who moves.</p>
+			<p class="indent"><b><i>Lurch. </i></b>Replace one of your attacks: choose a creature you can see within 60 feet that is Large or smaller and wears metal armour or carries a metal weapon. It must succeed on a Strength saving throw against your Allomancy save DC or be pulled up to 30 feet in a straight line towards you. If it ends within your reach, you have advantage on the next melee attack you make against it before the end of your turn. A flying or climbing creature that fails is pulled to the ground instead and takes falling damage as normal.</p>
+			<p class="indent"><b><i>Hobble. </i></b>As a bonus action, haul down on the armour of a creature you can see within 30 feet that wears metal armour. It must succeed on a Strength saving throw against your Allomancy save DC or, until the end of its next turn, its speed is 0 and it has disadvantage on Dexterity saving throws. You must keep burning iron for the effect to last.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
 		</description>
 		<setters>
 			<set name="keywords"></set>
@@ -148,18 +141,17 @@
 			You can safely land if you can reduce your falling rate with only one metal burning.</p>
 			<p class="indent"><b><i>Metal Savant. </i></b>
 			<ul>
-				<li>Disarm: As a Bonus Action, by both tugging and pushing on a metal item in the hands of a creature you can attempt to dislodge it from their grasp. The creature must must make a Strength saving throw 
-				equal to your Character Level + Proficiency Bonus or the item flies 10 feet either towards, or away from you.</li>
+				<li>Disarm: As a Bonus Action, by both tugging and pushing on a metal item in the hands of a creature you can attempt to dislodge it from their grasp. The creature must make a Strength saving throw against your Allomancy save DC or the item flies 10 feet either towards, or away from you.</li>
 				<li>Knockdown: As a Bonus Action, by both tugging and pushing on metal armor of a humanoid your size you can attempt to disrupt their balance and send them prone. 
-				The creature must must make a Strength saving throw equal to your Character Level + Proficiency Bonus or they fall prone.</li>			
+				The creature must make a Strength saving throw against your Allomancy save DC or they fall prone.</li>			
 			</ul>
 			</p>
 			<p class="indent"><b><i>Metallic Hail. </i></b>As an Action direct a hail of metallic shards (usually coins) at a point of at least 20 feet away from the target, 
-			to a max of 60 feet. Each creature in a 5-foot-radius sphere centered on that point, OR in the path of the shards/coins, must make a Dexterity saving throw equal 
-			to your Character Level + Proficiency Bonus. A target takes 4d12 piercing damage on a failed save, or half as much damage on a successful one. The coins/shards 
+			to a max of 60 feet. Each creature in a 5-foot-radius sphere centered on that point, OR in the path of the shards/coins, must make a Dexterity saving throw against your Allomancy save DC. A target takes 4d12 piercing damage on a failed save, or half as much damage on a successful one. The coins/shards 
 			land at that sphere and can be used in subsequent turns by Allomancers.</p>
 			<p class="indent"><b><i>Metal Haze. </i></b>As a Bonus Action push metallic dust into the eyes of a creature withing 10 feet. The creature must succeed on a constitution 
-			saving throw equal to your Character Level + Proficiency Bonus or be blinded. The creature can repeat the saving throw at the end of their round.</p>
+			saving throw against your Allomancy save DC or be blinded. The creature can repeat the saving throw at the end of their round.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
 		</description>
 		<setters>
 			<set name="keywords"></set>
@@ -180,6 +172,132 @@
 
 
 	<!--Start:: Custom Spells (Level 1) for Book of the fallen -->	
+	<element name="Allomancy: Tin" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYTIN">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Tin. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Tineyes burn tin to sharpen all five senses at once. It is cheap, and the metal most Mistborn burn most of the time. Starlight becomes enough to see by, a bowstring drawn behind you is loud, and scent becomes evidence.</p>
+			<p class="indent"><strong><em>Tineye.</em></strong> Add your proficiency bonus to Intelligence (Investigation), Wisdom (Perception) and Wisdom (Survival) checks, on top of any proficiency you already have. Dim light within 60 feet of you counts as bright light for you, mist, fog and smoke within 30 feet of you are only lightly obscured for you, and you have advantage on Wisdom (Perception) checks that rely on hearing or smell.</p>
+			<p class="indent"><strong><em>Flare.</em></strong> When you fail a saving throw against an effect that would make you unconscious or incapacitated, you can end the burn as a reaction to reroll the save. You must use the new roll.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> Tin sharpens pain too. While it burns, you have disadvantage on saving throws against being blinded or deafened.</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">1</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">self</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Tin</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Copper" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYCOPPER">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Copper. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Smokers burn copper to throw a cloud around themselves that swallows the pulses Allomancy gives off. It is the only reason a crew can burn metal in a city that hunts allomancers. Burn it first, out of habit.</p>
+			<p class="indent"><strong><em>Coppercloud.</em></strong> A cloud fills a 30-foot radius around you and moves with you. No creature can sense, through Allomancy (Allomancy: Bronze or similar), the metals that you or anyone else within the cloud is burning.</p>
+			<p class="indent"><strong><em>Guarded Mind.</em></strong> While copper burns, you are immune to Allomancy: Zinc and Allomancy: Brass, and you have advantage on Intelligence and Wisdom saving throws against effects that would read or alter your mind.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> Copper hides Allomancy, not you. Eyes, dogs and footprints still work, and a Seeker strong enough may hear through the cloud (see Allomancy: Bronze).</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">1</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">self (30-foot radius)</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Copper</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Bronze" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYBRONZE">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Bronze. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Seekers burn bronze to hear Allomancy as a rhythm in the air: that someone nearby is burning, roughly where, and which metal it is. It is the only reliable way to know another Mistborn is in the room.</p>
+			<p class="indent"><strong><em>Seeking.</em></strong> While bronze burns, you know the location of every creature within 120 feet of you that is burning a metal, and which metals it burns, even through walls.</p>
+			<p class="indent"><strong><em>Through the Cloud.</em></strong> A creature inside a coppercloud is hidden from you. As an action, you can try to hear through one cloud you know of within range: make an Intelligence check against the Allomancy save DC of the creature burning the copper (the DM sets it for a creature without one). On a success, the cloud no longer hides anything from you while this burn lasts.</p>
+			<p class="indent"><strong><em>Warren Pulses.</em></strong> Warren magic pulses too, more faintly. While bronze burns, you know when a creature within 120 feet of you casts a spell, and where it is.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> A careful opponent burns nothing until the moment they strike.</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">1</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">self (120 feet)</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Bronze</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Aluminum" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYALUMINUM">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Aluminum. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Aluminum Gnats burn aluminum to empty their own reserves in an instant, for nothing in return. As a burn it is worthless, and that is the joke in the name; the point is what it denies everyone else.</p>
+			<p class="indent"><strong><em>Dump.</em></strong> You can burn aluminum as a bonus action, or as a reaction when a creature touches you or when you fail a saving throw against an Allomancy effect. Every metal you are burning ends at once (pewter's debt still comes due), and every Allomancy effect on you ends. Until the start of your next turn, Allomancy: Chromium and Allomancy: Nicrosil have no effect on you, and Allomancy: Bronze reveals nothing about you. Burning aluminum does not spend a burn from your Allomantic Reserve.</p>
+			<p class="indent"><strong><em>Aluminum Gear.</em></strong> Aluminum cannot be pushed or pulled. An aluminum blade is invisible to iron and steel, and a creature wearing aluminum against its skull has advantage on saving throws against Allomancy: Zinc and Allomancy: Brass.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> Aluminum is rare and conspicuously expensive, and dumping your reserves leaves you with nothing burning.</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">1</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action or 1 reaction</set>
+			<set name="duration">Instantaneous</set>
+			<set name="range">self</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Aluminum</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Gold" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYGOLD">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Gold. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Augurs burn gold to see their own past: who they were, or who they would have been had they chosen differently. It stands in front of you, and it is not kind. Most Mistborn burn it once out of curiosity and never again.</p>
+			<p class="indent"><strong><em>Past Self.</em></strong> While gold burns, you have advantage on saving throws against effects that would alter your memories, your identity or your shape.</p>
+			<p class="indent"><strong><em>Checking for Tampering.</em></strong> Once per burn, you can name one event in your own life. The DM tells you truthfully whether your memory of it has been altered: not at all, in part, or entirely.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> Gold shows only your own past, never anyone else's. Alloyed with atium it becomes malatium, which shows another's; that metal has no rules yet and is the DM's call.</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">1</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">self</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Gold</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
 	<!--End:: Custom Spells (Level 1) for Book of the fallen -->
 
 
@@ -210,6 +328,261 @@
 			<set name="hasSomaticComponent">false</set>
 			<set name="hasMaterialComponent">true</set>
 			<set name="materialComponent">Bead of Pewter</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Zinc" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYZINC">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Zinc. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Rioters burn zinc to inflame an emotion a creature already feels. You cannot put a feeling into anyone; you can only take what is there and make it enormous. A mob is one emotion wearing many faces.</p>
+			<p class="indent"><strong><em>Riot.</em></strong> When you burn zinc, and as a bonus action on each of your later turns while it burns, choose up to 1d8 creatures you can see within 60 feet of you. Each must succeed on a Wisdom saving throw against your Allomancy save DC or be affected until the burn ends. Choose one for each creature:</p>
+			<ul>
+				<li><strong>Fury.</strong> On each of its turns it must use its action to attack the nearest creature other than you, moving towards it if it has to.</li>
+				<li><strong>Fear.</strong> It is frightened of a creature you choose that it can see.</li>
+				<li><strong>Pride or Grievance.</strong> It talks more than it means to: it has disadvantage on Charisma (Deception) and Wisdom (Insight) checks, and you have advantage on Charisma checks against it.</li>
+			</ul>
+			<p class="indent">An affected creature repeats the saving throw at the end of each of its turns, ending the effect on itself on a success. Fury and Pride count as charm effects, and Fear as a fear effect, for any immunity a creature has.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> No words and no mind-reading: you work in feelings and guesses, and a creature that feels nothing of the kind is simply unaffected. A creature burning copper is immune.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">60 feet</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Zinc</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Brass" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYBRASS">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Brass. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Soothers burn brass to damp emotions down. Suspicion cools, anger drains, grief flattens, and a guard simply stops caring that you are there. Damp every feeling but one, and a creature acts on what is left believing it was its own idea.</p>
+			<p class="indent"><strong><em>Soothe.</em></strong> When you burn brass, and as a bonus action on each of your later turns while it burns, choose up to 1d8 creatures you can see within 60 feet of you. Each must succeed on a Wisdom saving throw against your Allomancy save DC or be affected until the burn ends. Choose one for each creature:</p>
+			<ul>
+				<li><strong>Calm.</strong> It is indifferent to creatures you choose and cannot take hostile actions against them. This ends for it if any of those creatures harms it.</li>
+				<li><strong>Forgotten.</strong> It has disadvantage on Wisdom (Perception) and Wisdom (Insight) checks, and it pays you no mind unless you attack it or move within its reach.</li>
+				<li><strong>Steadied.</strong> On a willing creature, with no saving throw: it stops being charmed or frightened and has advantage on saving throws against both while the burn lasts.</li>
+			</ul>
+			<p class="indent">An affected creature repeats the saving throw at the end of each of its turns, ending the effect on itself on a success. Calm counts as a charm effect for any immunity a creature has.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> Heavy-handed Soothing feels wrong from the inside. When the effect ends, the creature remembers feeling strangely calm. A creature burning copper is immune.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">60 feet</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Brass</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Chromium" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYCHROMIUM">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Chromium. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Leechers burn chromium to strip another allomancer's reserves to nothing with a touch. Everything they swallowed is simply gone. It is how an allomancer is taken alive.</p>
+			<p class="indent"><strong><em>Leech.</em></strong> Once on each of your turns while chromium burns, when you hit a creature with a melee attack, or touch a creature that is willing, grappled by you or incapacitated, it must succeed on a Constitution saving throw against your Allomancy save DC. On a failure, every metal it is burning ends and its reserves are gone; it cannot burn again until it uses an action to swallow fresh metal.</p>
+			<p class="indent"><strong><em>Warren Leech.</em></strong> On a failed save, a creature that is concentrating on a spell also loses its concentration.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> You have to touch them, which means getting inside the reach of someone who may be burning pewter.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">touch</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Chromium</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Cadmium" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYCADMIUM">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Cadmium. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Pulsers burn cadmium to drop a bubble of slowed time around themselves. Inside, little passes; outside, the world races on. A Lerasium-born Pulser stands at the bubble's still centre while everything else in it drags.</p>
+			<p class="indent"><strong><em>The Bubble.</em></strong> A 10-foot-radius sphere centred on you appears where you stand. It does not move, and its effects apply to you only while you are inside it. Ranged attacks that cross its boundary in either direction have disadvantage, except your own.</p>
+			<p class="indent"><strong><em>Pulse.</em></strong> Each creature other than you that starts its turn inside the bubble must succeed on a Constitution saving throw against your Allomancy save DC or, until the start of its next turn, have its speed halved, take a &#8722;2 penalty to AC and Dexterity saving throws, lose its reaction, and take only an action or a bonus action on its turn, with no more than one attack.</p>
+			<p class="indent"><strong><em>Waiting Out.</em></strong> Outside combat, you can instead let the bubble hold everyone inside it, you included: for each minute that passes inside, 1 hour passes outside, to a maximum of 24 hours outside. A dying creature inside makes death saving throws only once per hour of outside time. To anyone outside, those within seem as still as statues.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> The bubble is fixed where you dropped it. Where a cadmium bubble and a bendalloy bubble overlap, neither has any effect.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">self (10-foot radius)</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Cadmium</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Bendalloy" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYBENDALLOY">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Bendalloy. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Sliders burn bendalloy to drop the opposite bubble: time hurries inside it. You get minutes while the room outside hangs nearly still. Plan, reload, bandage and reposition between one heartbeat and the next.</p>
+			<p class="indent"><strong><em>The Bubble.</em></strong> A 10-foot-radius sphere centred on you appears where you stand. It does not move, and its effects apply to a creature only while it is inside. Ranged attacks that cross its boundary in either direction have disadvantage, except your own.</p>
+			<p class="indent"><strong><em>Slide.</em></strong> You, and each ally inside the bubble at the start of its turn, gain one additional action on that turn. It can be used only to Attack (one weapon attack only; a Coinshot volley counts), Dash, Disengage, Hide or Use an Object.</p>
+			<p class="indent"><strong><em>Long Slide.</em></strong> Outside combat, you can instead stretch the burn: for each minute that passes outside, 1 hour passes inside, to a maximum of 8 hours inside. A short rest taken entirely inside costs one minute of the world's time.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> The bubble is fixed where you dropped it, and you eat, drink and tire at the inside rate. Where a bendalloy bubble and a cadmium bubble overlap, neither has any effect.</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">self (10-foot radius)</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Bendalloy</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Electrum" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYELECTRUM">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Electrum. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Oracles burn electrum to see their own immediate future: a shadow of themselves a few seconds ahead, doing what they are about to do. The real reason to carry it is atium; your own shadows muddy what a Seer reads off you.</p>
+			<p class="indent"><strong><em>Your Shadow.</em></strong> While electrum burns, you cannot be surprised, you have advantage on Dexterity saving throws, creatures gain no advantage on attack rolls against you from being unseen, and you ignore nonmagical difficult terrain. You see a trap, pit or fall a moment before your shadow meets it, and can stop moving before you trigger it.</p>
+			<p class="indent"><strong><em>Against Atium.</em></strong> A creature burning atium gains none of its benefits against you.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> Only ever your future, never anyone else's, and seeing a future tends to change it. The shadow is a suggestion, not a promise.</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">self</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Electrum</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Duralumin" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYDURALUMIN">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Duralumin. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Duralumin Gnats burn duralumin to dump another metal's whole reserve in a single instant: many times the normal effect, and then both are gone. Every use is a desperation play, and an enemy who knows will make you waste it.</p>
+			<p class="indent"><strong><em>Burst.</em></strong> Burn duralumin while another metal burns. That metal flares with the effect below, which happens at once, and then both burns end. Save DCs are your Allomancy save DC.</p>
+			<ul>
+				<li><strong>Steel or Iron.</strong> Choose one: hurl yourself up to 300 feet in a straight line off a metal anchor, without provoking opportunity attacks; or one creature within 60 feet wearing metal armour or holding metal makes a Strength saving throw, taking 6d10 bludgeoning damage, being flung 60 feet towards or away from you and knocked prone on a failure, or half damage and no movement on a success; or make one Coinshot volley in which each coin deals 3d12 instead of 1d12 (Sneak Attack applies as normal); or tear an unattended metal object of up to 2,000 pounds (a gate, a portcullis) loose and move it 60 feet.</li>
+				<li><strong>Pewter.</strong> Until the end of your next turn, your Strength and Dexterity increase by 10 (to a maximum of 30), you have resistance to all damage, and you escape any grapple or restraint. Pewter's debt then comes due at DC 25.</li>
+				<li><strong>Tin.</strong> Until the end of your turn, you know the location of every creature within 300 feet that is not invisible by magic, through walls up to 1 foot thick. You are then blinded and deafened until the end of your next turn.</li>
+				<li><strong>Zinc or Brass.</strong> Every creature of your choice within 120 feet, with no limit on number, makes the saving throw with disadvantage. With brass, a creature that fails is stripped of feeling and is incapacitated for 1 minute; with zinc, it suffers the effect you choose for 1 minute. Either way it repeats the save at the end of each of its turns, and brass ends for a creature if it is harmed.</li>
+				<li><strong>Copper.</strong> Until the end of your next turn, your coppercloud's radius is 300 feet.</li>
+				<li><strong>Bronze.</strong> You learn the direction, distance and metals of every creature burning a metal within 1 mile, through any coppercloud.</li>
+				<li><strong>Chromium.</strong> The next creature you leech this turn fails the save automatically.</li>
+				<li><strong>Cadmium or Bendalloy.</strong> Your bubble's radius becomes 60 feet until the end of your next turn.</li>
+				<li><strong>Electrum.</strong> You gain the benefits of Allomancy: Atium until the end of your next turn.</li>
+				<li><strong>Atium.</strong> Until the end of your next turn, every attack against you misses, you succeed on every Dexterity saving throw, and every attack you make hits and is a critical hit. Then you have nothing at all.</li>
+				<li><strong>Gold.</strong> Your past self speaks: ask the DM one question about your own life and receive a true answer.</li>
+			</ul>
+			<p class="indent"><strong><em>The Catch.</em></strong> Alone, duralumin does nothing. Afterwards you have no duralumin and no partner metal: you have bought a single action with your best option.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">Instantaneous</set>
+			<set name="range">self</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Duralumin</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Nicrosil" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYNICROSIL">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Nicrosil. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Nicrobursts burn nicrosil to blow another allomancer's burning metal all at once with a touch: duralumin, aimed at someone else. It spends their reserve, so it is their resource you are deciding to burn. Coordinate first.</p>
+			<p class="indent"><strong><em>Burst an Ally.</em></strong> While nicrosil burns, once on each of your turns you can touch a willing creature within 5 feet that is burning a metal (no action required). One metal it burns flares as if it had burned Allomancy: Duralumin with it: it gains that metal's Burst effect, using your Allomancy save DC, and then that metal's burn ends.</p>
+			<p class="indent"><strong><em>Burst an Enemy.</em></strong> When you hit a creature that is burning metal with a melee attack, it must succeed on a Constitution saving throw against your Allomancy save DC or every metal it burns flares uselessly and ends. If one of them was pewter, its debt comes due at once at DC 25.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> Touch range, and a friend who was not told first will not thank you.</p>
+			<p class="indent">(Your Allomancy save DC equals your character level + your proficiency bonus.)</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">touch</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Nicrosil</set>
+			<set name="isConcentration">false</set>
+			<set name="isRitual">false</set>
+		</setters>
+	</element>
+
+	<element name="Allomancy: Atium" type="Spell" source="Book of the Fallen" id="ID_BOTF_SPELL_ALLOMANCYATIUM">
+		<supports>Rogue, Ranger, Sorcerer, Wizard, Fighter</supports>
+		<description>
+			<p class="flavor">You have the ability to burn Atium. <strong><em>This spell is only available to Mistborn.</em></strong></p>
+			<p>Atium is the body of Ruin, and every fleck is a fragment of a god. A Seer who burns it sees every creature's next moments as a shadow running ahead of it, answers attacks before they are made, and does not miss. You can burn atium only when the DM places a bead of it in your hand.</p>
+			<p class="indent"><strong><em>Seer.</em></strong> While atium burns, attack rolls against you have disadvantage, you have advantage on attack rolls and Dexterity saving throws, you cannot be surprised, and you can take one reaction on every creature's turn rather than one per round.</p>
+			<p class="indent"><strong><em>Cancelled.</em></strong> Against a creature that is burning atium or electrum, neither of you gains these benefits against the other.</p>
+			<p class="indent"><strong><em>The Catch.</em></strong> Vanishingly rare and spent fast. When the bead runs dry you are an ordinary fighter who has stopped being careful.</p>
+		</description>
+		<setters>
+			<set name="keywords"></set>
+			<set name="level">2</set>
+			<set name="school">Allomancy</set>
+			<set name="time">1 bonus action</set>
+			<set name="duration">1 min</set>
+			<set name="range">self</set>
+			<set name="hasVerbalComponent">false</set>
+			<set name="hasSomaticComponent">false</set>
+			<set name="hasMaterialComponent">true</set>
+			<set name="materialComponent">Bead of Atium</set>
 			<set name="isConcentration">false</set>
 			<set name="isRitual">false</set>
 		</setters>

@@ -5,7 +5,7 @@
 		<description>
 		Contains Custom Weapons created specifically for the campaign &quot;Book of the Fallen&quot;.
 		</description>
-		<update version="1.0.12">
+		<update version="1.0.14">
 			<file name="botf-custom-weapons.xml" url="https://raw.githubusercontent.com/EliasKokkinos/umbraxakar/master/core/weapons.xml"/>
 		</update>
 	</info>
@@ -13,25 +13,20 @@
 	<!--Start:: Custom Weapons for Book of the fallen -->
 	<element name="Dragnipur" type="Magic Item" source="Book of the Fallen" id="ID_BOTF_MAGIC_ITEM_DRAGNIPUR">
 		<description>
-			<p>The black blade of this sword is crafted from a mysterious arcane alloy which seems to only reflect moonlight. Its blade is wider than a typical sword of its type, with a pronounced medial ridge. It's lightness in unparallel. 
-        Sideswept golden quillons protect the hand, while an ornate vine shaped forward basket surrounds a dull part of the blade.			</p>
+			<p>The black blade of this sword is crafted from a mysterious arcane alloy which seems to only reflect moonlight. Its blade is wider than a typical sword of its type, with a pronounced medial ridge. Its lightness is unparalleled. Sideswept golden quillons protect the hand, while an ornate vine-shaped forward basket surrounds a dull part of the blade.</p>
+			<p>Since Draconus sealed the Verdith'anath shard of Omtose Phellack within it, a cold breathes from the blade. Frost gathers along the ridge and creeps onto whatever the wielder wears.</p>
 			<br/>
 			<p>You gain the following benefits when attuned to Dragnipur:</p>
 			<p class="indent">
 				<ul>
 					<li>You gain a +3 bonus to attack and damage rolls made with this magic weapon. In addition, the weapon ignores resistance to slashing damage.</li>
-					<li>When you attack a creature that has at least one head with this weapon and roll a 20 on the attack roll, you cut off one of the creature's heads. 
-            The creature dies if it can't survive without the lost head. A creature is immune to this effect if it is immune to slashing damage, doesn't have or need a head, has legendary actions,           
-            or the GM decides that the creature is too big for its head to be cut off with this weapon. Such a creature instead takes an extra 6d8 slashing damage from the hit.					</li>
-					<li>When you hit a creature with an attack using this weapon, you can fill the target with unsettling dread: the target has disadvantage on the next saving throw it makes before the end of your next turn. 
-            The creature ignores this effect if it's immune to the frightened condition. Once you use this property, you can't do so again until the next dusk.					</li>
+					<li><em>Breath of Omtose Phellack.</em> When you hit a creature with an attack using this weapon, the target takes an extra 1d10 Omtose Phellack damage. Resistance and immunity to cold damage apply to it.</li>
+					<li>When you attack a creature that has at least one head with this weapon and roll a 20 on the attack roll, you cut off one of the creature's heads. The creature dies if it can't survive without the lost head. A creature is immune to this effect if it is immune to slashing damage, doesn't have or need a head, has legendary actions, or the GM decides that the creature is too big for its head to be cut off with this weapon. Such a creature instead takes an extra 8d10 slashing damage from the hit.</li>
+					<li><em>Disheartening Strike.</em> When you hit a creature with an attack using this weapon, you can fill the target with unsettling dread: the target has disadvantage on the next saving throw it makes before the end of your next turn. The creature ignores this effect if it's immune to the frightened condition. Once you use this property, you can't do so again until the next dusk.</li>
+					<li><em>Rime Mail.</em> While you wield Dragnipur, a thin sheet of ice covers the armour you wear. It is as strong as steel and far lighter. You gain a +1 bonus to AC.</li>
 					<li>You can see in magical darkness.</li>
-					<li>You are immune to being frightned.</li>
-					<li><em>Gift of Draconus.</em>Any creature slain by the sword can have their soul pulled into it. This is a punishment reserved for the most wretched creatures.</li>
-					<li><em>Disheartening Strike.</em>When you hit a creature with an attack using this weapon, you can fill the target with unsettling dread: 
-            the target has disadvantage on the next saving throw it makes before the end of your next turn. The creature ignores this effect if it's immune to the frightened condition. Once you use this property, 
-            you can't do so again until the next dusk.
-					</li>
+					<li>You are immune to being frightened.</li>
+					<li><em>Gift of Draconus.</em> Any creature slain by the sword can have their soul pulled into it. This is a punishment reserved for the most wretched creatures.</li>
 				</ul>
 			</p>
 		</description>
@@ -46,6 +41,12 @@
 			<set name="damage" type="slashing">3d8</set>
 			<set name="weapon">ID_INTERNAL_WEAPON_GROUP_SWORDS</set>
 		</setters>
+		<sheet>
+			<description>+3 sword; ignores slashing resistance; +1d10 Omtose Phellack damage on every hit (cold resistance applies). Natural 20 beheads (or +8d10 slashing if the target can't be beheaded). Disheartening Strike, once per dusk: a creature you hit has disadvantage on its next saving throw before the end of your next turn. Rime Mail: +1 AC while wielded (applied). You see in magical darkness and are immune to being frightened.</description>
+		</sheet>
+		<rules>
+			<stat name="ac:misc" value="1" />
+		</rules>
 	</element>
 
 	<element name="Hammer of Hephaestus" type="Magic Item" source="Book of the Fallen" id="ID_BOTF_CUSTOM_MAGIC_ITEM_WEAPON_HAMMER_OF_HEPHAESTUS">
@@ -447,7 +448,7 @@
 	</element>
 
 	<element name="Fatum" type="Magic Item" source="Book of the Fallen" id="ID_BOTF_MAGIC_ITEM_WEAPON_FATUM">
-		<supports>ID_INTERNAL_WEAPON_CATEGORY_MARTIAL_MELEE, ID_INTERNAL_DAMAGE_TYPE_SLASHING, ID_INTERNAL_WEAPON_PROPERTY_HEAVY, ID_INTERNAL_WEAPON_PROPERTY_TWOHANDED, ID_INTERNAL_WEAPON_GROUP_SWORDS</supports>
+		<supports>ID_INTERNAL_WEAPON_CATEGORY_MARTIAL_MELEE, ID_INTERNAL_DAMAGE_TYPE_SLASHING, ID_INTERNAL_WEAPON_PROPERTY_HEAVY, ID_INTERNAL_WEAPON_PROPERTY_TWOHANDED, ID_INTERNAL_WEAPON_PROPERTY_FINESSE, ID_INTERNAL_WEAPON_GROUP_SWORDS</supports>
 		<description>
 			<p>You gain the following benefits when attuned to Fatum:</p>
 			<p class="indent">

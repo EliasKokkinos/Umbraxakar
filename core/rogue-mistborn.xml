@@ -3,119 +3,238 @@
 	<info>
 		<name>Book of the Fallen - Rogue Mistborn</name>
 		<description>
-		Contains Rogue Mistborn created specifically for the campaign &quot;Book of the Fallen&quot;.
+		Contains the Mistborn Roguish Archetype created specifically for the campaign &quot;Book of the Fallen&quot;.
 		</description>
-		<update version="1.0.0">
-			<file name="botf-rogue-mistborn.xml.xml" url="https://raw.githubusercontent.com/EliasKokkinos/umbraxakar/master/core/rogue-mistborn.xml"/>
+		<update version="1.1.0">
+			<file name="botf-rogue-mistborn.xml" url="https://raw.githubusercontent.com/EliasKokkinos/umbraxakar/master/core/rogue-mistborn.xml"/>
 		</update>
 	</info>
-    <element name="Mistborn" type="Archetype" source="Book of the Fallen" id="ID_BOTF_SUBCLASS_MISTBORN">
-        <supports>Roguish Archetype</supports>
-        <description>
-            <p>Some are born Mistoborns, others are made through a secretive ritual, consuming a bead of Lerasium, giving them the ability to consume and burn metals to access an unknown magic source, very rarely seen before.</p>
-            <p class="indent">Mistborns are usually secretive individuals who closely guard their secrets since obscurity and misinterpretation of their powers gives them a great advantage in combat.
-            Another reason for this secrecy is the very real weaknesses of Mistborns, that are sometimes hidden or not shared with other Mistborns. Mistborns distrust and avoid others of their kind, 
-            since they represent the most dangerous enemies to them.</p>
-            <p class="indent">As a Mistborn, you almost never unleash your true potential or share your true capabilities with anyone. Mistborns have hunted and killed others for less.
-            You exploit your obscure magic to catch enemies off guard and to enhance your preexisting skills to become an unmatched force in the battlefield.</p>
-            <div element="ID_BOTF_ARCHETYPE_FEATURE_ALLOMANCY" />
-            <div element="ID_BOTF_ARCHETYPE_FEATURE_LURCHER_AND_COINSHOT" />
-            <div element="ID_BOTF_ARCHETYPE_FEATURE_THUG_AND_TINEYE" />
-            <div element="ID_BOTF_ARCHETYPE_FEATURE_RIOTER_AND_SOOTHER" />
-            <div element="ID_BOTF_ARCHETYPE_FEATURE_ODYSSEAN_LEGENDARY_CUNNING" />
-        </description>
-        <sheet display="false">
-            <description>Mistoborns are obscure individuals who at first glance seem like common adventurers.</description>
-        </sheet>
-        <rules>
-            <grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_ALLOMANCY" level="3"/>
-            <grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_LURCHER_AND_COINSHOT" level="3"/>
-            <grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_THUG_AND_TINEYE" level="9"/>
-            <grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_RIOTER_AND_SOOTHER" level="13"/>
-            <grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_ODYSSEAN_LEGENDARY_CUNNING" level="17"/>
-        </rules>
-    </element>
-    <element name="Allomancy" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_ALLOMANCY">
-        <description>
-            <p>You have become Mistborn by the swallowing of a bead of Lerasium and can burn various metals which alter your physical and mental abilities. 
-            This ability is known as Allomancy and its secrets are closely guarded.</p>
-        </description>
-        <sheet>
-            <description>
-                <p>You have become Mistborn and can burn various metals which alter your physical and mental abilities.
-            You can simultaneously burn a number of metals equal to your Intelligence or Wisdom modifier.
-            Burning some metals requires a constitution saving throw, determined by the DM.
-                </p>
-            </description>
-        </sheet>
-    </element>
-    <element name="Lurcher and Coinshot" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_LURCHER_AND_COINSHOT">
-        <description>
-            <p>Starting at 3rd level, you can burn Iron and Steel without any hindrance. 
-            On your turn, you may use your bonus action to pull or push anything close to your size at a distance of 40 feet.</p>
-        </description>
-        <sheet>
-            <description action="Bonus Action">
-                Burn Steel and Iron without the need to succeed on a constitution saving throw. Pull or push anything close to your size at a distance of 40 feet.
-                <br/>
-                You can burn steel 1d4 times (every short rest), without expending a spell slot.
-                <br/>
-                You can burn iron 1d4 times (every short rest), without expending a spell slot.
-            </description>
-        </sheet>
-        <rules>
-            <grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYSTEEL" />
-            <grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYIRON" />
-            <grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYIRONSTEEL" />
-        </rules>
-    </element>
-    <element name="Thug and Tineye" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_THUG_AND_TINEYE">
-        <description>
-            <p>Starting at 9th level, you can burn Tin and Pewter without any hindrance.
-                You can greatly enhance your physical skill and agility by burning Pewter. As well as all five of your senses by burning Tin.  
-            </p>
-        </description>
-        <sheet>
-            <description action="Bonus Action">
-                    Burn Tin and Pewter without the need to succeed on a constitution saving throw. 
-                    Increase your Strength and Dexterity by 4 and movement speed by 20 feet for Pewter.
-                    Add your proficiency to your Investigation, Perception and Survival while burning Tin. 
-                <br/>
-                    You can burn Pewter 1d4 times (every long rest), without expending a spell slot.
-                <br/>
-                    You can burn Tin 1d4 times (every long rest), without expending a spell slot.
-            </description>
-        </sheet>
-        <rules>
-            <grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYPEWTER" />
-        </rules>
-    </element>
-    <element name="Rioter and Soother" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_RIOTER_AND_SOOTHER">
-        <description>
-            <p>Starting at the 13th level, you can burn Zinc and Brass without any hindrance.
-                You can control the emotial state of those around you, either to agrievate by burning Zinc or soothe them by using Brass.</p>
-        </description>
-        <sheet action="Bonus Action">
-            <description>
-                    Burn Zinc and Brass without the need to succeed on a constitution saving throw. 
-                    Burn Zinc to infame the emotions of a 1d8 amount of creatures. Any creature failing Wisdom saving throw of a DC equal the Mistborn level plus their proficiency is affected.
-                    Burn Brass to soothe the emotions of a 1d8 amount of creatures. Any creature failing Wisdom saving throw of a DC equal the Mistborn level plus their proficiency is affected.
-                <br/>
-                    You can burn Zinc 1d4 times (every long rest), without expending a spell slot.
-                <br/>
-                    You can burn Brass 1d4 times (every long rest), without expending a spell slot.
-            </description>
-        </sheet>
-        <rules>
-            <stat name="initiative:misc" value="charisma:modifier" />
-        </rules>
-    </element>
-    <element name="Legendary Cunning" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_ODYSSEAN_LEGENDARY_CUNNING">
-        <description>
-            <p>Starting at 17th level, you are able to instantly assess every opportunity to seize the upper hand in combat. Whenever any of your allies makes an opportunity attack against a creature, you may choose to make a ranged attack against that same creature with advantage.</p>
-        </description>
-        <sheet>
-            <description>Whenever any of your allies makes an opportunity attack against a creature, you may choose to make a ranged attack against that same creature with advantage.</description>
-        </sheet>
-    </element>
+
+	<element name="Mistborn" type="Archetype" source="Book of the Fallen" id="ID_BOTF_SUBCLASS_MISTBORN">
+		<supports>Roguish Archetype</supports>
+		<description>
+			<p class="flavor">The advantage is not the metals. It is that nobody knows which ones you carry.</p>
+			<p>A Misting is born with one metal. A Mistborn burns them all. Some are born to it, the thinned blood of an old noble line; others are made, in a single quiet rite, by swallowing a bead of Lerasium, the body of Preservation itself. The made are the stronger. The metal moves through them differently, and those who know how to look can tell.</p>
+			<p class="indent">Mistborn are secretive by necessity. Their power lies as much in what an enemy does not know as in what they can do: which metals they carry, how deep their reserves run, what they will burn when the knives come out. They distrust others of their kind, for another Mistborn is the one enemy who knows exactly where to strike.</p>
+			<p class="indent">A rogue who becomes Mistborn does not trade their craft for Allomancy; the two were made for each other. Steel puts a coin where a blade cannot reach, pewter carries the body through what would break it, tin hears the guard before he turns, and brass makes him stop caring that anyone is there at all.</p>
+			<div element="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_LERASIUM_BORN" />
+			<div element="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_COIN_AND_SHADOW" />
+			<div element="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_HEARTS_AND_PULSES" />
+			<div element="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_THE_RARE_METALS" />
+			<div element="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_BODY_OF_PRESERVATION" />
+		</description>
+		<sheet display="false">
+			<description>A Mistborn rogue: Allomancy and the rogue's craft as one discipline.</description>
+		</sheet>
+		<rules>
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_LERASIUM_BORN" level="3" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_COIN_AND_SHADOW" level="3" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_HEARTS_AND_PULSES" level="9" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_THE_RARE_METALS" level="13" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_BODY_OF_PRESERVATION" level="17" />
+		</rules>
+	</element>
+
+	<!-- 3rd level: Lerasium-Born -->
+	<element name="Lerasium-Born" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_LERASIUM_BORN">
+		<description>
+			<p>When you choose this archetype at 3rd level, you have swallowed a bead of Lerasium and become a full Mistborn. You can burn metals in your body for the power each one holds. This is Allomancy, and its secrets are closely guarded.</p>
+			<p class="indent"><strong><em>Burning.</em></strong> You burn a metal by swallowing a bead of it, which must be pure and non-magical. Starting a burn takes a bonus action and it lasts 1 minute. A burn begins working at the start of your next turn, one round after you swallow the bead. The burns you know are Allomancy spells on your sheet; they need no spell slot. Burning Iron and Steel together is a single burn that also gives you everything Allomancy: Iron and Allomancy: Steel give.</p>
+			<p class="indent"><strong><em>Allomantic Reserve.</em></strong> You can start a number of burns equal to your proficiency bonus + your Constitution modifier, and you regain all of them when you finish a long rest. Each burn of any metal spends one. When your reserve is empty you can still burn by spending one of your Hit Dice without rolling it, or a spell slot if you have one.</p>
+			<p class="indent"><strong><em>Metals at Once.</em></strong> You can burn a number of metals at the same time equal to your Intelligence or Wisdom modifier, whichever is higher (minimum of 1).</p>
+			<p class="indent"><strong><em>Allomancy Save DC.</em></strong> When something you do with Allomancy calls for a saving throw, the DC equals your character level + your proficiency bonus.</p>
+			<p class="indent"><strong><em>The Physical Metals.</em></strong> You know Allomancy: Iron, Allomancy: Steel, Allomancy: Iron and Steel, Allomancy: Pewter and Allomancy: Tin, and you burn them without any Constitution saving throw. You learn further metals as you gain levels in this archetype; a metal you have not yet mastered requires a Constitution saving throw at the DM's DC before it will burn.</p>
+		</description>
+		<sheet usage="{{allomancy:reserve}}/Long Rest">
+			<description>Burn a metal: bonus action, 1 minute, spends 1 burn (empty: spend 1 Hit Die instead); your burns take hold at once. Up to {{allomancy:metals}} metals at once. Allomancy save DC {{allomancy:dc}}. Iron and Steel together is one burn and gives both metals' options.</description>
+		</sheet>
+		<rules>
+			<stat name="allomancy:dc" value="level" />
+			<stat name="allomancy:dc" value="proficiency" />
+			<stat name="allomancy:reserve" value="proficiency" />
+			<stat name="allomancy:reserve" value="constitution:modifier" />
+			<stat name="allomancy:metals" value="1" bonus="base" />
+			<stat name="allomancy:metals" value="intelligence:modifier" bonus="base" />
+			<stat name="allomancy:metals" value="wisdom:modifier" bonus="base" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYIRON" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYSTEEL" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYIRONSTEEL" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYPEWTER" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYTIN" />
+		</rules>
+	</element>
+
+	<!-- 3rd level: Coin and Shadow (parent of five techniques) -->
+	<element name="Coin and Shadow" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_COIN_AND_SHADOW">
+		<description>
+			<p>Also at 3rd level, your Allomancy and your rogue's craft become one discipline. You gain the following benefits.</p>
+			<p class="indent"><strong><em>Quick Burn.</em></strong> Once on each of your turns, you can start burning a metal without using a bonus action. Further burns that turn take a bonus action as normal. Any metal you burn takes hold at once rather than at the start of your next turn.</p>
+			<p class="indent"><strong><em>Coinshot Ambush.</em></strong> When you use Coinshot, make a single ranged weapon attack roll for the whole volley against one target, using your Dexterity modifier and proficiency bonus. On a hit, every coin deals 1d12 piercing damage. The volley is an attack with a ranged weapon, so your Sneak Attack applies to it once.</p>
+			<p class="indent"><strong><em>Magnetic Lines.</em></strong> While Iron or Steel burns, you feel lines of pull run from your chest to every piece of metal within 40 feet of you, stronger for the larger and the nearer. You know where each piece is, roughly how big it is and whether it is moving, through cloth, wood and stone up to a foot thick; metal inside a living body shows you nothing. Pushing and pulling is not a delicate art, but it is a fast one. As a bonus action, or with the bonus action Cunning Action grants you, you can haul on one line. <em>Yank:</em> an unattended metal object weighing 10 pounds or less flies into your hand, or 40 feet away from you in a straight line, hard enough to shatter a lantern, slam a door or topple a brazier. <em>Anchor:</em> you pull yourself up to 40 feet in a straight line towards a fixed metal object heavier than you, or push yourself the same distance away from one, without provoking opportunity attacks. <em>Catch:</em> as a reaction when a metal object is thrown, shot or dropped within 40 feet of you, you haul it off its line. If it was an attack against you, the attack misses, and if it weighs 10 pounds or less it lands in your hand.</p>
+			<p class="indent"><strong><em>Coordinated Push.</em></strong> While Iron or Steel burns, when an ally you can see attacks a creature within 60 feet of you that wears metal armour or holds a metal weapon, you can use your reaction to haul on that metal at the right instant. The ally gains a +5 bonus to the attack roll. Onos T'oolan's Allomantic Strike was built around exactly this moment: &#8220;Johanna, now.&#8221;</p>
+			<p class="indent"><strong><em>Pewter's Debt.</em></strong> Pewter's debt is deferred, not forgiven, but your body was made to carry it. While pewter burns, you ignore the effects of exhaustion. Exhaustion you gain from pewter can never take you beyond 4 levels, and finishing a short rest removes all of it.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_QUICK_BURN" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_COINSHOT_AMBUSH" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_MAGNETIC_LINES" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_COORDINATED_PUSH" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_PEWTERS_DEBT" />
+		</rules>
+	</element>
+
+	<element name="Quick Burn" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_QUICK_BURN">
+		<description>
+			<p>Once on each of your turns, you can start burning a metal without using a bonus action. Further burns that turn take a bonus action as normal. Any metal you burn takes hold at once rather than at the start of your next turn.</p>
+		</description>
+		<sheet usage="1/Turn">
+			<description>Start one burn per turn with no bonus action. Your burns take hold at once.</description>
+		</sheet>
+	</element>
+
+	<element name="Coinshot Ambush" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_COINSHOT_AMBUSH">
+		<description>
+			<p>When you use Coinshot, make a single ranged weapon attack roll for the whole volley against one target, using your Dexterity modifier and proficiency bonus. On a hit, every coin deals 1d12 piercing damage. The volley is an attack with a ranged weapon, so your Sneak Attack applies to it once.</p>
+		</description>
+		<sheet action="Attack">
+			<description>Coinshot volley: one ranged weapon attack, +{{allomancy:coinshot}} to hit, 60 ft. Hit: {{intelligence:modifier}} coins x 1d12 piercing, plus Sneak Attack.</description>
+		</sheet>
+		<rules>
+			<stat name="allomancy:coinshot" value="dexterity:modifier" />
+			<stat name="allomancy:coinshot" value="proficiency" />
+		</rules>
+	</element>
+
+	<element name="Magnetic Lines" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_MAGNETIC_LINES">
+		<description>
+			<p>While Iron or Steel burns, you feel lines of pull run from your chest to every piece of metal within 40 feet of you, stronger for the larger and the nearer. You know where each piece is, roughly how big it is and whether it is moving, through cloth, wood and stone up to a foot thick; metal inside a living body shows you nothing.</p>
+			<p class="indent">Pushing and pulling is not a delicate art, but it is a fast one. As a bonus action, or with the bonus action Cunning Action grants you, you can haul on one line in one of the following ways.</p>
+			<p class="indent"><strong><em>Yank.</em></strong> An unattended metal object weighing 10 pounds or less flies into your hand, or 40 feet away from you in a straight line, hard enough to shatter a lantern, slam a door or topple a brazier.</p>
+			<p class="indent"><strong><em>Anchor.</em></strong> You pull yourself up to 40 feet in a straight line towards a fixed metal object heavier than you, or push yourself the same distance away from one. This movement does not provoke opportunity attacks.</p>
+			<p class="indent"><strong><em>Catch.</em></strong> As a reaction when a metal object is thrown, shot or dropped within 40 feet of you, you haul it off its line. If it was an attack against you, the attack misses, and if it weighs 10 pounds or less it lands in your hand.</p>
+		</description>
+		<sheet action="Bonus Action">
+			<description>Iron or Steel burning: you sense all metal within 40 ft through cloth, wood and a foot of stone. Bonus action (or via Cunning Action): Yank an unattended metal object of 10 lb or less into your hand or 40 ft away; or Anchor yourself 40 ft in a straight line to or from a fixed metal object heavier than you, without provoking. Reaction: Catch a thrown, shot or dropped metal object within 40 ft (an attack on you misses; 10 lb or less lands in your hand).</description>
+		</sheet>
+	</element>
+
+	<element name="Coordinated Push" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_COORDINATED_PUSH">
+		<description>
+			<p>While Iron or Steel burns, when an ally you can see attacks a creature within 60 feet of you that wears metal armour or holds a metal weapon, you can use your reaction to haul on that metal at the right instant. The ally gains a +5 bonus to the attack roll.</p>
+		</description>
+		<sheet action="Reaction">
+			<description>Iron or Steel burning: an ally attacks a creature within 60 ft wearing metal armour or holding a metal weapon. The ally gains +5 to the attack roll.</description>
+		</sheet>
+	</element>
+
+	<element name="Pewter's Debt" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_PEWTERS_DEBT">
+		<description>
+			<p>While pewter burns, you ignore the effects of exhaustion. Exhaustion you gain from pewter can never take you beyond 4 levels, and finishing a short rest removes all of it.</p>
+		</description>
+		<sheet>
+			<description>While pewter burns, ignore exhaustion. Pewter exhaustion caps at 4 levels; a short rest clears it.</description>
+		</sheet>
+	</element>
+
+	<!-- 9th level: Hearts and Pulses -->
+	<element name="Hearts and Pulses" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_HEARTS_AND_PULSES">
+		<description>
+			<p>Starting at 9th level, you master the mental metals, and Allomancy stops costing you your Cunning Action.</p>
+			<p class="indent"><strong><em>The Mental Metals.</em></strong> You learn Allomancy: Zinc, Allomancy: Brass, Allomancy: Copper and Allomancy: Bronze, and you burn them without any Constitution saving throw. You can inflame or damp what a crowd feels, hide every metal you burn from a Seeker, and hear the pulse of anyone else who burns.</p>
+			<p class="indent"><strong><em>Cunning Allomancy.</em></strong> When you use a bonus action to burn a metal or to use an Allomancy technique (a push or pull, Metal Haze, Hobble, Metal Savant, Kestrel in Flight, Magnetic Lines, Riot or Soothe), you can also take the Dash, Disengage or Hide action as part of that same bonus action. In addition, when you use an Allomancy technique that forces a creature to make a saving throw, you have advantage on attack rolls against that creature until the end of your turn, whether it succeeds or fails.</p>
+			<p class="indent"><strong><em>Standing Burn.</em></strong> Most Mistborn keep tin and copper low and constant. When you burn tin or copper, the burn lasts 1 hour instead of 1 minute, and neither counts against the number of metals you can burn at once.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYZINC" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYBRASS" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYCOPPER" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYBRONZE" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_CUNNING_ALLOMANCY" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_STANDING_BURN" />
+		</rules>
+	</element>
+
+	<element name="Cunning Allomancy" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_CUNNING_ALLOMANCY">
+		<description>
+			<p>When you use a bonus action to burn a metal or to use an Allomancy technique (a push or pull, Metal Haze, Hobble, Metal Savant, Kestrel in Flight, Magnetic Lines, Riot or Soothe), you can also take the Dash, Disengage or Hide action as part of that same bonus action. In addition, when you use an Allomancy technique that forces a creature to make a saving throw, you have advantage on attack rolls against that creature until the end of your turn, whether it succeeds or fails.</p>
+		</description>
+		<sheet action="Bonus Action">
+			<description>A bonus-action burn or Allomancy technique also lets you Dash, Disengage or Hide. After forcing a save with Allomancy, you have advantage on attacks against that creature until the end of your turn.</description>
+		</sheet>
+	</element>
+
+	<element name="Standing Burn" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_STANDING_BURN">
+		<description>
+			<p>When you burn tin or copper, the burn lasts 1 hour instead of 1 minute, and neither counts against the number of metals you can burn at once.</p>
+		</description>
+		<sheet>
+			<description>Tin and copper burn for 1 hour and don't count against metals at once.</description>
+		</sheet>
+	</element>
+
+	<!-- 13th level: The Rare Metals -->
+	<element name="The Rare Metals" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_THE_RARE_METALS">
+		<description>
+			<p>Starting at 13th level, you master the metals most Mistborn never learn: the two that unmake another allomancer, and the two that bend time.</p>
+			<p class="indent"><strong><em>Leecher and Gnat, Pulser and Slider.</em></strong> You learn Allomancy: Aluminum, Allomancy: Chromium, Allomancy: Cadmium and Allomancy: Bendalloy, and you burn them without any Constitution saving throw.</p>
+			<p class="indent"><strong><em>Deep Reserves.</em></strong> When you roll initiative and have fewer than five burns left in your Allomantic Reserve, you regain burns until you have five.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYALUMINUM" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYCHROMIUM" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYCADMIUM" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYBENDALLOY" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_DEEP_RESERVES" />
+		</rules>
+	</element>
+
+	<element name="Deep Reserves" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_DEEP_RESERVES">
+		<description>
+			<p>When you roll initiative and have fewer than five burns left in your Allomantic Reserve, you regain burns until you have five.</p>
+		</description>
+		<sheet>
+			<description>Roll initiative with fewer than 5 burns left: regain up to 5.</description>
+		</sheet>
+	</element>
+
+	<!-- 17th level: Body of Preservation -->
+	<element name="Body of Preservation" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_BODY_OF_PRESERVATION">
+		<description>
+			<p>At 17th level, the Lerasium in you comes into its full inheritance. You burn as the first Mistborn burned.</p>
+			<p class="indent"><strong><em>The Last Metals.</em></strong> You learn Allomancy: Duralumin, Allomancy: Nicrosil, Allomancy: Gold, Allomancy: Electrum and Allomancy: Atium, and you burn them without any Constitution saving throw. Atium cannot be bought or forged: you can burn it only when the DM places a bead of it in your hand.</p>
+			<p class="indent"><strong><em>Unbounded Burn.</em></strong> There is no longer any limit to the number of metals you can burn at once.</p>
+			<p class="indent"><strong><em>Glimpse of Atium.</em></strong> When you burn duralumin together with electrum, you gain the benefits of Allomancy: Atium until the end of your next turn without a bead of atium. Once per long rest, you can make that glimpse last 1 minute instead.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYDURALUMIN" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYNICROSIL" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYGOLD" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYELECTRUM" />
+			<grant type="Spell" id="ID_BOTF_SPELL_ALLOMANCYATIUM" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_UNBOUNDED_BURN" />
+			<grant type="Archetype Feature" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_GLIMPSE_OF_ATIUM" />
+		</rules>
+	</element>
+
+	<element name="Unbounded Burn" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_UNBOUNDED_BURN">
+		<description>
+			<p>There is no longer any limit to the number of metals you can burn at once.</p>
+		</description>
+		<sheet>
+			<description>No limit on metals burning at once.</description>
+		</sheet>
+	</element>
+
+	<element name="Glimpse of Atium" type="Archetype Feature" source="Book of the Fallen" id="ID_BOTF_ARCHETYPE_FEATURE_MISTBORN_GLIMPSE_OF_ATIUM">
+		<description>
+			<p>When you burn duralumin together with electrum, you gain the benefits of Allomancy: Atium until the end of your next turn without a bead of atium. Once per long rest, you can make that glimpse last 1 minute instead.</p>
+		</description>
+		<sheet usage="1/Long Rest">
+			<description>Duralumin + electrum: Atium's benefits until the end of your next turn, no bead needed. Once per long rest: 1 minute instead.</description>
+		</sheet>
+	</element>
 </elements>
