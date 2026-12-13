@@ -1,108 +1,83 @@
+// Flex, not grid rows: the notice is conditional, and a fixed row template would put the
+// work area in the wrong row whenever there is nothing to report. Shared chrome (bar, tags,
+// sections, fields) lives in styles.scss so this sheet stays inside its budget.
 :host {
-  // Flex, not grid rows. The notice is conditional, so a fixed `auto auto 1fr` template
-  // puts the layout in the middle row whenever there is nothing to report and the whole
-  // working area collapses to its content height.
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
 }
 
-.bar {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--cm-iron);
-  border-bottom: 1px solid var(--cm-rule);
+.session-pick { max-width: 15rem; }
 
-  h1 {
-    font-size: var(--cm-h3);
-    color: var(--cm-brass);
-    white-space: nowrap;
-  }
-
-  &__map {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__meta {
-    color: var(--cm-ash);
-    font-size: var(--cm-small);
-  }
-}
-
-.notice {
+.tv-status {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0.4rem 0.75rem;
-  background: color-mix(in srgb, var(--cm-oxblood) 25%, var(--cm-iron));
-  border-bottom: 1px solid var(--cm-rule);
+  gap: 0.45rem;
   font-size: var(--cm-small);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--cm-rule);
+  border-radius: 999px;
+  color: var(--cm-ink-dim);
+  white-space: nowrap;
 }
 
-.layout {
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--cm-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cm-ok) 22%, transparent);
+
+  &--off { background: var(--cm-ink-faint); box-shadow: none; }
+  &--live { background: var(--cm-live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cm-live) 25%, transparent); }
+}
+
+// ---- the three columns ----
+// The side columns scale with the window so the centre keeps room for the send bar on a
+// 1280 px laptop and still gets the most of a wide screen.
+.work {
   flex: 1;
   display: grid;
-  // Library, preview, controls. The preview takes everything left over.
-  grid-template-columns: minmax(200px, 17rem) 1fr minmax(210px, 19rem);
+  grid-template-columns: clamp(220px, 18vw, 19rem) minmax(0, 1fr) clamp(250px, 20vw, 21rem);
   min-height: 0;
 }
 
-.panel {
+.col {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.6rem 0.7rem;
+  min-height: 0;
   overflow-y: auto;
-  background: var(--cm-slate);
-
-  h2 {
-    font-size: var(--cm-body);
-    color: var(--cm-ash);
-    font-family: var(--cm-sans);
-    font-weight: 500;
-  }
+  background: var(--cm-surface);
 }
 
-.library {
-  border-right: 1px solid var(--cm-rule);
-}
+.left { border-right: 1px solid var(--cm-rule); }
+.block { padding: 0.6rem; border-bottom: 1px solid var(--cm-rule); }
+.inspector { border-left: 1px solid var(--cm-rule); }
 
-.grid {
-  border-left: 1px solid var(--cm-rule);
-}
-
-.hint {
-  margin: 0;
-  color: var(--cm-ash);
-  font-size: var(--cm-small);
-
-  &--bad {
-    color: var(--cm-oxblood);
-  }
-
-  &--good {
-    color: var(--cm-rime);
-  }
-}
-
-.row {
+.tabs {
   display: flex;
-  align-items: center;
-  gap: 0.3rem;
+  border-bottom: 1px solid var(--cm-rule);
 
-  input[type='range'] {
+  button {
     flex: 1;
-    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--cm-small);
+    padding: 0.45rem 0.2rem;
   }
+
+  [aria-selected='true'] { border-bottom-color: var(--cm-accent); color: var(--cm-accent-ink); }
 }
+
+.tabpanel { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem; flex: 1; }
 
 .maplist {
   list-style: none;
@@ -114,34 +89,19 @@
 
   &__item {
     width: 100%;
+    display: block;
     text-align: left;
     background: transparent;
     border-color: transparent;
-    padding: 0.25rem 0.4rem;
-    display: block;
+    padding: 0.3rem 0.45rem;
 
-    &:hover {
-      background: var(--cm-iron);
-    }
-
-    &--on {
-      background: var(--cm-iron-raised);
-      border-color: var(--cm-brass);
-    }
+    &:hover { background: var(--cm-surface-2); }
+    &--on { background: var(--cm-accent-soft); border-color: var(--cm-accent); }
+    &--air:not(.maplist__item--on) { border-color: var(--cm-live); }
   }
 
-  &__name {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__sub {
-    display: block;
-    color: var(--cm-ash);
-    font-size: var(--cm-small);
-  }
+  &__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__sub { display: flex; gap: 0.35rem; align-items: center; color: var(--cm-ink-faint); font-size: var(--cm-small); }
 }
 
 .picker {
@@ -149,61 +109,239 @@
   padding-top: 0.5rem;
   display: block;
 
-  input {
-    display: block;
-    margin-top: 0.25rem;
-    width: 100%;
-  }
+  input { display: block; margin-top: 0.25rem; width: 100%; }
 }
 
-.preview {
-  position: relative;
+// ---- centre ----
+.centre {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   min-width: 0;
-  display: grid;
-  // Definite tracks, not content-sized ones. An auto row here would take its height from
-  // the stage, which takes its size from this element — the feedback loop that locks the
-  // renderer up.
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr);
-  background: var(--cm-void);
-
-  app-map-stage {
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-  }
+  min-height: 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--cm-bg);
+  container: centre / inline-size;
 }
 
-.dropzone {
-  margin: 0;
+.mon-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  h2 { font-family: var(--cm-sans); font-size: var(--cm-small); }
+  .what { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--cm-small); color: var(--cm-ink-dim); }
+}
+
+.tools {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  flex: none;
+
+  button { display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--cm-small); padding: 0.28rem 0.5rem; }
+}
+
+.sep { width: 1px; height: 22px; background: var(--cm-rule); margin: 0 0.15rem; }
+
+// The monitor takes the TV's own shape and the largest size that fits.
+.monitor-wrap {
+  flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
-  color: var(--cm-ash);
-  // Dashed, inset, so it reads as a target rather than a panel border.
-  outline: 1px dashed var(--cm-rule);
-  outline-offset: -1rem;
+  container-type: size;
+}
+
+.monitor {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  background: var(--cm-void);
+  border: 2px solid var(--cm-accent);
+  border-radius: 3px;
+  overflow: hidden;
+  display: grid;
+
+  &--empty { border-style: dashed; border-color: var(--cm-rule-strong); }
+  app-map-stage { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+}
+
+.label-tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.05rem 0.5rem;
+  background: var(--cm-accent);
+  color: var(--cm-on-accent);
+  border-bottom-right-radius: 3px;
+
+  &--live { background: var(--cm-live); color: #fff; }
+}
+
+// Over the map, so always in the stage's night colours.
+.hud {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 3;
+  font-size: 0.85rem;
+  color: #e7e1d2;
+  background: rgb(16 18 24 / 78%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: var(--cm-radius);
+  padding: 0.15rem 0.5rem;
+
+  &:empty { display: none; }
+}
+
+.dropzone { margin: 0; display: grid; place-items: center; color: #a39e92; }
+
+.under {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: var(--cm-small);
+  color: var(--cm-ink-faint);
+
+  b { color: var(--cm-ink-dim); font-weight: 500; }
 }
 
 .calibrate {
   position: absolute;
   left: 50%;
   bottom: 1.2rem;
+  z-index: 4;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: var(--cm-iron);
-  border: 1px solid var(--cm-brass);
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-accent);
   border-radius: var(--cm-radius);
   box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
 
-  label {
-    color: var(--cm-bone);
-    font-size: var(--cm-body);
+  label { color: var(--cm-ink); font-size: var(--cm-body); }
+  input { width: 4.5rem; }
+}
+
+// ---- the send bar ----
+// Three columns on a wide centre; on a narrow one (a 1280–1440 px laptop) the layers drop
+// to a row of their own, so nothing ever runs over the Send button.
+.sendbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(16rem, auto);
+  grid-template-areas: 'program layers send';
+  gap: 0.6rem 0.9rem;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-rule);
+  border-radius: var(--cm-radius);
+}
+
+@container centre (width < 900px) {
+  .sendbar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'program send' 'layers layers';
   }
 
-  input {
-    width: 4.5rem;
+  .sendbar .pmon { width: 168px; }
+
+  .layers {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--cm-rule);
   }
 }
+
+.program { grid-area: program; display: flex; gap: 0.6rem; align-items: center; min-width: 0; }
+
+.pmon {
+  position: relative;
+  width: 200px;
+  flex: none;
+  aspect-ratio: var(--ratio);
+  background: var(--cm-void);
+  border: 2px solid var(--cm-live);
+  border-radius: 3px;
+  overflow: hidden;
+  display: grid;
+
+  app-map-stage { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+  &__black { position: absolute; inset: 0; background: var(--cm-void); }
+}
+
+.pinfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: var(--cm-small);
+  min-width: 0;
+  max-width: 10rem;
+
+  b { display: flex; align-items: center; gap: 0.4rem; color: var(--cm-live); }
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.layers { grid-area: layers; display: flex; flex-direction: column; gap: 0.3rem; font-size: var(--cm-small); min-width: 0; }
+
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  color: var(--cm-ink-dim);
+
+  b { color: var(--cm-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.mini { font-size: 0.8rem; padding: 0.05rem 0.35rem; white-space: nowrap; flex: none; }
+
+.send { grid-area: send; display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-end; min-width: 0; }
+.send__row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+.state {
+  font-size: var(--cm-small);
+  color: var(--cm-ink-faint);
+  text-align: right;
+
+  &--pending { color: var(--cm-accent-ink); }
+}
+
+.btn-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 1rem;
+  font-size: var(--cm-body);
+  font-weight: 700;
+  background: var(--cm-accent);
+  color: var(--cm-on-accent);
+  border-color: var(--cm-accent);
+
+  kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--cm-on-accent) 45%, transparent); }
+  &:disabled { background: var(--cm-surface-2); color: var(--cm-ink-faint); border-color: var(--cm-rule-strong); }
+}
+
+.will {
+  font-size: var(--cm-small);
+  color: var(--cm-ink-dim);
+  text-align: right;
+  max-width: 22rem;
+
+  b { color: var(--cm-ink); font-weight: 500; }
+}
+
+// ---- inspector ----
+.size-input { width: 5.4rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+.forget { align-self: flex-start; font-size: var(--cm-small); }
+.row button { padding: 0.2rem 0.5rem; }
+textarea { resize: vertical; width: 100%; }

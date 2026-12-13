@@ -10,8 +10,9 @@ ENV APP_DIR=/app/browser \
     HOST=0.0.0.0 \
     PORT=7401
 
-# No volume and no DATA_DIR. Every grid preset and the library folder live in the
-# browser, so this container is stateless: nothing here needs backing up.
+# No DATA_DIR by default: without one the server is static and the app keeps everything
+# in the browser. The Umbrel app's compose sets DATA_DIR=/data and mounts a volume there,
+# which turns on the sessions API (see deploy/UMBREL-STORE-CHANGES.md).
 USER node
 EXPOSE 7401
 

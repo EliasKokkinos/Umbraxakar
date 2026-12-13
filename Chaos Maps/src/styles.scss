@@ -4,41 +4,90 @@
 @use '@fontsource/alegreya-sans/latin-500.css' as sans-500;
 @use '@fontsource/alegreya-sans/latin-700.css' as sans-700;
 
-// The same war table at night as the Chaos Engine, so the two apps read as one system.
-// Tokens are prefixed --cm- because this is a separate application, not a shared library.
+// The same war table at night as the Chaos Engine, so the apps read as one system, and the
+// same room by day as the Codex. Tokens are prefixed --cm- because this is a separate
+// application, not a shared library.
 //
-// One deliberate difference: around a map, the chrome has to recede. Map artwork carries
-// its own colour and the grid has to be judged against it, so the control surface stays
-// desaturated and the presentation screen goes to true black.
+// The names are semantic (surface, ink, accent) so one stylesheet serves both themes. Night
+// is the original slate, iron, bone and brass; day is the Codex's grey paper, slate ink and
+// darkened brass. Hues are shared and only the lightness inverts.
+//
+// Two things never change with the theme:
+// - The stage. Prepared and program monitors are the TV in miniature, and the grid colour
+//   has to be judged against what the TV will show, so the stage is true black in both.
+// - `/present`. The TV is read across a dim room and pins itself to the night tokens.
+//
+// Colour only where it means something: brass for what can be acted on and what is
+// prepared, the live red for what is on the TV (the broadcast tally convention), verdigris
+// for confirmation, rime for the calibration line.
 :root {
-  color-scheme: dark;
-
-  --cm-slate: #1b2030; // the table
-  --cm-iron: #252b3c; // panels
-  --cm-iron-raised: #30374b; // hover, inputs
-  --cm-rule: #3d455c; // borders
-  --cm-bone: #e7e1d2; // ink
-  --cm-ash: #a39e92; // secondary ink
-
-  --cm-brass: #c9a55a; // actions, selection
+  --cm-void: #000000; // the stage and the TV
   --cm-rime: #a8ecf2; // the calibration line, cold and unmistakable
-  --cm-oxblood: #c4524f; // errors
-  --cm-verdigris: #72b58e; // confirmation
-
-  // The presentation screen: nothing but the map.
-  --cm-void: #000000;
 
   --cm-serif: 'Alegreya', Georgia, serif;
   --cm-sans: 'Alegreya Sans', 'Segoe UI', sans-serif;
 
-  // Type scale (1.25): 0.8, 1, 1.25, 1.563, 1.953rem
-  --cm-small: 0.8rem;
+  // Type scale (1.25): 0.8, 1, 1.25, 1.563, 1.953rem. Nothing read is set below 14px.
+  --cm-small: 0.875rem;
   --cm-body: 1rem;
   --cm-h3: 1.25rem;
   --cm-h2: 1.563rem;
   --cm-h1: 1.953rem;
 
   --cm-radius: 4px;
+}
+
+@mixin night {
+  color-scheme: dark;
+  --cm-bg: #141820;
+  --cm-surface: #1b2030; // the table
+  --cm-surface-2: #252b3c; // panels, inputs
+  --cm-raised: #30374b;
+  --cm-rule: #3d455c; // hairlines
+  --cm-rule-strong: #737d98; // control borders, 3:1 or better (WCAG 1.4.11)
+  --cm-ink: #e7e1d2; // bone
+  --cm-ink-dim: #b5b1a5;
+  --cm-ink-faint: #9b968a;
+  --cm-accent: #c9a55a; // brass
+  --cm-accent-soft: #3a3120;
+  --cm-accent-ink: #e2c27c;
+  --cm-on-accent: #1b2030;
+  --cm-live: #e0605a; // on the TV
+  --cm-live-soft: #3b2226;
+  --cm-ok: #72b58e; // verdigris
+  --cm-warn: #d4a558;
+  --cm-bad: #e38079;
+}
+
+@mixin day {
+  color-scheme: light;
+  --cm-bg: #d3d6d0;
+  --cm-surface: #eceee9;
+  --cm-surface-2: #f7f8f5;
+  --cm-raised: #ffffff;
+  --cm-rule: #c4c6c0;
+  --cm-rule-strong: #80858c;
+  --cm-ink: #181b21;
+  --cm-ink-dim: #4f545c;
+  --cm-ink-faint: #5d626a;
+  --cm-accent: #7a5a19;
+  --cm-accent-soft: #ebe1c6;
+  --cm-accent-ink: #5c430f;
+  --cm-on-accent: #fbfbf9;
+  --cm-live: #b0362f;
+  --cm-live-soft: #f3dcd8;
+  --cm-ok: #1a6a4d;
+  --cm-warn: #86610f;
+  --cm-bad: #a0352f;
+}
+
+:root,
+:root[data-theme='dark'] {
+  @include night;
+}
+
+:root[data-theme='light'] {
+  @include day;
 }
 
 *,
@@ -51,11 +100,12 @@ html,
 body {
   margin: 0;
   height: 100%;
-  background: var(--cm-slate);
-  color: var(--cm-bone);
+  background: var(--cm-bg);
+  color: var(--cm-ink);
   font-family: var(--cm-sans);
   font-size: 15px;
   line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -69,7 +119,10 @@ h3 {
 
 // Numbers line up in columns everywhere. Alegreya defaults to old-style digits, which
 // never sit centred and never align in a table.
-.num {
+.num,
+input,
+select,
+kbd {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
@@ -80,47 +133,48 @@ svg text {
 
 button {
   font: inherit;
-  color: var(--cm-bone);
-  background: var(--cm-iron-raised);
-  border: 1px solid var(--cm-rule);
+  color: var(--cm-ink);
+  background: var(--cm-surface-2);
+  border: 1px solid var(--cm-rule-strong);
   border-radius: var(--cm-radius);
   padding: 0.3rem 0.7rem;
   cursor: pointer;
+  line-height: 1.2;
 
   &:hover:not(:disabled) {
-    border-color: var(--cm-brass);
+    border-color: var(--cm-accent);
   }
 
   &:disabled {
-    color: var(--cm-ash);
+    color: var(--cm-ink-faint);
     cursor: default;
-    opacity: 0.6;
+    border-style: dashed;
   }
 
-  &[aria-pressed='true'] {
-    border-color: var(--cm-brass);
-    color: var(--cm-brass);
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    border-color: var(--cm-accent);
+    color: var(--cm-accent-ink);
+    background: var(--cm-accent-soft);
   }
 }
 
 input,
-select {
+select,
+textarea {
   font: inherit;
-  color: var(--cm-bone);
-  background: var(--cm-iron);
-  border: 1px solid var(--cm-rule);
+  color: var(--cm-ink);
+  background: var(--cm-surface-2);
+  border: 1px solid var(--cm-rule-strong);
   border-radius: var(--cm-radius);
   padding: 0.2rem 0.4rem;
-
-  &:focus-visible {
-    outline: 2px solid var(--cm-brass);
-    outline-offset: 1px;
-  }
 }
 
 input[type='range'] {
-  accent-color: var(--cm-brass);
+  accent-color: var(--cm-accent);
   padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 input[type='color'] {
@@ -130,21 +184,315 @@ input[type='color'] {
 }
 
 label {
-  color: var(--cm-ash);
+  color: var(--cm-ink-dim);
   font-size: var(--cm-small);
 }
 
 :focus-visible {
-  outline: 2px solid var(--cm-brass);
+  outline: 2px solid var(--cm-accent);
   outline-offset: 2px;
 }
 
-// Nothing in this app animates for decoration, but anything that does must respect this.
+kbd {
+  font-family: var(--cm-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--cm-ink-dim);
+  border: 1px solid var(--cm-rule);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 0 0.3rem;
+  background: var(--cm-surface);
+  line-height: 1.35;
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+}
+
+// ---- shared control primitives, kept global so component styles stay small ----
+
+// A segmented choice: turn, framing, shape, transition, hold.
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--cm-rule-strong);
+  border-radius: var(--cm-radius);
+  overflow: hidden;
+
+  button {
+    border: 0;
+    border-radius: 0;
+    border-right: 1px solid var(--cm-rule);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+
+    &:last-child {
+      border-right: 0;
+    }
+  }
+
+  &--full {
+    display: flex;
+
+    button {
+      flex: 1;
+    }
+  }
+}
+
+.hint {
+  margin: 0;
+  color: var(--cm-ink-faint);
+  font-size: var(--cm-small);
+
+  &--bad {
+    color: var(--cm-bad);
+  }
+
+  &--good {
+    color: var(--cm-ok);
+  }
+
+  &--accent {
+    color: var(--cm-accent-ink);
+  }
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Anything that moves must respect this. The TV's fade and the hold card's fade become cuts.
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+// ---- app chrome shared by /control and /sessions ----
+
+.faint { color: var(--cm-ink-faint); }
+.dim { color: var(--cm-ink-dim); }
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  min-height: 52px;
+  background: var(--cm-surface);
+  border-bottom: 1px solid var(--cm-rule);
+
+  .spacer { flex: 1; min-width: 0; }
+  a { color: var(--cm-ink-dim); text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; }
+  a:hover { color: var(--cm-ink); }
+}
+
+.brand {
+  font-size: var(--cm-h3);
+  color: var(--cm-accent);
+  white-space: nowrap;
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--cm-small);
+  color: var(--cm-ink-faint);
+  white-space: nowrap;
+
+  &--bad { color: var(--cm-bad); }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.with-icon { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  background: color-mix(in srgb, var(--cm-bad) 22%, var(--cm-surface));
+  border-bottom: 1px solid var(--cm-rule);
+  font-size: var(--cm-small);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--cm-sans);
+  font-size: var(--cm-small);
+  font-weight: 700;
+
+  .aside { margin-left: auto; font-weight: 400; color: var(--cm-ink-faint); }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--cm-rule-strong);
+  border-radius: var(--cm-radius);
+  background: var(--cm-surface-2);
+  color: var(--cm-ink-dim);
+
+  input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0.3rem 0; outline: none; }
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--cm-ink-dim);
+
+  &--air { color: var(--cm-live); font-weight: 700; }
+  &--prep { color: var(--cm-accent-ink); }
+  &--ok { color: var(--cm-ok); }
+  &--warn { color: var(--cm-warn); }
+  &--bad { color: var(--cm-bad); }
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--cm-void);
+  border-radius: 3px;
+}
+
+.sec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem 0.75rem;
+  border-bottom: 1px solid var(--cm-rule);
+}
+
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+
+.lab {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--cm-small);
+  color: var(--cm-ink-dim);
+
+  .num { color: var(--cm-ink); }
+}
+
+.row {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+
+  input[type='range'] { flex: 1; min-width: 0; }
+}
+
+.keys {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.3rem 0.8rem;
+  border-top: 1px solid var(--cm-rule);
+  background: var(--cm-surface);
+  font-size: var(--cm-small);
+  color: var(--cm-ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+
+  span { display: flex; gap: 0.25rem; align-items: center; }
+}
+
+// A file input dressed as a button: the real input stays focusable for the keyboard.
+.file-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--cm-ink);
+  font-size: var(--cm-body);
+  background: var(--cm-surface-2);
+  border: 1px solid var(--cm-rule-strong);
+  border-radius: var(--cm-radius);
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+
+  &:hover { border-color: var(--cm-accent); }
+  &:focus-within { outline: 2px solid var(--cm-accent); outline-offset: 2px; }
+
+  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+}
+
+.btn-primary {
+  background: var(--cm-accent);
+  color: var(--cm-on-accent);
+  border-color: var(--cm-accent);
+  font-weight: 700;
+
+  &:disabled { background: var(--cm-surface-2); color: var(--cm-ink-faint); border-color: var(--cm-rule-strong); }
+}
+
+// A modal panel, used for the DM key.
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 55%);
+}
+
+.dialog {
+  width: min(28rem, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.1rem 1.2rem;
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-accent);
+  border-radius: var(--cm-radius);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 50%);
+
+  h2 { font-size: var(--cm-h3); }
+  p { margin: 0; }
 }

@@ -1,16 +1,14 @@
 @let s = spec();
-@let fit = fitted();
+@let el = element();
 
 <div
-  #frame
+  #frameEl
   class="frame"
-  [class.frame--grab]="interactive() && zoom() > 1 && !calibrating()"
+  [class.frame--grab]="interactive() && zoomed() && !calibrating()"
   [class.frame--cross]="interactive() && calibrating()"
-  [style.width.px]="fit.width"
-  [style.height.px]="fit.height"
-  [style.transform]="
-    'translate(-50%,-50%) translate(' + pan().x + 'px,' + pan().y + 'px) scale(' + zoom() + ')'
-  "
+  [style.width.px]="el.width"
+  [style.height.px]="el.height"
+  [style.transform]="transform()"
   (wheel)="onWheel($event)"
   (pointerdown)="onPointerDown($event)"
   (pointermove)="onPointerMove($event)"
@@ -20,20 +18,23 @@
   @if (media(); as m) {
     @if (m.kind === 'video') {
       <!-- Animated maps are scenery: they loop, and they are always silent. The table
-           has its own sound, and an unexpected soundtrack on the TV is never wanted. -->
+           has its own sound, and an unexpected soundtrack on the TV is never wanted.
+           A paused stage (the small program monitor) shows the first frame only, so the
+           laptop is not decoding the same UHD video three times over. -->
       <video
         class="media"
         [src]="m.url"
-        autoplay
+        [autoplay]="!paused()"
+        preload="auto"
         loop
         muted
         playsinline
         disablepictureinpicture
         (loadedmetadata)="onVideoMeta($event)"
-        (error)="onError()"
+        (error)="onError($event)"
       ></video>
     } @else {
-      <img class="media" [src]="m.url" alt="" (load)="onImageLoad($event)" (error)="onError()" />
+      <img class="media" [src]="m.url" alt="" (load)="onImageLoad($event)" (error)="onError($event)" />
     }
   }
 
@@ -45,7 +46,7 @@
           @let major = majorTile();
           <defs>
             <pattern
-              id="cm-grid"
+              [attr.id]="uid + '-grid'"
               patternUnits="userSpaceOnUse"
               [attr.width]="tile.width"
               [attr.height]="tile.height"
@@ -60,7 +61,7 @@
             </pattern>
             @if (major) {
               <pattern
-                id="cm-grid-major"
+                [attr.id]="uid + '-major'"
                 patternUnits="userSpaceOnUse"
                 [attr.width]="major.width"
                 [attr.height]="major.height"
@@ -78,14 +79,14 @@
           <rect
             [attr.width]="natural().width"
             [attr.height]="natural().height"
-            fill="url(#cm-grid)"
+            [attr.fill]="'url(#' + uid + '-grid)'"
             [attr.opacity]="s.opacity"
           />
           @if (major) {
             <rect
               [attr.width]="natural().width"
               [attr.height]="natural().height"
-              fill="url(#cm-grid-major)"
+              [attr.fill]="'url(#' + uid + '-major)'"
               [attr.opacity]="s.opacity"
             />
           }
@@ -137,8 +138,8 @@
 
 @if (interactive() && ready()) {
   <div class="viewtools">
-    <button type="button" (click)="zoomIn()" title="Zoom in">+</button>
-    <button type="button" (click)="zoomOut()" title="Zoom out">−</button>
-    <button type="button" (click)="resetView()" [disabled]="zoom() === 1">Whole map</button>
+    <button type="button" (click)="zoomIn()" title="Zoom in" aria-label="Zoom in">+</button>
+    <button type="button" (click)="zoomOut()" title="Zoom out" aria-label="Zoom out">−</button>
+    <span class="num">{{ resolved().zoom.toFixed(1) }}×</span>
   </div>
 }

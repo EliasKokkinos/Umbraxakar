@@ -2,9 +2,9 @@
  * What a loaded map is, and how it crosses from the control window to the TV.
  *
  * A map is never copied, converted or uploaded. The app holds a `File` — from a drop or
- * from the library folder — and each window makes its own object URL for it. A `File` is
- * structured-cloneable and a clone shares the same underlying bytes, so handing a 180 MB
- * UHD video to the other window over `BroadcastChannel` costs nothing.
+ * from the library folder — and each window makes its own object URL for it. The TV gets a
+ * nameless `Blob` sliced from that `File` (see `presentMap`), which shares the same bytes,
+ * so handing a 180 MB UHD video to the other window over `BroadcastChannel` costs nothing.
  */
 
 export type MapKind = 'image' | 'video';
@@ -62,13 +62,32 @@ export function metaFor(file: File, path = ''): MapMeta | null {
 
 /** A map plus the object URL this window should render it from. */
 export interface MapSource {
+  /**
+   * A number for this opening of the map, so the TV can tell "the same map, new grid" from
+   * "a new map" without being told anything about the file. It means nothing outside this
+   * session and is derived from nothing in the file.
+   */
+  id: number;
   meta: MapMeta;
   file: File;
   url: string;
 }
 
+let opened = 0;
+
 export function openSource(meta: MapMeta, file: File): MapSource {
-  return { meta, file, url: URL.createObjectURL(file) };
+  return { id: ++opened, meta, file, url: URL.createObjectURL(file) };
+}
+
+/**
+ * The same opened map with an object URL of its own.
+ *
+ * The program monitor shows the map on the TV while the preview may already hold the next
+ * one, and each releases its URL on its own schedule. A second URL over the same `File`
+ * costs nothing: no bytes are copied.
+ */
+export function shareSource(source: MapSource): MapSource {
+  return { ...source, url: URL.createObjectURL(source.file) };
 }
 
 /** Object URLs pin the file in memory until revoked, so every swap releases the old one. */

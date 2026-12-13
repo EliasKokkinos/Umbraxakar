@@ -1,7 +1,8 @@
 # Chaos Maps
 
-A battlemap presenter for the *Book of the Fallen* table. Load a still image or an animated
-map video, show it on the TV, and lay a grid over it.
+A presentation console for the *Book of the Fallen* table. Load a still image or an animated
+map video, show it on the TV, and lay a grid over it; put a handout or a portrait in front of
+the players; and prepare whole sessions as a running order of scenes before game night.
 
 It exists because most of the campaign's map library is commercial VTT art: a good share is
 `_gridless` and needs a grid drawn, and the rest carries one baked in at a stated pitch
@@ -17,23 +18,42 @@ npm install
 npm start        # http://localhost:4300
 ```
 
-- **`/control`** on the laptop — library, grid controls, calibration.
-- **`/present`** on the TV — the map and the grid, nothing else.
+- **`/control`** on the laptop — the running order, library, handouts, cast, grid controls.
+- **`/sessions`** on the laptop — preparing sessions before game night.
+- **`/present`** on the TV — only what the DM sends, nothing else.
 
 Open the TV window from the button in the control screen's top bar. The two stay in step
 over `BroadcastChannel`; the control window is the only writer.
 
-**The port matters.** The map library and every grid preset live in IndexedDB, which is
-scoped to the origin. Serving on anything other than 4300 presents an empty app with no
+**The port matters.** Run this way, the map library, every grid preset and every session
+live in IndexedDB, which is scoped to the origin. Serving on anything other than 4300 presents an empty app with no
 library and no presets. The Chaos Engine owns 4200 for the same reason.
 
 ```
 npm test                    # watch mode
 npm test -- --watch=false   # a single run
 npm run build               # production build
+npm run test:server         # the server and its data API
 ```
 
+To try the Umbrel's storage locally, serve the build with a data folder:
+
+```
+npm run build
+DATA_DIR=./data DM_KEY=anything node tools/serve.mjs 4310
+```
+
+Leave out `DM_KEY` and a key is generated into `data/dm-key`. Use another port than 4300 for
+this, so the browser's own data at 4300 stays separate.
+
 ## Using it
+
+**Prepare, then send.** The big monitor in the middle is *Prepared*: it is drawn at the TV's own
+shape and shows exactly what the table will see, but nothing in it reaches the TV until you press
+**Enter** or *Send to TV*. The small red-bordered monitor below it is *On the TV*, and the line
+beside it says what is prepared and not yet sent. Grid, turn and framing changes all wait for Send,
+so the table never watches a calibration. A new map fades in by default; choose *Cut* for an
+instant swap. The TV receives the map's bytes only, never its file name.
 
 **Load a map.** Drag one onto the preview, or pick one from the library. Point the app at a
 folder once — drag the folder in, or use *Choose a folder* — and it is remembered between
@@ -48,11 +68,61 @@ refinement afterwards.
 Square and hex grids are supported, hex in both orientations. Everything is saved against
 that map and comes back the next time you open it.
 
-**Black out the TV** while you set up the next scene.
+**Turn and frame it.** **R** and **Shift R** turn the map a quarter at a time, art and grid
+together; a tall map on a wide TV gets a hint saying how much a turn would fill. *Whole map*
+(**F**) shows all of it, *Fill* covers the screen, and the wheel and a drag frame it by hand. The
+framing goes to the TV with the scene. The turn is saved with the map, like its grid.
+
+**Hold or black out the TV.** **H** shows the hold screen (the campaign mark) and **B** blacks the
+TV out; pressing the same key again lifts it, and sending a scene lifts it too. A fresh TV window
+starts on the hold screen.
+
+**The TV indicator.** The top bar shows *TV connected* with the TV's resolution while a TV window
+is open on the same address, and *No TV window* when there is none.
+
+**Sessions.** On `/sessions`, start a session for the next game night, give it a date, and
+build its running order: *Add from the library* on that screen, or *Add the prepared map* on
+the table screen, which keeps the turn and framing you set. Each scene points at a map in your
+library by name and size; nothing is copied. A scene marks itself *Not in the library* or
+*Needs a grid* so you can fix it before the table sits down. Add the session's cast and
+handouts, write notes (never shown on the TV), and set the line for the hold screen.
+
+**Resume at the table.** *Resume at scene N* opens the table screen with that scene prepared
+and the TV on hold. Nothing is sent until you press Enter. The running order sits down the
+left: **1**–**9** prepare a scene, **←** **→** step through them. If a scene's map is not in
+the library, drag the file in and it opens with that scene's view.
+
+**Handouts.** On the *Handouts* tab, *Add a handout* (PNG, JPEG, WebP, GIF or AVIF, up to
+25 MB). Clicking one prepares it in the monitor, where it turns and fits like a map; Enter sends
+it over the map. Its title stays on the laptop.
+
+**Portraits.** On the *Cast* tab, add someone with a name and a picture. Choose them, then
+*Full screen* or *Beside the map*: a spotlight goes out at once. The name is hidden unless you
+tick *Show the name on the TV* for that send, with the wording you can edit there and then, and
+the tick clears after every send. **Esc** clears a handout or a portrait from the TV.
+
+**Export and import.** *Export everything* writes one `.chaosmaps.json` file: sessions, every
+grid (including this browser's own), the cast, the handouts and their images. *Restore an
+export* brings it back, and also copies in this browser's grids without overwriting any.
+
+**Keyboard.** Enter send · B black · H hold · ← → scenes · 1–9 prepare a scene · R / Shift R
+turn · F whole map · G grid · M measure · Esc clear the overlay (or cancel measuring) · /
+search the library. The bar along the bottom lists them. None of them fire while you are typing
+in a field, and on a focused button or field Enter and the arrows do that control's own job.
+
+**Light or dark.** The sun and moon button switches the control screen's theme, and this browser
+remembers the choice. The TV is always dark.
 
 ## Hosting on Umbrel
 
-Sessions are played off the always-on Umbrel box, so the development PC can be off. The
+Sessions are played off the always-on Umbrel box, so the development PC can be off.
+
+**Where data lives.** Given a `DATA_DIR`, the server keeps sessions, grids, the cast, handouts
+and their images on the box, and every browser and every address sees the same ones. Without
+it, as today's store compose has it, everything stays in each browser. The store change that
+turns it on, the DM key and how to bring each browser's old grids across are written up in
+`deploy/UMBREL-STORE-CHANGES.md`. The DM key is asked for once per browser; the TV never
+needs it. The
 Chaos Engine owns port 7400; **Chaos Maps owns 7401**.
 
 ```
@@ -108,8 +178,9 @@ API is secure-context gated. On that origin the browser reports:
 | TV sync (BroadcastChannel) | works | works |
 
 So everything works hosted **except the remembered folder**; maps are opened by dragging a
-file onto the preview. The app detects this and says so rather than failing at the point of
-use.
+file onto the preview. The app detects this (`window.isSecureContext`) and says so in the
+library panel: the address is plain http, so open Chaos Maps over https or on localhost. It
+no longer blames the browser, which was the wrong diagnosis on the Umbrel.
 
 To get the library back while hosted, the origin has to be secure. The usual route is
 HTTPS with a real certificate — `tailscale serve` in front of the container issues one for

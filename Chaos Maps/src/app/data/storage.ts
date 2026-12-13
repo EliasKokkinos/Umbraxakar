@@ -12,11 +12,15 @@
  */
 
 const DB_NAME = 'chaos-maps';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const STORE_HANDLES = 'handles';
 export const STORE_PRESETS = 'presets';
 export const STORE_THUMBS = 'thumbnails';
+/** Whole documents (sessions, cast, handouts) when there is no server to keep them. */
+export const STORE_DOCS = 'docs';
+/** Handout and portrait images, as Blobs, when there is no server to keep them. */
+export const STORE_MEDIA = 'media';
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
 
@@ -36,7 +40,7 @@ function openDb(): Promise<IDBDatabase | null> {
     }
     request.onupgradeneeded = () => {
       const db = request.result;
-      for (const store of [STORE_HANDLES, STORE_PRESETS, STORE_THUMBS]) {
+      for (const store of [STORE_HANDLES, STORE_PRESETS, STORE_THUMBS, STORE_DOCS, STORE_MEDIA]) {
         if (!db.objectStoreNames.contains(store)) db.createObjectStore(store);
       }
     };
@@ -87,4 +91,23 @@ export async function idbDelete(store: string, key: string): Promise<void> {
   } catch {
     // Nothing to do — a failed delete leaves a stale entry, which is harmless.
   }
+}
+
+/** Every key and value in a store, for export. Resolves to an empty list on any failure. */
+export async function idbEntries(store: string): Promise<Array<[string, unknown]>> {
+  const db = await openDb();
+  if (!db) return [];
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(store, 'readonly');
+      const os = tx.objectStore(store);
+      const keys = os.getAllKeys();
+      const values = os.getAll();
+      tx.oncomplete = () =>
+        resolve(keys.result.map((key, i) => [String(key), values.result[i]] as [string, unknown]));
+      tx.onerror = () => resolve([]);
+    } catch {
+      resolve([]);
+    }
+  });
 }

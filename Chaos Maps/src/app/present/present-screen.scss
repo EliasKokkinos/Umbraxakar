@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   display: block;
   width: 100vw;
   height: 100vh;
@@ -8,24 +9,46 @@
   overflow: hidden;
 }
 
-app-map-stage {
-  width: 100%;
-  height: 100%;
+.scene {
+  position: absolute;
+  inset: 0;
+
+  &--fade {
+    animation: arrive 450ms ease-out;
+  }
+
+  app-map-stage {
+    width: 100%;
+    height: 100%;
+  }
 }
 
-.blackout {
-  width: 100%;
-  height: 100%;
-  background: var(--cm-void);
+.overlay {
+  animation: arrive 300ms ease-out;
 }
 
-.waiting {
-  margin: 0;
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font-family: var(--cm-serif);
-  font-size: var(--cm-h2);
-  color: color-mix(in srgb, var(--cm-ash) 40%, transparent);
-  letter-spacing: 0.04em;
+// Under reduced motion the global rule shortens these to nothing, so a fade becomes a cut.
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+
+  &--on {
+    opacity: 1;
+  }
+
+  &--black {
+    background: var(--cm-void);
+  }
 }

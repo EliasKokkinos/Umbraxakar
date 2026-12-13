@@ -21,15 +21,16 @@ Here she is mostly wearing the engineer's and the game-UI designer's hats: this 
 
 ## What Chaos Maps Is
 
-A battlemap presenter for the table. It loads a still image or an animated map video, shows it on the TV, and lays a configurable grid over it.
+A presentation console for the table. It shows battlemaps (a still image or an animated map video with a configurable grid over it), handouts and portraits on the TV, and keeps sessions: a running order of scenes prepared before game night.
 
 **`Mission Statement.md` is the source of truth for requirements.** Read it before design work and keep it in sync when requirements change in conversation. It also records what this app deliberately is *not* — not a VTT, not a map editor, not an asset manager.
 
 The problem it solves: most of the campaign's map library is commercial VTT art, and a good share of it is `_gridless`. The rest carries a grid baked in at a stated pitch (`..._50grid.m4v`, `..._40grid.m4v`, `DemoDungeonUHD40.m4v`). Chaos Maps puts a correct grid over the first group and matches the second.
 
-### The two screens
-- **`/control`** — the laptop. Library, drag-and-drop, every grid control, calibration, presets.
-- **`/present`** — the TV. The map and the grid. Nothing else.
+### The screens
+- **`/control`** — the laptop. Library, drag-and-drop, every grid control, calibration, presets. It holds two scenes: the **prepared** one in the big monitor, and the one **on the TV**, shown in a small program monitor. Nothing reaches the TV until the DM sends (Enter). Hold (H) and Blackout (B) sit over whatever is on air.
+- **`/sessions`** — the laptop, before game night. The running order, the session's cast and handouts, its notes and hold-screen line, export and import. It never touches the TV.
+- **`/present`** — the TV. Only what the DM has sent: the map and its grid, a handout or a portrait over it, the hold card, or black. Nothing else.
 
 They stay in step over `BroadcastChannel`, the same mechanism the Chaos Engine uses.
 
@@ -40,15 +41,17 @@ They stay in step over `BroadcastChannel`, the same mechanism the Chaos Engine u
 ### Stack and commands
 - **Angular 22** (standalone, zoneless, signals) with **Vitest**. Needs Node >= 24.15.
 - `npm start` runs the dev server **on port 4300**. `npm test` runs `ng test` (add `--watch=false` for a single run). `npm run build` builds for production. `npm run test:server` runs the static server's own tests (`node --test`).
-- **Hosting on Umbrel.** Chaos Maps is an **Umbrel app**, not a standalone compose project: id `umbraxakar-chaos-maps`, installed from the community store at `https://github.com/EliasKokkinos/umbraxakar-umbrel-apps`, with a tile on the dashboard. Its manifest and compose live in that store repo, not here. Port **7401** (the Chaos Engine owns 7400). The container is **stateless** — no `DATA_DIR`, no volume — because every preset lives in the browser.
+- **Hosting on Umbrel.** Chaos Maps is an **Umbrel app**, not a standalone compose project: id `umbraxakar-chaos-maps`, installed from the community store at `https://github.com/EliasKokkinos/umbraxakar-umbrel-apps`, with a tile on the dashboard. Its manifest and compose live in that store repo, not here. Port **7401** (the Chaos Engine owns 7400).
+  - **Storage follows `DATA_DIR`.** Without it the container is stateless and the app keeps sessions, presets, cast, handouts and images in the browser's IndexedDB. With it, `tools/serve.mjs` answers a small JSON API (`/api/data/:doc`, `/api/media`) and every browser and address sees the same data. The app picks its mode from `/api/health`. The compose change the store repo needs is written up in `deploy/UMBREL-STORE-CHANGES.md` and has **not** been applied there.
+  - **The data API is behind a DM key**, sent as `x-chaos-maps-key`. It comes from `DM_KEY`, or is generated into `DATA_DIR/dm-key` on first start. The Umbrel has no login in front of the app, and these documents hold the DM's notes and portraits the players have not met. `/api/health` is the only open route. Never put a literal key in the public store repo.
   - `Deploy to Umbrel.bat` runs `deploy/deploy-umbrel.ps1`: every test, the build, the image, then a ship into the Umbrel's **private registry** (`127.0.0.1:5000`, compose in the repo's `deploy/registry/`) and a recreate of the app's container using umbreld's own compose files.
   - **Why a registry at all:** umbreld pulls every `image:` in an app's compose on install and update, through the Docker API — it does not check whether the image is already on the box and it ignores `pull_policy`. A `docker load`ed image fails the install with `pull access denied`.
   - **The image is pushed from the Umbrel, not from the dev PC.** Docker Desktop runs its daemon in a VM, so an SSH tunnel to the PC's `127.0.0.1:5000` is invisible to it; the tarball is copied over and pushed over the box's own loopback.
-  - **Export `APP_DATA_DIR` when running compose by hand.** umbreld sets it in the environment; it is *not* resolved into `docker-compose.umbreld.yml`. Chaos Maps has no volume today, but an app that gains one and omits this comes up healthy on an empty directory.
+  - **Export `APP_DATA_DIR` when running compose by hand.** umbreld sets it in the environment; it is *not* resolved into `docker-compose.umbreld.yml`. Once the store gives Chaos Maps its data volume, omitting this brings it up healthy on an empty directory, with every session apparently gone.
   - Docker on umbrelOS needs `sudo` for the `umbrel` user unless it has been added to the `docker` group (`sudo usermod -aG docker umbrel`), which it now has.
   - **The launcher runs Windows PowerShell 5.1**, where `curl` is an alias for `Invoke-WebRequest` — native calls must name the executable (`curl.exe`). PowerShell also turns native-command stderr into a terminating error under `$ErrorActionPreference = 'Stop'`, and `*> $null` does not prevent it, so probe external commands through the `Probe` helper rather than a bare `& docker info`.
   - **Serving over plain http costs the folder library.** A non-localhost http origin is not a secure context, so the File System Access API is withheld entirely and the library cannot work; drag-and-drop, grids, presets and the TV sync are unaffected. Measured, not assumed — see README.md. Both screens must also be opened on the *same* origin, since `BroadcastChannel` is origin-scoped.
-- **The port is deliberate and must not drift.** The library folder handle and every grid preset live in IndexedDB, which is scoped to the origin. Serving on a different port silently presents an empty app with no library and no presets. The Chaos Engine owns 4200 for the same reason; Chaos Maps owns 4300.
+- **The port is deliberate and must not drift.** The library folder handle (always) and, without a `DATA_DIR`, every preset and session live in IndexedDB, which is scoped to the origin. Serving on a different port silently presents an empty app with no library and no presets. The Chaos Engine owns 4200 for the same reason; Chaos Maps owns 4300.
 
 ### Layout
 - `src/app/grid/` is the **pure grid engine**. **Nothing in it may import Angular.**
@@ -56,26 +59,46 @@ They stay in step over `BroadcastChannel`, the same mechanism the Chaos Engine u
   - `grid-geometry.ts` — the square pattern tile, the hex path, lattice/source transforms, cell extent.
   - `calibrate.ts` — solving pitch, angle and offset from a dragged line.
   - `filename-hints.ts` — reading `_50grid`, `UHD40` and `gridless` out of a filename.
+  - `view.ts` — quarter turns and framing (`ViewFrame`: whole map, fill, or a custom centre and zoom), fit and coverage maths, and `framePlacement`, the one transform both screens apply.
   - Specs sit next to the code.
 - `src/app/data/` holds the Angular services and the plumbing.
   - `map-source.ts` — what a map is, which formats count, `mapKey` (the preset identity).
   - `library.ts` — the File System Access API folder, its handle persisted in IndexedDB.
-  - `presets.ts` — per-map grids.
+  - `presets.ts` — per-map `{ grid, turn }`, one `presets` document on the server or one IndexedDB entry per map in the browser. Version 1 presets (a bare grid) still load, with no turn.
+  - `store.ts` — `DataStore`: server or browser storage, chosen once from `/api/health`; the DM key; image upload limits.
+  - `session.ts` — the pure session model: sessions, scenes, cast, handouts, their readers, the running-order helpers, `findMap`, and the `.chaosmaps.json` export format.
+  - `session-store.ts` — `SessionStore`: the sessions, cast and handouts as signals, saved through the `DataStore`; export and import.
+  - `scene.ts` — the pure scene model: what differs between prepared and on-air (`sceneChanges`), hold modes and the Hold/Black key logic, the transition.
+  - `theme.ts` — the light and dark theme for `/control`, remembered in `localStorage`.
   - `storage.ts` — the IndexedDB wrapper. Every read resolves to a fallback instead of rejecting.
-  - `sync.ts` — the `BroadcastChannel` boundary, and `presentMap`.
-- `src/app/shared/map-stage.ts` renders the media and the grid, and is used by **both** screens, so a grid can never look different on the TV from the way the DM set it.
-- `src/app/control/`, `src/app/present/` are the two screens.
+  - `sync.ts` — the `BroadcastChannel` boundary, `presentMap` and `presentScene`, and the readers for everything that crosses it.
+- `src/app/shared/map-stage.ts` renders the media and the grid, and is used by **both** screens, so a grid can never look different on the TV from the way the DM set it. It takes `turn` and `frame` as inputs and emits `frameChange`; it keeps no view state of its own.
+- `src/app/shared/hold-card.ts` (the campaign mark and the session's hold line), `overlay-view.ts` (a handout or portrait over the scene, used by the TV and the program monitor), `key-prompt.ts` (asks for the DM key once) and `icon.ts` (the inline icon set).
+- `src/app/control/`, `src/app/sessions/`, `src/app/present/` are the screens. `control/shortcuts.ts` maps keys to commands, purely, and holds the shortcut bar; `running-order.ts`, `handout-panel.ts` and `cast-panel.ts` are the control screen's side panels.
+
+### The sync contract
+- Control → TV: `scene` (a `PresentScene`: map, grid, turn, frame, transition), `overlay` (a handout or a portrait, or null to clear), `hold` (`off`, `hold`, `black`, plus the session's hold line), and `ping` when a control window opens.
+- An overlay's image is a nameless `Blob` too. A handout carries its turn and fit, never its title. A portrait carries `name` and `line` **only** when the DM ticked "show the name" for that send; the tick clears after every send. `presentHandout` and `presentPortrait` are the only builders, and `readOverlay` is the TV's reader.
+- TV → control: `hello` with its size when it opens or is pinged, `alive` with its size every 4 s and on resize, `bye` when it closes. The control screen shows *TV connected* until 10 s pass without word. The TV may report its own size and presence and nothing else.
+- The map travels as an opaque `id` (a counter per opened file, never derived from it), its kind, and **a nameless `Blob`** cut from the File with `file.slice(0, size, type)`. A `File` keeps its `name` through structured clone, so posting the File itself leaks the filename. The id lets the TV keep a map it already has when only the grid, turn or framing changed.
+- On `hello` the control screen re-sends the on-air scene (as a cut), the overlay and the hold state, so a TV window opened late catches up.
 
 ### Invariants you do not break
 - **`src/app/grid/` never imports Angular.** It is pure functions over plain data.
 - **All grid lengths are in SOURCE pixels**, the pixel grid of the map file — never the screen. That is what keeps the grid locked to the artwork through zoom and pan. The single exception is `weight`, which is screen pixels and is divided by the current scale at render time; it is commented as such.
+- **A turn is a view, not a grid edit.** The art and the grid turn together as one CSS transform on the stage's frame; the `GridSpec` never changes when the map turns, and its numbers stay in source pixels. Turns are quarter turns only. Framing centres are source pixels too, and zoom is relative to the whole-map fit, so each screen resolves a frame against its own box.
 - **Reduce a lattice offset by `latticePeriod`, never by `size`.** A hex grid does not repeat on its cell pitch — pointy-top rows alternate a half-cell shift and only come back around after `3R`. Reducing by the pitch slides the grid off the art, which is the subtlest way to break this app.
 - **`/control` is the only writer.** `/present` renders what it is handed, holds no state of its own, reads no directory and opens no dialog.
-- **`presentMap` is the only way a map reaches the TV**, and it carries the media kind and the bytes — deliberately not the filename, path or size. A filename like `CULTIST_LAIR_NIGHT_50grid.m4v` is a spoiler. Anything new the TV needs goes through `presentMap` and gets a line in `sync.spec.ts`.
-- **A spec crossing a window boundary or coming out of storage is untrusted** and goes through `normaliseSpec` / `readGrid`. No stored or posted value may produce a NaN grid.
+- **`presentMap`, `presentHandout` and `presentPortrait` are the only ways anything reaches the TV.** `presentMap` carries an opaque id, the media kind and a nameless `Blob` of the bytes — deliberately not the filename, path or size, and never the `File` itself. A filename like `CULTIST_LAIR_NIGHT_50grid.m4v` is a spoiler. Anything new the TV needs goes through one of them and gets a line in `sync.spec.ts`. No name or file name crosses unless the DM chose to show it.
+- **A spec crossing a window boundary or coming out of storage is untrusted** and goes through `normaliseSpec` / `readGrid`. No stored or posted value may produce a NaN grid. The same holds for sessions, cast, handouts and export files: they go through the readers in `session.ts`, and media ids must match `MEDIA_ID` (a hex digest plus an image extension), which is also what keeps them from naming a path.
+- **The server never stores a map**, only JSON documents and handout and portrait images. Uploads are sniffed by their bytes (PNG, JPEG, WebP, GIF, AVIF), capped at 25 MB, named by SHA-256 and served with `nosniff`. Documents are capped at 5 MB and written through a temp file and a rename. `tools/serve.test.mjs` covers auth, traversal and the limits.
+- **A scene points at a map, never holds one**: by name and size (`mapKey`), then by path. The grid belongs to the map; the turn override and the framing belong to the scene.
 - **Nothing is ever written to a map file.** A grid is a preset beside the map, never baked into the art. The library is read-only; the app does not move, rename, convert or delete.
 - **Object URLs are revoked on every swap.** These files run to hundreds of megabytes and a leaked URL pins the whole file in memory.
 - Animated maps are always `muted` and `loop`. The table has its own sound.
+- **Prepared and on-air stay separate.** Every edit lands on the prepared scene or handout; only `send()` posts a scene or a handout. Hold, Blackout, a portrait spotlight and Esc (clear the overlay) are the only things that change the TV without a send.
+- **Keyboard.** Single keys never fire while typing. Enter and the arrow keys do their native job on a focused button, link, field or select, and act only from the page itself.
+- **Themes live in tokens.** `/control` reads semantic `--cm-*` tokens from `styles.scss`, defined for `:root[data-theme='dark']` and `[data-theme='light']`. `/present` calls `applyTheme('dark')` and is always dark. The map stage and anything drawn over the map use the night colours in both themes. The theme is a browser preference, never part of a preset or a scene.
 - No all-caps labels. Numbers use `.num` (`lining-nums`), and SVG text sets `lining-nums`, because Alegreya's old-style digits never sit centred.
 - All motion respects `prefers-reduced-motion`.
 

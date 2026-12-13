@@ -1,9 +1,25 @@
-@if (blackout()) {
-  <!-- The DM is setting up the next scene. The table sees nothing at all. -->
-  <div class="blackout"></div>
-} @else if (media()) {
-  <app-map-stage [media]="media()" [spec]="spec()" />
-} @else {
-  <!-- Before the first map. Deliberately says nothing about the session. -->
-  <p class="waiting">Chaos Maps</p>
+@let m = media();
+
+<!-- The scene stays mounted under a hold, so lifting it is instant. -->
+@for (key of [arrival()]; track key) {
+  <div class="scene" [class.scene--fade]="fade()">
+    @if (m) {
+      <app-map-stage [media]="m" [spec]="spec()" [turn]="turn()" [frame]="frame()" />
+    }
+  </div>
 }
+
+<!-- A handout or a portrait over the scene. The scene stays mounted beneath it. -->
+@if (overlay(); as o) {
+  @for (key of [overlayArrival()]; track key) {
+    <app-overlay-view class="overlay" [overlay]="o" />
+  }
+}
+
+<!-- Before the first map, and whenever the DM holds: the campaign mark, nothing else. -->
+<div class="layer" [class.layer--on]="hold() === 'hold' || (!m && hold() === 'off')">
+  <app-hold-card [line]="holdLine()" />
+</div>
+
+<!-- The DM is setting up the next scene. The table sees nothing at all. -->
+<div class="layer layer--black" [class.layer--on]="hold() === 'black'"></div>

@@ -7,6 +7,13 @@
       "runtimeArgs": ["start", "--", "--port", "7402"],
       "cwd": "Codex",
       "port": 7402
+    },
+    {
+      "name": "chaos-maps",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start"],
+      "cwd": "Chaos Maps",
+      "port": 4300
     }
   ]
 }

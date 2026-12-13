@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('./control/control-screen').then((m) => m.ControlScreen),
   },
   {
+    path: 'sessions',
+    title: 'Chaos Maps: sessions',
+    loadComponent: () => import('./sessions/sessions-screen').then((m) => m.SessionsScreen),
+  },
+  {
     path: 'present',
     title: 'Chaos Maps',
     loadComponent: () => import('./present/present-screen').then((m) => m.PresentScreen),

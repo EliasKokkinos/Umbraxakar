@@ -12,20 +12,33 @@ import {
 import { GridSpec, latticePeriod } from '../grid/grid';
 import { gridExtent, hexPath, squarePatternTile, Vec } from '../grid/grid-geometry';
 import { MIN_DRAG_PX, cellsAcross } from '../grid/calibrate';
+import {
+  ResolvedFrame,
+  Turn,
+  ViewFrame,
+  WHOLE_MAP,
+  customFrame,
+  fitScale,
+  framePlacement,
+  panFrame,
+  resolveFrame,
+  zoomFrame,
+} from '../grid/view';
 import { MapKind } from '../data/map-source';
 
 /**
- * The map and its grid, used by both screens.
+ * The map and its grid, used by every screen.
  *
- * One component renders both `/control` and `/present` so a grid can never look different
- * on the TV from the way the DM set it. The screens differ only in what they pass in:
- * the control window turns `interactive` on and gets zoom, pan and calibration; the TV
- * passes nothing and gets a bare fitted map.
+ * One component renders the TV, the prepared monitor and the program monitor, so a grid can
+ * never look different on the TV from the way the DM set it. They differ only in what they
+ * pass in: the prepared monitor turns `interactive` on and gets framing and calibration; the
+ * TV passes nothing and shows what it is sent.
  *
- * The media and the SVG are stacked inside one element that is sized to the *fitted*
- * rectangle, so both are letterboxed identically and the grid cannot drift from the art.
- * Zoom and pan are a transform on that element, which means neither the grid geometry nor
- * the video decode is touched while zooming.
+ * The media and the SVG are stacked inside one element sized to the map at whole-map scale.
+ * A turn, a zoom and a pan are all a transform on that one element, which is why the art and
+ * the grid cannot drift apart and why neither the grid geometry nor the video decode is
+ * touched while framing. The framing itself is not held here: it arrives as `frame` and
+ * leaves as `frameChange`, so the frame the DM sets is the frame the TV is sent.
  */
 
 export interface CalibrationResult {
@@ -44,8 +57,6 @@ export interface StageMedia {
   url: string;
 }
 
-const ZOOM_MIN = 1;
-const ZOOM_MAX = 8;
 const ZOOM_STEP = 1.25;
 
 @Component({
@@ -57,42 +68,68 @@ const ZOOM_STEP = 1.25;
 export class MapStage {
   readonly media = input<StageMedia | null>(null);
   readonly spec = input.required<GridSpec>();
-  /** Control window only: zoom, pan and the calibration drag. */
+  /** A quarter turn of the art and the grid together. Never changes the grid's numbers. */
+  readonly turn = input<Turn>(0);
+  readonly frame = input<ViewFrame>(WHOLE_MAP);
+  /** The prepared monitor only: framing by wheel and drag, and the calibration drag. */
   readonly interactive = input(false);
   readonly calibrating = input(false);
+  /** A small monitor: show an animated map's first frame instead of decoding it again. */
+  readonly paused = input(false);
 
   readonly calibrated = output<CalibrationResult>();
   /** Emitted once the media reports its real pixel size. */
   readonly sized = output<{ width: number; height: number }>();
+  /** The DM framed the view: zoomed or dragged. */
+  readonly frameChange = output<ViewFrame>();
 
-  private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
+  private readonly frameEl = viewChild.required<ElementRef<HTMLElement>>('frameEl');
   private readonly canvas = viewChild<ElementRef<SVGSVGElement>>('canvas');
 
+  /**
+   * The size each media URL reported, kept against the URL it came from.
+   *
+   * Not reset by an effect when the media changes: a blob that is already decoded can fire
+   * `load` before such an effect runs, and the reset would then wipe the real size.
+   */
+  private readonly reported = signal<{ url: string; width: number; height: number } | null>(null);
+  private readonly failedUrl = signal<string | null>(null);
+
   /** The media's own pixel dimensions. Zero until it has loaded. */
-  readonly natural = signal<{ width: number; height: number }>({ width: 0, height: 0 });
+  readonly natural = computed(() => {
+    const r = this.reported();
+    return r && r.url === this.media()?.url
+      ? { width: r.width, height: r.height }
+      : { width: 0, height: 0 };
+  });
   readonly box = signal<{ width: number; height: number }>({ width: 0, height: 0 });
-  readonly zoom = signal(1);
-  readonly pan = signal<Vec>({ x: 0, y: 0 });
 
   readonly dragFrom = signal<Vec | null>(null);
   readonly dragTo = signal<Vec | null>(null);
   /** The media reported an error — a codec the browser will not take, or a bad file. */
-  readonly failed = signal(false);
+  readonly failed = computed(() => {
+    const url = this.media()?.url;
+    return !!url && this.failedUrl() === url;
+  });
 
   private observer?: ResizeObserver;
+  private panStart: { pointer: Vec; frame: ResolvedFrame } | null = null;
+  /**
+   * The frame last emitted and not yet handed back as `frame`. Wheel events arrive faster than
+   * the parent re-renders, and each step must build on the one before it, not on a stale input.
+   */
+  private latest: ResolvedFrame | null = null;
 
   constructor() {
-    // A new map is a new scale: drop any zoom and pan from the previous one.
+    // The parent has handed a frame back: it is the truth again.
     effect(() => {
-      this.media();
-      this.natural.set({ width: 0, height: 0 });
-      this.failed.set(false);
-      this.resetView();
+      this.frame();
+      this.latest = null;
     });
   }
 
   ngAfterViewInit(): void {
-    const host = this.frame().nativeElement.parentElement;
+    const host = this.frameEl().nativeElement.parentElement;
     if (!host || typeof ResizeObserver === 'undefined') return;
     this.observer = new ResizeObserver(() => {
       this.box.set({ width: host.clientWidth, height: host.clientHeight });
@@ -105,24 +142,29 @@ export class MapStage {
     this.observer?.disconnect();
   }
 
-  /** The letterboxed rectangle the map occupies before zoom. */
-  readonly fitted = computed(() => {
+  /** Screen pixels per source pixel with the whole map in view. */
+  readonly fit = computed(() => fitScale(this.natural(), this.box(), this.turn()));
+
+  /** The map element's size: the map at whole-map scale, before it is turned. */
+  readonly element = computed(() => {
     const n = this.natural();
-    const b = this.box();
-    if (n.width <= 0 || n.height <= 0 || b.width <= 0 || b.height <= 0) {
-      return { width: 0, height: 0 };
-    }
-    const scale = Math.min(b.width / n.width, b.height / n.height);
-    return { width: n.width * scale, height: n.height * scale };
+    const f = this.fit();
+    return { width: n.width * f, height: n.height * f };
+  });
+
+  readonly resolved = computed(() =>
+    resolveFrame(this.frame(), this.natural(), this.box(), this.turn()),
+  );
+
+  readonly transform = computed(() => {
+    const { pan, zoom } = framePlacement(this.resolved(), this.natural(), this.fit(), this.turn());
+    return `translate(-50%,-50%) translate(${pan.x}px,${pan.y}px) rotate(${this.turn()}deg) scale(${zoom})`;
   });
 
   /** Screen pixels per source pixel, including zoom. */
-  readonly scale = computed(() => {
-    const n = this.natural();
-    const f = this.fitted();
-    if (n.width <= 0 || f.width <= 0) return 0;
-    return (f.width / n.width) * this.zoom();
-  });
+  readonly scale = computed(() => this.fit() * this.resolved().zoom);
+
+  readonly zoomed = computed(() => this.resolved().zoom > 1.0001);
 
   readonly viewBox = computed(() => {
     const n = this.natural();
@@ -140,8 +182,8 @@ export class MapStage {
    */
   readonly loading = computed(() => this.media() !== null && !this.ready() && !this.failed());
 
-  onError(): void {
-    this.failed.set(true);
+  onError(event: Event): void {
+    this.failedUrl.set((event.target as HTMLImageElement | HTMLVideoElement).src);
   }
 
   /**
@@ -180,6 +222,13 @@ export class MapStage {
     return gridExtent(this.spec(), n.width, n.height);
   });
 
+  /**
+   * Pattern ids must be unique in the document: the control screen draws two stages at once,
+   * and a second `#cm-grid` would silently take the first one's tile.
+   */
+  private static nextId = 0;
+  readonly uid = `cm${++MapStage.nextId}`;
+
   /** A live cell count while the DM is dragging, so they confirm a number they can see. */
   readonly dragCells = computed(() => {
     const from = this.dragFrom();
@@ -188,39 +237,27 @@ export class MapStage {
     return cellsAcross(from, to, this.spec().size);
   });
 
-  readonly dragLength = computed(() => {
-    const from = this.dragFrom();
-    const to = this.dragTo();
-    if (!from || !to) return 0;
-    return Math.hypot(to.x - from.x, to.y - from.y);
-  });
-
   onImageLoad(event: Event): void {
     const el = event.target as HTMLImageElement;
-    this.setNatural(el.naturalWidth, el.naturalHeight);
+    this.setNatural(el.src, el.naturalWidth, el.naturalHeight);
   }
 
   onVideoMeta(event: Event): void {
     const el = event.target as HTMLVideoElement;
-    this.setNatural(el.videoWidth, el.videoHeight);
+    this.setNatural(el.src, el.videoWidth, el.videoHeight);
   }
 
-  private setNatural(width: number, height: number): void {
+  private setNatural(url: string, width: number, height: number): void {
     if (width > 0 && height > 0) {
-      this.natural.set({ width, height });
+      this.reported.set({ url, width, height });
       this.sized.emit({ width, height });
     }
   }
 
-  resetView(): void {
-    this.zoom.set(1);
-    this.pan.set({ x: 0, y: 0 });
-  }
-
   zoomBy(factor: number): void {
-    const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, this.zoom() * factor));
-    this.zoom.set(next);
-    if (next === ZOOM_MIN) this.pan.set({ x: 0, y: 0 });
+    const next = zoomFrame(this.latest ?? this.resolved(), factor, this.natural());
+    this.latest = next;
+    this.frameChange.emit(next.zoom <= 1.0001 ? WHOLE_MAP : customFrame(next));
   }
 
   zoomIn(): void {
@@ -240,8 +277,8 @@ export class MapStage {
   /**
    * Pointer position in SOURCE pixels.
    *
-   * Taken from the SVG's own screen matrix rather than computed from zoom and pan, so it
-   * stays correct however the element is transformed, scrolled or letterboxed.
+   * Taken from the SVG's own screen matrix rather than computed from zoom, pan and turn, so
+   * it stays correct however the element is transformed, turned, scrolled or letterboxed.
    */
   private toSource(event: PointerEvent): Vec | null {
     const svg = this.canvas()?.nativeElement;
@@ -266,13 +303,11 @@ export class MapStage {
       this.dragTo.set(p);
       return;
     }
-    if (this.zoom() > 1) {
-      this.panStart = { pointer: { x: event.clientX, y: event.clientY }, pan: this.pan() };
+    if (this.zoomed()) {
+      this.panStart = { pointer: { x: event.clientX, y: event.clientY }, frame: this.resolved() };
       (event.target as Element).setPointerCapture?.(event.pointerId);
     }
   }
-
-  private panStart: { pointer: Vec; pan: Vec } | null = null;
 
   onPointerMove(event: PointerEvent): void {
     if (!this.interactive()) return;
@@ -281,11 +316,12 @@ export class MapStage {
       if (p) this.dragTo.set(p);
       return;
     }
-    if (this.panStart) {
-      this.pan.set({
-        x: this.panStart.pan.x + (event.clientX - this.panStart.pointer.x),
-        y: this.panStart.pan.y + (event.clientY - this.panStart.pointer.y),
-      });
+    const start = this.panStart;
+    if (start) {
+      const delta = { x: event.clientX - start.pointer.x, y: event.clientY - start.pointer.y };
+      this.frameChange.emit(
+        customFrame(panFrame(start.frame, delta, this.fit(), this.turn(), this.natural())),
+      );
     }
   }
 

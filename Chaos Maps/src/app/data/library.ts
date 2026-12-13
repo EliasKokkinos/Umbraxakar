@@ -31,6 +31,18 @@ type PermissionCapableHandle = FileSystemDirectoryHandle & {
   requestPermission?(descriptor: { mode: 'read' | 'readwrite' }): Promise<PermissionState>;
 };
 
+/**
+ * Whether this address is a secure context.
+ *
+ * The File System Access API exists only on https or localhost. Served from the Umbrel over
+ * plain http (`http://umbrel.local:7401`) the browser withholds it entirely, so a Chromium
+ * browser that could read a folder anywhere else cannot here. The control screen tells the
+ * DM that the *address* is the problem, not the browser.
+ */
+export function secureContext(): boolean {
+  return typeof window === 'undefined' || window.isSecureContext !== false;
+}
+
 /** Whether the folder *picker* can be opened. Managed Chrome installs often block it. */
 export function folderPickerAvailable(): boolean {
   return typeof window !== 'undefined' && 'showDirectoryPicker' in window;
@@ -79,6 +91,14 @@ export class LibraryService {
   /** True when the scan stopped at MAX_ENTRIES, so the UI can say so. */
   readonly truncated = signal(false);
   readonly error = signal<string | null>(null);
+
+  private restoring: Promise<boolean> | null = null;
+
+  /** `restore`, once per visit, however many screens ask for the library. */
+  ensure(): Promise<boolean> {
+    this.restoring ??= this.restore();
+    return this.restoring;
+  }
 
   /** Re-open the folder chosen in a previous session, if permission still stands. */
   async restore(): Promise<boolean> {

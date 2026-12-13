@@ -1,0 +1,343 @@
+@let s = selected();
+@let dark = theme.theme() === 'dark';
+
+<header class="bar">
+  <h1 class="brand">Chaos Maps</h1>
+  <a routerLink="/control"><app-icon name="back" /> Back to the table</a>
+  <span class="dim">·</span>
+  <b>Sessions</b>
+  <span class="spacer"></span>
+  <span class="saved" [class.saved--bad]="!!store.error()">
+    @if (!store.error()) {
+      <app-icon name="check" />
+    }
+    {{ savedLine() }}
+  </span>
+  <button
+    type="button"
+    class="icon-btn"
+    (click)="theme.toggle()"
+    [attr.aria-label]="dark ? 'Switch to the light theme' : 'Switch to the dark theme'"
+  >
+    <app-icon [name]="dark ? 'sun' : 'moon'" />
+  </button>
+</header>
+
+@if (message(); as m) {
+  <p class="notice notice--info" role="status">
+    {{ m }} <button type="button" (click)="message.set(null)">Dismiss</button>
+  </p>
+}
+
+@if (store.needsKey() && !keyDismissed()) {
+  <app-key-prompt (unlocked)="unlocked()" (later)="keyDismissed.set(true)" />
+}
+
+<div class="work">
+  <!-- The list of sessions -->
+  <aside class="list">
+    <div class="list__top">
+      <div class="row">
+        <button type="button" class="btn-primary with-icon" (click)="newSession()"><app-icon name="plus" /> New session</button>
+        <label class="file-btn">
+          <app-icon name="download" /> Import
+          <input type="file" accept=".json,application/json" (change)="importFile($event)" />
+        </label>
+      </div>
+      <label class="search">
+        <app-icon name="search" />
+        <span class="visually-hidden">Search sessions and scenes</span>
+        <input type="search" placeholder="Search sessions and scenes" [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+    </div>
+
+    <div class="list__body">
+      <h2 class="group">Sessions <span class="num">{{ current().length }}</span></h2>
+      @for (x of current(); track x.id) {
+        <button type="button" class="card" [class.card--on]="x.id === s?.id" (click)="choose(x)">
+          <span class="card__name">{{ x.name }}</span>
+          <span class="card__meta num">{{ summary(x) }}</span>
+          @if (resumeLine(x); as r) {
+            <span class="card__resume">{{ r }}</span>
+          }
+        </button>
+      } @empty {
+        <p class="hint" role="status">{{ sessions.loaded() ? 'No sessions yet. Start one for the next game night.' : 'Reading sessions…' }}</p>
+      }
+      @if (archived().length) {
+        <details class="archived">
+          <summary class="group">Archived <span class="num">{{ archived().length }}</span></summary>
+          @for (x of archived(); track x.id) {
+            <button type="button" class="card" [class.card--on]="x.id === s?.id" (click)="choose(x)">
+              <span class="card__name">{{ x.name }}</span>
+              <span class="card__meta num">{{ summary(x) }}</span>
+            </button>
+          }
+        </details>
+      }
+    </div>
+
+    <div class="list__foot">
+      @if (store.mode() === 'server') {
+        <p class="hint">
+          Stored on <b>the Umbrel</b>, in the Chaos Maps app's own folder. Every browser on this
+          address sees the same sessions.
+        </p>
+        <button type="button" class="mini" (click)="bringGrids()">Copy this browser's grids to the Umbrel</button>
+      } @else {
+        <p class="hint">
+          Stored in <b>this browser</b> only. Export to keep a copy, or to move everything to the
+          Umbrel.
+        </p>
+      }
+      <div class="row">
+        <button type="button" class="with-icon mini" (click)="exportAll()"><app-icon name="upload" /> Export everything</button>
+        <label class="file-btn mini">
+          <app-icon name="download" /> Restore an export
+          <input type="file" accept=".json,application/json" (change)="importFile($event)" />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- The selected session -->
+  <main class="main">
+    @if (!s) {
+      @if (sessions.loaded()) {
+        <p class="hint">Choose a session, or start a new one.</p>
+      }
+    } @else {
+      <div class="head">
+        <div class="head__title">
+          <input class="name" aria-label="Session name" [value]="s.name" (change)="rename($any($event.target).value)" />
+          <div class="row dim">
+            <label class="with-icon">
+              Date
+              <input type="date" [value]="s.date" (change)="setDate($any($event.target).value)" />
+            </label>
+            <span class="num">Created {{ when(s.createdAt) }}</span>
+            <span class="num">Last opened {{ when(s.lastOpenedAt) }}</span>
+          </div>
+        </div>
+        <div class="head__actions">
+          <div class="row">
+            <button type="button" class="with-icon" (click)="duplicate()"><app-icon name="copy" /> Duplicate</button>
+            <button type="button" class="with-icon" (click)="exportOne()"><app-icon name="upload" /> Export</button>
+            <button type="button" class="with-icon" (click)="toggleArchived()">
+              <app-icon name="archive" /> {{ s.archived ? 'Restore' : 'Archive' }}
+            </button>
+            <button type="button" class="btn-primary with-icon" (click)="resume()">
+              <app-icon name="play" />
+              {{ resumeIndex() === null ? 'Open at the table' : 'Resume at scene ' + (resumeIndex()! + 1) }}
+            </button>
+          </div>
+          <p class="hint">Resuming opens the table with that scene prepared and the TV on hold. Nothing is sent until you press Send.</p>
+        </div>
+      </div>
+
+      <section class="order">
+        <div class="order__head">
+          <h2 class="panel-title">
+            Running order
+            <span class="faint num">
+              {{ s.scenes.length }} {{ s.scenes.length === 1 ? 'scene' : 'scenes' }}
+              @if (attention()) {
+                · {{ attention() }} {{ attention() === 1 ? 'needs' : 'need' }} attention
+              }
+            </span>
+          </h2>
+          <button type="button" class="with-icon" [attr.aria-expanded]="finding()" (click)="finding.set(!finding())">
+            <app-icon name="plus" /> Add from the library
+          </button>
+        </div>
+
+        @if (finding()) {
+          <div class="finder">
+            @if (library.entries().length === 0) {
+              <p class="hint">
+                The library is not open in this browser. Open it on the table screen, or add the
+                prepared map from there with <b>Add the prepared map</b>.
+              </p>
+            } @else {
+              <label class="search">
+                <app-icon name="search" />
+                <span class="visually-hidden">Find a map</span>
+                <input type="search" placeholder="Find a map by name or folder" [value]="findQuery()"
+                  (input)="findQuery.set($any($event.target).value)" />
+              </label>
+              <ul>
+                @for (e of found(); track e.meta.path) {
+                  <li>
+                    <button type="button" class="found" (click)="addFromLibrary(e)">
+                      <app-icon name="plus" /> <span>{{ e.meta.path }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+
+        <div class="table" role="table" aria-label="Running order">
+          <div class="tr th" role="row">
+            <span role="columnheader">Order</span>
+            <span role="columnheader">Scene (only you see this)</span>
+            <span role="columnheader">Turn</span>
+            <span role="columnheader">Framing</span>
+            <span role="columnheader">Grid</span>
+            <span role="columnheader"><span class="visually-hidden">Remove</span></span>
+          </div>
+          <div class="rows">
+            @for (x of s.scenes; track x.id; let i = $index, first = $first, last = $last) {
+              @let g = grid(x.map);
+              <div class="tr" role="row" tabindex="0" [class.tr--resume]="x.id === s.resume.sceneId" (keydown)="rowKey($event, i)">
+                <span class="order-cell" role="cell">
+                  <button type="button" class="mini icon" (click)="move(i, -1)" [disabled]="first" aria-label="Move up"><app-icon name="up" /></button>
+                  <button type="button" class="mini icon" (click)="move(i, 1)" [disabled]="last" aria-label="Move down"><app-icon name="down" /></button>
+                  <span class="num faint">{{ i + 1 }}</span>
+                </span>
+                <span class="scene-cell" role="cell">
+                  <input aria-label="Scene title" [value]="x.title" (change)="retitle(x.id, $any($event.target).value)" />
+                  <span class="path faint">{{ x.map.path }}</span>
+                </span>
+                <span role="cell">
+                  <select aria-label="Turn" [value]="x.turn === null ? '' : '' + x.turn" (change)="setSceneTurn(x.id, $any($event.target).value)">
+                    <option value="" [selected]="x.turn === null">Map's own</option>
+                    @for (t of turns; track t) {
+                      <option [value]="'' + t" [selected]="x.turn === t">{{ t }}°</option>
+                    }
+                  </select>
+                </span>
+                <span role="cell" class="dim">{{ describeFrame(x.frame) }}</span>
+                <span role="cell" class="tags">
+                  @if (missing(x.map)) {
+                    <span class="tag tag--bad"><app-icon name="warn" /> Not in the library</span>
+                  } @else {
+                    <span class="tag" [class.tag--ok]="g.tone === 'ok'" [class.tag--warn]="g.tone === 'warn'">
+                      @if (g.tone === 'ok') {
+                        <app-icon name="check" />
+                      }
+                      {{ g.label }}
+                    </span>
+                  }
+                  @if (x.id === s.resume.sceneId) {
+                    <span class="tag tag--prep">Resume</span>
+                  }
+                </span>
+                <span role="cell"><button type="button" class="mini" (click)="remove(x.id)">Remove</button></span>
+              </div>
+            } @empty {
+              <p class="hint empty">No scenes yet. Add maps from the library here, or from the table with <b>Add the prepared map</b>.</p>
+            }
+          </div>
+          <p class="hint foot">
+            Use the arrows, or <kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd> on a focused row, to reorder. A scene
+            points at a map in your library by name and size; nothing is copied. A scene's framing is set
+            on the table screen.
+          </p>
+        </div>
+      </section>
+    }
+  </main>
+
+  <!-- Cast, handouts, notes, hold screen -->
+  <aside class="side">
+    @if (s) {
+      <section class="sec">
+        <h2 class="panel-title"><app-icon name="user" /> Cast <span class="aside num">{{ s.cast.length }}</span></h2>
+        <ul class="faces">
+          @for (id of s.cast; track id) {
+            @if (castById().get(id); as c) {
+              <li>
+                @if (sessions.imageUrl(c.image); as url) {
+                  <img class="thumb" [src]="url" alt="" />
+                } @else {
+                  <span class="thumb"></span>
+                }
+                <span class="cap">{{ c.name }}</span>
+                <button type="button" class="x" (click)="toggleCast(id, false)" [attr.aria-label]="'Take ' + c.name + ' out of this session'">
+                  <app-icon name="close" />
+                </button>
+              </li>
+            }
+          }
+        </ul>
+        @let others = sessions.cast();
+        @if (others.length > s.cast.length) {
+          <select aria-label="Add from the cast" (change)="toggleCast($any($event.target).value, true); $any($event.target).value = ''">
+            <option value="">Add from the cast…</option>
+            @for (c of others; track c.id) {
+              @if (!s.cast.includes(c.id)) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            }
+          </select>
+        }
+        <details>
+          <summary class="dim">Someone new</summary>
+          <form class="field" (submit)="addCast($event)">
+            <input name="name" placeholder="Name (only you see it)" required />
+            <input name="line" placeholder="Epithet (optional)" />
+            <input name="image" type="file" [accept]="accept" required aria-label="Portrait" />
+            <button type="submit">Add to the cast</button>
+          </form>
+        </details>
+      </section>
+
+      <section class="sec">
+        <h2 class="panel-title"><app-icon name="image" /> Handouts <span class="aside num">{{ s.handouts.length }}</span></h2>
+        <ul class="faces faces--wide">
+          @for (id of s.handouts; track id) {
+            @if (handoutById().get(id); as h) {
+              <li>
+                @if (sessions.imageUrl(h.image); as url) {
+                  <img class="thumb" [src]="url" alt="" />
+                } @else {
+                  <span class="thumb"></span>
+                }
+                <span class="cap">{{ h.title }}</span>
+                <button type="button" class="x" (click)="toggleHandout(id, false)" [attr.aria-label]="'Take ' + h.title + ' out of this session'">
+                  <app-icon name="close" />
+                </button>
+              </li>
+            }
+          }
+        </ul>
+        <div class="row">
+          <label class="file-btn mini">
+            <app-icon name="upload" /> Add a handout
+            <input type="file" [accept]="accept" (change)="uploadHandout($event)" />
+          </label>
+          @if (sessions.handouts().length > s.handouts.length) {
+            <select aria-label="Add an existing handout" (change)="toggleHandout($any($event.target).value, true); $any($event.target).value = ''">
+              <option value="">Add an existing one…</option>
+              @for (h of sessions.handouts(); track h.id) {
+                @if (!s.handouts.includes(h.id)) {
+                  <option [value]="h.id">{{ h.title }}</option>
+                }
+              }
+            </select>
+          }
+        </div>
+        <p class="hint">
+          The app keeps its own copy of each image{{ store.mode() === 'server' ? ' on the Umbrel, so it opens on any screen' : '' }}.
+          Your originals are untouched.
+        </p>
+      </section>
+
+      <section class="sec">
+        <h2 class="panel-title"><app-icon name="notes" /> Session notes <span class="aside">never on the TV</span></h2>
+        <textarea rows="5" aria-label="Session notes" [value]="s.notes" (input)="edit(withNotes($any($event.target).value))"></textarea>
+      </section>
+
+      <section class="sec">
+        <h2 class="panel-title"><app-icon name="tv" /> Hold screen</h2>
+        <label class="field">
+          Line under the campaign mark
+          <input maxlength="140" placeholder="We resume shortly" [value]="s.holdLine" (input)="edit(withHoldLine($any($event.target).value))" />
+        </label>
+        <p class="hint">Shows with the hold screen, and the TV starts on hold when you resume.</p>
+      </section>
+    }
+  </aside>
+</div>

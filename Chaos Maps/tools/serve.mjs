@@ -1,13 +1,31 @@
-// Serves the built Chaos Maps. No dependencies: plain Node.
+// Serves the built Chaos Maps, and optionally keeps its data. No dependencies: plain Node.
 //
 //   Local:           node tools/serve.mjs 4300
-//   Umbrel (Docker): APP_DIR=/app/browser HOST=0.0.0.0 PORT=7401 node serve.mjs
+//   Umbrel (Docker): APP_DIR=/app/browser HOST=0.0.0.0 PORT=7401 DATA_DIR=/data node serve.mjs
 //
-// Unlike the Chaos Engine's server this one keeps no data. Chaos Maps stores every grid
-// preset and the library folder handle in the browser, so the server is purely static and
-// there is nothing on the Umbrel's disk to back up.
+// Without DATA_DIR the server is purely static, and the app keeps sessions, presets and
+// images in the browser (IndexedDB), as it always has.
+//
+// With DATA_DIR it also answers a small JSON API, so every browser and every address for the
+// same Umbrel sees the same sessions:
+//
+//   GET  /api/health              open; says whether the server stores data
+//   GET  /api/auth                204 if the DM key is right, else 401
+//   GET  /api/data/:doc           sessions | presets | cast | handouts  (null if never written)
+//   PUT  /api/data/:doc           replace the document (JSON, at most 5 MB)
+//   POST /api/media               an image body (png, jpeg, webp, gif, avif; at most 25 MB)
+//   GET  /api/media/:id           the image back
+//   DELETE /api/media/:id
+//
+// Every route but health needs the DM key in the `x-chaos-maps-key` header. The Umbrel sits
+// on the LAN and the tailnet with no login in front of the app, and these documents hold the
+// DM's notes and portraits the players have not met yet. The key comes from DM_KEY, or is
+// generated into DATA_DIR/dm-key on first run. The TV never needs it.
+//
+// Map files are never stored here. They stay on the DM's disk.
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -52,21 +70,222 @@ export function looksLikeAsset(urlPath) {
   return extname(urlPath.split('?')[0]) !== '';
 }
 
-export function createApp(appDir) {
+// ---- the data API ----
+
+export const KEY_HEADER = 'x-chaos-maps-key';
+export const DOCS = new Set(['sessions', 'presets', 'cast', 'handouts']);
+export const LIMITS = { json: 5 * 1024 * 1024, image: 25 * 1024 * 1024 };
+
+/** A media id: the SHA-256 of the bytes plus the extension. The shape alone rules out traversal. */
+export const MEDIA_ID = /^[a-f0-9]{64}\.(png|jpg|webp|gif|avif)$/;
+
+const IMAGE_TYPES = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  avif: 'image/avif',
+};
+
+/**
+ * What an image really is, from its first bytes. The declared type is not trusted: an
+ * upload claiming to be a PNG that is really HTML or SVG would otherwise be served back
+ * with an image type to a browser that sniffs.
+ */
+export function sniffImage(bytes) {
+  const b = bytes;
+  const ascii = (start, end) => b.subarray(start, end).toString('latin1');
+  if (b.length >= 8 && b[0] === 0x89 && ascii(1, 4) === 'PNG') return 'png';
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
+  if (b.length >= 6 && (ascii(0, 6) === 'GIF87a' || ascii(0, 6) === 'GIF89a')) return 'gif';
+  if (b.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'webp';
+  if (b.length >= 12 && ascii(4, 8) === 'ftyp' && ['avif', 'avis'].includes(ascii(8, 12))) return 'avif';
+  return null;
+}
+
+/**
+ * The DM key: DM_KEY if set, otherwise one generated into DATA_DIR on first run and reused
+ * after. Returns the key and where it came from, so the server can say where to find it.
+ */
+export async function resolveDmKey(dataDir, envKey) {
+  if (envKey && envKey.trim()) return { key: envKey.trim(), from: 'env' };
+  const file = join(dataDir, 'dm-key');
+  const existing = await readFile(file, 'utf8').catch(() => '');
+  if (existing.trim()) return { key: existing.trim(), from: file };
+  const key = randomBytes(18).toString('base64url');
+  await mkdir(dataDir, { recursive: true });
+  await writeFile(file, key + '\n', { mode: 0o600 });
+  return { key, from: file };
+}
+
+/** Constant-time comparison, so the key cannot be found a character at a time. */
+export function keyMatches(given, expected) {
+  if (typeof given !== 'string' || !expected) return false;
+  const a = createHash('sha256').update(given).digest();
+  const b = createHash('sha256').update(expected).digest();
+  return timingSafeEqual(a, b);
+}
+
+class TooLarge extends Error {}
+
+/** Read a request body, refusing it the moment it passes `limit` bytes. */
+function readBody(req, limit) {
+  return new Promise((done, fail) => {
+    const declared = Number(req.headers['content-length']);
+    if (Number.isFinite(declared) && declared > limit) {
+      fail(new TooLarge());
+      return;
+    }
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        req.removeAllListeners('data');
+        req.resume();
+        fail(new TooLarge());
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => done(Buffer.concat(chunks)));
+    req.on('error', fail);
+  });
+}
+
+/** Write through a temporary file and a rename, so a crash never leaves half a document. */
+async function writeAtomic(file, data) {
+  const temp = `${file}.${randomBytes(6).toString('hex')}.tmp`;
+  await writeFile(temp, data);
+  await rename(temp, file);
+}
+
+function json(res, status, body) {
+  res.writeHead(status, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
+  res.end(body === undefined ? undefined : JSON.stringify(body));
+}
+
+async function handleApi(req, res, path, data) {
+  const method = req.method;
+
+  if (path === '/api/health') {
+    json(res, 200, { app: 'chaos-maps', storage: data ? 'server' : 'browser', ok: true });
+    return;
+  }
+  if (!data) {
+    json(res, 404, { error: 'This server keeps no data. The app stores everything in the browser.' });
+    return;
+  }
+  if (!keyMatches(req.headers[KEY_HEADER], data.key)) {
+    json(res, 401, { error: 'The DM key is missing or wrong.' });
+    return;
+  }
+
+  if (path === '/api/auth') {
+    if (method !== 'GET') return json(res, 405, { error: 'GET only.' });
+    res.writeHead(204, { 'cache-control': 'no-store' }).end();
+    return;
+  }
+
+  const doc = /^\/api\/data\/([a-z]+)$/.exec(path);
+  if (doc) {
+    const name = doc[1];
+    if (!DOCS.has(name)) return json(res, 404, { error: 'No such document.' });
+    const file = join(data.dir, `${name}.json`);
+    if (method === 'GET') {
+      const text = await readFile(file, 'utf8').catch(() => 'null');
+      res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
+      res.end(text);
+      return;
+    }
+    if (method === 'PUT') {
+      const body = await readBody(req, LIMITS.json);
+      let parsed;
+      try {
+        parsed = JSON.parse(body.toString('utf8'));
+      } catch {
+        return json(res, 400, { error: 'Not JSON.' });
+      }
+      if (parsed === null || typeof parsed !== 'object') return json(res, 400, { error: 'Expected an object or a list.' });
+      await writeAtomic(file, JSON.stringify(parsed));
+      json(res, 200, { ok: true, savedAt: new Date().toISOString() });
+      return;
+    }
+    res.writeHead(405, { allow: 'GET, PUT' }).end();
+    return;
+  }
+
+  if (path === '/api/media') {
+    if (method !== 'POST') {
+      res.writeHead(405, { allow: 'POST' }).end();
+      return;
+    }
+    const body = await readBody(req, LIMITS.image);
+    const ext = sniffImage(body);
+    if (!ext) return json(res, 415, { error: 'Only PNG, JPEG, WebP, GIF and AVIF images are kept.' });
+    const id = `${createHash('sha256').update(body).digest('hex')}.${ext}`;
+    const dir = join(data.dir, 'media');
+    await mkdir(dir, { recursive: true });
+    const file = join(dir, id);
+    if (!(await stat(file).catch(() => null))) await writeAtomic(file, body);
+    json(res, 201, { id, size: body.length, type: IMAGE_TYPES[ext] });
+    return;
+  }
+
+  const media = /^\/api\/media\/([^/]+)$/.exec(path);
+  if (media) {
+    const id = media[1];
+    if (!MEDIA_ID.test(id)) return json(res, 400, { error: 'Not a media id.' });
+    const file = join(data.dir, 'media', id);
+    if (method === 'GET') {
+      const bytes = await readFile(file).catch(() => null);
+      if (!bytes) return json(res, 404, { error: 'No such image.' });
+      res.writeHead(200, {
+        'content-type': IMAGE_TYPES[id.split('.')[1]],
+        'content-length': bytes.length,
+        // Named by content, so it never changes; private, because it may be a spoiler.
+        'cache-control': 'private, max-age=31536000, immutable',
+        'x-content-type-options': 'nosniff',
+      });
+      res.end(bytes);
+      return;
+    }
+    if (method === 'DELETE') {
+      await rm(file, { force: true });
+      res.writeHead(204).end();
+      return;
+    }
+    res.writeHead(405, { allow: 'GET, DELETE' }).end();
+    return;
+  }
+
+  json(res, 404, { error: 'No such route.' });
+}
+
+/**
+ * `options.data`, when given, is `{ dir, key }` and turns on the data API. Without it the
+ * server is static and every data route answers 404.
+ */
+export function createApp(appDir, options = {}) {
   const indexPath = join(resolve(appDir), 'index.html');
+  const data = options.data ? { dir: resolve(options.data.dir), key: options.data.key } : null;
 
   return async function handle(req, res) {
     const url = req.url ?? '/';
+    const path = url.split('?')[0];
 
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405, { allow: 'GET, HEAD' }).end();
+    if (path === '/api' || path.startsWith('/api/')) {
+      try {
+        await handleApi(req, res, path, data);
+      } catch (error) {
+        if (error instanceof TooLarge) json(res, 413, { error: 'Too large.' });
+        else throw error;
+      }
       return;
     }
 
-    if (url.split('?')[0] === '/api/health') {
-      const body = JSON.stringify({ app: 'chaos-maps', storage: 'browser', ok: true });
-      res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
-      res.end(req.method === 'HEAD' ? undefined : body);
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { allow: 'GET, HEAD' }).end();
       return;
     }
 
@@ -116,9 +335,10 @@ export function createApp(appDir) {
   };
 }
 
-export function startServer({ appDir, host, port }) {
+export function startServer({ appDir, host, port, data }) {
+  const app = createApp(appDir, { data });
   const server = createServer((req, res) => {
-    createApp(appDir)(req, res).catch(() => {
+    app(req, res).catch(() => {
       if (!res.headersSent) res.writeHead(500);
       res.end('Server error');
     });
@@ -131,7 +351,15 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   const port = Number(process.argv[2] ?? process.env['PORT'] ?? 4300);
   const host = process.env['HOST'] ?? '127.0.0.1';
   const appDir = process.env['APP_DIR'] ?? resolve('dist/chaos-maps/browser');
-  const server = await startServer({ appDir, host, port });
+  const dataDir = process.env['DATA_DIR'];
+  let data;
+  if (dataDir) {
+    await mkdir(dataDir, { recursive: true });
+    const { key, from } = await resolveDmKey(dataDir, process.env['DM_KEY']);
+    data = { dir: dataDir, key };
+    console.log(`Keeping data in ${resolve(dataDir)}. DM key: ${from === 'env' ? 'from DM_KEY' : `in ${from}`}`);
+  }
+  const server = await startServer({ appDir, host, port, data });
   const shown = host === '0.0.0.0' ? 'localhost' : host;
   console.log(`Chaos Maps on http://${shown}:${port}/control  (TV: /present)`);
   for (const signal of ['SIGINT', 'SIGTERM']) {

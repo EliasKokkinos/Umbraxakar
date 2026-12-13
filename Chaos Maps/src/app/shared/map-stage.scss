@@ -17,7 +17,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  // Zooming must not resample the art through a layout pass, so it is a transform.
+  // Zoom, pan and the quarter turn must not resample the art through a layout pass, so
+  // they are one transform on this element, which holds both the media and the grid.
   transform-origin: center center;
   touch-action: none;
 
@@ -69,11 +70,11 @@
   margin: 0;
   display: grid;
   place-items: center;
-  color: var(--cm-ash);
+  color: #a39e92;
   pointer-events: none;
 
   &--bad {
-    color: var(--cm-oxblood);
+    color: #e38079;
   }
 }
 
@@ -84,8 +85,20 @@
   display: flex;
   gap: 0.25rem;
 
-  button {
-    background: color-mix(in srgb, var(--cm-iron) 85%, transparent);
-    backdrop-filter: blur(2px);
+  // Over the map, so in the stage's own night colours whatever the control theme is: the
+  // stage is the TV in miniature and stays dark in both themes.
+  button,
+  span {
+    font-size: 0.85rem;
+    color: #e7e1d2;
+    background: rgb(16 18 24 / 78%);
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: var(--cm-radius);
+    padding: 0.15rem 0.5rem;
+  }
+
+  span {
+    display: grid;
+    place-items: center;
   }
 }

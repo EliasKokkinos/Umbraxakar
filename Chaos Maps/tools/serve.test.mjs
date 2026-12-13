@@ -1,10 +1,19 @@
 // node --test tools/serve.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { looksLikeAsset, resolvePath, startServer } from './serve.mjs';
+import {
+  KEY_HEADER,
+  LIMITS,
+  keyMatches,
+  looksLikeAsset,
+  resolveDmKey,
+  resolvePath,
+  sniffImage,
+  startServer,
+} from './serve.mjs';
 
 async function fixture() {
   const dir = await mkdtemp(join(tmpdir(), 'chaos-maps-'));
@@ -106,4 +115,156 @@ test('rejects methods that are not reads', async (t) => {
 
   const res = await fetch(`${base}/`, { method: 'POST' });
   assert.equal(res.status, 405);
+});
+
+// ---- the data API ----
+
+const KEY = 'correct-horse-battery-staple';
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+
+async function dataServer(t) {
+  const app = await fixture();
+  const dir = await mkdtemp(join(tmpdir(), 'chaos-maps-data-'));
+  const server = await startServer({ appDir: app, host: '127.0.0.1', port: 0, data: { dir, key: KEY } });
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const call = (path, init = {}) =>
+    fetch(base + path, { ...init, headers: { [KEY_HEADER]: KEY, ...(init.headers ?? {}) } });
+  return { base, dir, call };
+}
+
+test('health says where data lives, and needs no key', async (t) => {
+  const { base } = await dataServer(t);
+  const res = await fetch(`${base}/api/health`);
+  assert.deepEqual(await res.json(), { app: 'chaos-maps', storage: 'server', ok: true });
+});
+
+test('without DATA_DIR every data route is absent', async (t) => {
+  const dir = await fixture();
+  const server = await startServer({ appDir: dir, host: '127.0.0.1', port: 0 });
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  assert.equal((await fetch(`${base}/api/data/sessions`)).status, 404);
+  assert.equal((await fetch(`${base}/api/media`, { method: 'POST', body: PNG })).status, 404);
+});
+
+test('every data route needs the DM key', async (t) => {
+  const { base, call } = await dataServer(t);
+  for (const [path, method] of [
+    ['/api/auth', 'GET'],
+    ['/api/data/sessions', 'GET'],
+    ['/api/data/sessions', 'PUT'],
+    ['/api/media', 'POST'],
+    [`/api/media/${'a'.repeat(64)}.png`, 'GET'],
+  ]) {
+    const none = await fetch(base + path, { method, body: method === 'GET' ? undefined : '{}' });
+    assert.equal(none.status, 401, `${method} ${path} without a key`);
+    const wrong = await fetch(base + path, {
+      method,
+      body: method === 'GET' ? undefined : '{}',
+      headers: { [KEY_HEADER]: 'guess' },
+    });
+    assert.equal(wrong.status, 401, `${method} ${path} with a wrong key`);
+  }
+  assert.equal((await call('/api/auth')).status, 204);
+});
+
+test('keys compare exactly', () => {
+  assert.equal(keyMatches(KEY, KEY), true);
+  assert.equal(keyMatches(KEY + ' ', KEY), false);
+  assert.equal(keyMatches(undefined, KEY), false);
+  assert.equal(keyMatches('', ''), false);
+});
+
+test('documents round-trip, start as null, and only the four exist', async (t) => {
+  const { call, dir } = await dataServer(t);
+  assert.equal(await (await call('/api/data/sessions')).json(), null);
+
+  const sessions = [{ id: 's1', name: 'Session 72' }];
+  const put = await call('/api/data/sessions', { method: 'PUT', body: JSON.stringify(sessions) });
+  assert.equal(put.status, 200);
+  assert.deepEqual(await (await call('/api/data/sessions')).json(), sessions);
+  assert.deepEqual(JSON.parse(await readFile(join(dir, 'sessions.json'), 'utf8')), sessions);
+  // No temporary files are left behind by the atomic write.
+  assert.deepEqual((await readdir(dir)).filter((f) => f.endsWith('.tmp')), []);
+
+  assert.equal((await call('/api/data/secrets')).status, 404);
+  assert.equal((await call('/api/data/sessions', { method: 'PUT', body: 'not json' })).status, 400);
+  assert.equal((await call('/api/data/sessions', { method: 'PUT', body: '"a string"' })).status, 400);
+  assert.equal((await call('/api/data/sessions', { method: 'DELETE' })).status, 405);
+});
+
+test('document and media paths cannot escape the data folder', async (t) => {
+  const { call } = await dataServer(t);
+  for (const path of [
+    '/api/data/..%2F..%2Fetc%2Fpasswd',
+    '/api/data/../presets',
+    '/api/data/sessions.json',
+    '/api/data/%2e%2e',
+  ]) {
+    const res = await call(path);
+    assert.ok([400, 404].includes(res.status), `${path} answered ${res.status}`);
+  }
+  for (const id of ['..%2F..%2Fdm-key', '..%2Fsessions.json', 'dm-key', `${'a'.repeat(64)}.svg`, `${'A'.repeat(64)}.png`]) {
+    const res = await call(`/api/media/${id}`);
+    assert.equal(res.status, 400, `media id ${id} answered ${res.status}`);
+  }
+});
+
+test('images are sniffed, stored by content and served back', async (t) => {
+  const { call } = await dataServer(t);
+  const up = await call('/api/media', { method: 'POST', body: PNG, headers: { 'content-type': 'image/png' } });
+  assert.equal(up.status, 201);
+  const { id, type } = await up.json();
+  assert.match(id, /^[a-f0-9]{64}\.png$/);
+  assert.equal(type, 'image/png');
+
+  // The same bytes again give the same id: nothing is stored twice.
+  const again = await call('/api/media', { method: 'POST', body: PNG });
+  assert.equal((await again.json()).id, id);
+
+  const back = await call(`/api/media/${id}`);
+  assert.equal(back.status, 200);
+  assert.equal(back.headers.get('content-type'), 'image/png');
+  assert.equal(back.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(Buffer.from(await back.arrayBuffer()), PNG);
+
+  assert.equal((await call(`/api/media/${id}`, { method: 'DELETE' })).status, 204);
+  assert.equal((await call(`/api/media/${id}`)).status, 404);
+});
+
+test('an upload that is not an image is refused, whatever it claims', async (t) => {
+  const { call } = await dataServer(t);
+  for (const body of ['<svg onload=alert(1)>', '<!doctype html><script>', 'GIF']) {
+    const res = await call('/api/media', { method: 'POST', body, headers: { 'content-type': 'image/png' } });
+    assert.equal(res.status, 415, `${body} answered ${res.status}`);
+  }
+});
+
+test('size limits hold for images and documents', async (t) => {
+  const { call } = await dataServer(t);
+  const huge = Buffer.alloc(LIMITS.image + 1);
+  PNG.copy(huge);
+  assert.equal((await call('/api/media', { method: 'POST', body: huge })).status, 413);
+  const big = JSON.stringify({ x: 'a'.repeat(LIMITS.json) });
+  assert.equal((await call('/api/data/presets', { method: 'PUT', body: big })).status, 413);
+});
+
+test('sniffImage knows the five formats by their bytes', () => {
+  assert.equal(sniffImage(PNG), 'png');
+  assert.equal(sniffImage(Buffer.from([0xff, 0xd8, 0xff, 0xe0])), 'jpg');
+  assert.equal(sniffImage(Buffer.from('GIF89a......')), 'gif');
+  assert.equal(sniffImage(Buffer.from('RIFF\0\0\0\0WEBPVP8 ')), 'webp');
+  assert.equal(sniffImage(Buffer.from('\0\0\0\x1cftypavif')), 'avif');
+  assert.equal(sniffImage(Buffer.from('<svg/>')), null);
+});
+
+test('the DM key is generated once and then kept', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'chaos-maps-key-'));
+  const first = await resolveDmKey(dir, undefined);
+  assert.ok(first.key.length >= 20);
+  assert.equal(first.from, join(dir, 'dm-key'));
+  const second = await resolveDmKey(dir, '');
+  assert.equal(second.key, first.key);
+  assert.deepEqual(await resolveDmKey(dir, '  from-env  '), { key: 'from-env', from: 'env' });
 });
