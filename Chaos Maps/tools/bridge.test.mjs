@@ -117,7 +117,7 @@ test('sessions: add one, its notes, hold line and a scene', async (t) => {
   assert.equal(stored.holdLine, 'Before the tide');
   assert.deepEqual(
     { title: stored.scenes[0].title, key: stored.scenes[0].map.key, kind: stored.scenes[0].map.kind, path: stored.scenes[0].map.path },
-    { title: 'Bell tower', key: 'bell_tower_50grid.mp4:1234', kind: 'video', path: 'Coast' },
+    { title: 'Bell tower', key: 'bell_tower_50grid.mp4:1234', kind: 'video', path: 'Coast/BELL_TOWER_50grid.mp4' },
   );
   const bad = await bridge('session', 'add', 'X', '--date', '20 Dec');
   assert.equal(bad.code, 1);

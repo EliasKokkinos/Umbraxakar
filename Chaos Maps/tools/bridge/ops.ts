@@ -303,12 +303,16 @@ export function setHoldLine(session: Session, text: string): Session {
 
 /**
  * A scene for a map file, as "Add from the library" makes one: by name and size, whole map,
- * the map's own turn. `path` is below the library folder, as the app's library sees it.
+ * the map's own turn. `folder` is the folder below the library folder; the stored path is
+ * that folder and the file name, as the app's library builds it, and only the file name for
+ * a map at the top. The app finds the map by name and size first, and by that path second.
  */
-export function addScene(session: Session, map: { name: string; size: number; path: string }, title: string): Session {
+export function addScene(session: Session, map: { name: string; size: number; folder: string }, title: string): Session {
   const kind = kindFor(map.name);
   if (!kind) throw new BridgeError(`${map.name} is not a map Chaos Maps can show (images and videos only).`);
-  const scene = sceneFor({ name: map.name, size: map.size, path: map.path, kind }, { turn: 0, frame: WHOLE_MAP }, 0);
+  const folder = map.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const path = folder ? `${folder}/${map.name}` : map.name;
+  const scene = sceneFor({ name: map.name, size: map.size, path, kind }, { turn: 0, frame: WHOLE_MAP }, 0);
   return { ...session, scenes: [...session.scenes, title ? { ...scene, title: title.slice(0, TEXT_LIMITS.name) } : scene] };
 }
 

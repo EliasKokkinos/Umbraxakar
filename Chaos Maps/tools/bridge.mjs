@@ -302,7 +302,7 @@ async function main(argv) {
         }
         if (verb === 'show') {
           const s = core.findSession(core.readSessions((await c.read('sessions')).value), need(rest.join(' ') || undefined, 'the session'));
-          const scenes = s.scenes.map((sc, i) => `  ${i + 1}. ${sc.title}  (${sc.map.path ? `${sc.map.path}/` : ''}${sc.map.name})`);
+          const scenes = s.scenes.map((sc, i) => `  ${i + 1}. ${sc.title}  (${sc.map.path || sc.map.name})`);
           say([sessionLine(s), ...scenes, s.holdLine && `  Hold line: ${s.holdLine}`, s.notes && `  Notes:\n${s.notes.replace(/^/gm, '    ')}`].filter(Boolean).join('\n'), s);
           return;
         }
@@ -328,7 +328,7 @@ async function main(argv) {
         if (verb === 'scene') {
           const [ref, file] = rest;
           const info = await stat(need(file, 'the map file')).catch(() => fail(`Cannot read ${file}.`));
-          const map = { name: basename(file), size: info.size, path: flags.path ?? '' };
+          const map = { name: basename(file), size: info.size, folder: flags.path ?? '' };
           const s = await c.change('sessions', (doc) =>
             core.editSession(doc, need(ref, 'the session'), now(), (x) => core.addScene(x, map, flags.title ?? '')),
           );
