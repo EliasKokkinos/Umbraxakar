@@ -4,7 +4,7 @@
   "position": { "x": 0.12, "y": 0.66, "placeholder": true },
   "treasury": 200000,
   "treasuryEstimated": true,
-  "incomePerTurn": 0,
+  "ledger": [],
   "showTreasuryOnTable": true,
   "upgrade": { "turnsToBuild": 2, "costs": { "2": 20000, "3": 50000 }, "operatesAtOldLevelWhileBuilding": true },
   "facilities": [

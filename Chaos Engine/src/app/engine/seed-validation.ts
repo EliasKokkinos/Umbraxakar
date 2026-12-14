@@ -1,4 +1,4 @@
-import { GroupSeed, HeroSeed, Point, Seed } from './seed-types';
+import { GroupSeed, HeroSeed, LEDGER_KINDS, Point, Seed } from './seed-types';
 
 /** Returns human-readable problems with the seed data; empty when valid. */
 export function validateSeed(seed: Seed): string[] {
@@ -86,6 +86,16 @@ export function validateSeed(seed: Seed): string[] {
 
   check(onMap(seed.castle.position), 'Castle position off map');
   check(seed.castle.treasury >= 0, 'Treasury negative');
+  const ledgerIds = new Set<string>();
+  for (const l of seed.castle.ledger) {
+    check(!ledgerIds.has(l.id), `Duplicate ledger line ${l.id}`);
+    ledgerIds.add(l.id);
+    check(LEDGER_KINDS.includes(l.kind), `Ledger line ${l.id}: unknown kind ${l.kind}`);
+    check(l.amount >= 0, `Ledger line ${l.id}: amount negative`);
+    check(l.low === undefined || (l.low >= 0 && l.low <= l.amount), `Ledger line ${l.id}: low outside 0..amount`);
+    check(l.high === undefined || l.high >= l.amount, `Ledger line ${l.id}: high below amount`);
+    check(l.turnsLeft === null || l.turnsLeft >= 1, `Ledger line ${l.id}: turnsLeft below 1`);
+  }
   for (const f of seed.castle.facilities) {
     check(inRange(f.level, 1, 3), `Facility ${f.id}: level out of 1-3`);
     check(['1', '2', '3'].every((l) => l in f.levels), `Facility ${f.id}: missing level definitions`);

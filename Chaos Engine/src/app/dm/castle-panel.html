@@ -4,7 +4,7 @@
     <h2>The castle</h2>
     <label>Treasury <input class="num" type="number" min="0" step="100" [value]="c.treasury" (change)="setTreasury($event)" /> gp</label>
     <label class="check"><input type="checkbox" [checked]="c.showTreasuryOnTable" (change)="setVisibility($event)" /> Show on the table</label>
-    <label>Income <input class="num" type="number" step="100" [value]="c.incomePerTurn" (change)="setIncome($event)" /> gp a turn</label>
+    <label>Income <input class="num" type="number" step="100" [value]="income()" (change)="setIncome($event)" /> gp a turn</label>
   </div>
 
   <ul class="facilities">

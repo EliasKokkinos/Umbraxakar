@@ -208,4 +208,25 @@ describe('treasury', () => {
     const broke: GameState = { ...game(), castle: { ...game().castle, treasury: 100 } };
     expect(hireEntertainers(broke, RULES)).toEqual({ ok: false, error: 'Not enough gold (2000 needed)' });
   });
+
+  it('settles the books first in the castle phase and reports each line', () => {
+    const s: GameState = {
+      ...game(),
+      castle: {
+        ...game().castle,
+        treasury: 1000,
+        ledger: [
+          { id: 'wine', kind: 'income', name: "Tom's Winery", amount: 2400, turnsLeft: null },
+          { id: 'mages', kind: 'wage', name: 'Ward-mages', amount: 1500, turnsLeft: 2 },
+        ],
+      },
+    };
+    const r = runCastlePhase(s, { deployed: new Set() }, RULES);
+    expect(r.state.castle.treasury).toBe(1900);
+    expect(r.state.castle.ledger.find((l) => l.id === 'mages')!.turnsLeft).toBe(1);
+    expect(r.ledger.map((l) => [l.lineId, l.delta, l.paid])).toEqual([
+      ['wine', 2400, true],
+      ['mages', -1500, true],
+    ]);
+  });
 });

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { GameStore } from '../data/game-store';
 import { facilityLevel, facilityValue, healSlots, hireEntertainers, musterMilitia, upgradeFacility, facilityFlag } from '../engine/castle';
 import { setTreasury, setTreasuryVisibility } from '../engine/dm-edits';
+import { dmIncome, setDmIncome } from '../engine/ledger';
 import { castleWork } from '../engine/views';
 import { fmt } from '../shared/format';
 
@@ -17,6 +18,8 @@ export class CastlePanel {
   protected readonly fmt = fmt;
 
   protected readonly castle = computed(() => this.store.state()!.castle);
+  /** The single income line the strip edits, until the Treasury page takes over. */
+  protected readonly income = computed(() => dmIncome(this.store.state()!));
   private readonly rules = computed(() => this.store.rules);
 
   protected readonly facilities = computed(() => {
@@ -79,6 +82,6 @@ export class CastlePanel {
 
   protected setIncome(ev: Event): void {
     const value = Number((ev.target as HTMLInputElement).value);
-    this.store.act('Set income per turn', (s) => setTreasury(s, s.castle.treasury, value));
+    this.store.act('Set income per turn', (s) => setDmIncome(s, value));
   }
 }

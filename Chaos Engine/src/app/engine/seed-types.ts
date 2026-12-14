@@ -237,12 +237,33 @@ export interface CastleActionsConfig {
   wine: { cost: number; moraleBonus: number; liftsRefusal: boolean };
 }
 
+/** Which way a ledger line moves gold: income comes in, everything else goes out. */
+export type LedgerKind = 'income' | 'wage' | 'upkeep' | 'contract';
+
+export const LEDGER_KINDS: readonly LedgerKind[] = ['income', 'wage', 'upkeep', 'contract'];
+
+/** A standing line in the Company's books, settled in every castle phase. */
+export interface LedgerLine {
+  id: string;
+  kind: LedgerKind;
+  name: string;
+  /** Gold a turn, never negative; the kind says which way it goes. */
+  amount: number;
+  /** For a line that varies (wine sold, rents): the least and most it may come to in a turn. Projection only. */
+  low?: number;
+  high?: number;
+  /** Castle phases left, counting the next; null runs until the DM removes it. */
+  turnsLeft: number | null;
+  note?: string;
+}
+
 export interface CastleSeed {
   name: string;
   position: Point & { placeholder?: boolean };
   treasury: number;
   treasuryEstimated: boolean;
-  incomePerTurn: number;
+  /** Standing income and costs at the start of a new game. */
+  ledger: LedgerLine[];
   showTreasuryOnTable: boolean;
   upgrade: { turnsToBuild: number; costs: Record<string, number>; operatesAtOldLevelWhileBuilding: boolean };
   facilities: FacilitySeed[];

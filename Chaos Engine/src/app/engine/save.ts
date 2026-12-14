@@ -41,6 +41,13 @@ export const MIGRATIONS: Record<number, (state: Record<string, unknown>) => Reco
   5: (s) => ({ ...s, mapStyle: null }),
   // v7: a hero changes each group they ride with in their own way.
   6: (s) => ({ ...s, heroBonds: {} }),
+  // v8: the castle keeps books (standing lines of income and cost) and the coffers at each turn's start.
+  7: (s) => {
+    const { incomePerTurn, ...castle } = s['castle'] as { incomePerTurn?: number; treasury: number } & Record<string, unknown>;
+    const income = Math.max(0, Math.round(incomePerTurn ?? 0));
+    const ledger = income ? [{ id: 'income', kind: 'income', name: 'Income', amount: income, turnsLeft: null }] : [];
+    return { ...s, castle: { ...castle, ledger, turnStartTreasury: castle.treasury } };
+  },
 };
 
 export function toSaveFile(state: GameState, label: string, now = new Date(), portraits?: Record<string, string>): SaveFile {

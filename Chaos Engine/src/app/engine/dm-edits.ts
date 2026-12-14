@@ -250,8 +250,8 @@ export function removeEvent(state: GameState, id: string): Result {
   });
 }
 
-export function setTreasury(state: GameState, treasury: number, incomePerTurn = state.castle.incomePerTurn): Result {
-  return ok({ ...state, castle: { ...state.castle, treasury: Math.max(0, Math.round(treasury)), incomePerTurn } });
+export function setTreasury(state: GameState, treasury: number): Result {
+  return ok({ ...state, castle: { ...state.castle, treasury: Math.max(0, Math.round(treasury)) } });
 }
 
 export function setTreasuryVisibility(state: GameState, showTreasuryOnTable: boolean): Result {

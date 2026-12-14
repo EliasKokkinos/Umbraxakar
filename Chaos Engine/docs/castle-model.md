@@ -17,7 +17,8 @@ The Iron Company castle on Einhart Island is the staging area. It is where resou
 | Field | Notes |
 |---|---|
 | `treasury` | Current gold. Starts at **200,000 gp**, a placeholder based on a 2023 note of "200k gold". The DM sets the real figure from the recaps. |
-| `incomePerTurn` | Default 0. **[P]** The DM can set income (wine sales, church revenue, the Delias). |
+| `ledger` | The Company's books: standing **lines** of income, wages, upkeep and contracts, settled in every castle phase (`engine/ledger.ts`). Empty in the seed. A line may run for good or for a number of turns, and may carry a low and high for the Treasury projection. The castle strip's **Income** box edits one income line until the Treasury page replaces it. |
+| `turnStartTreasury` | The coffers when the turn began. Each turn's log records its start and end, which is the Treasury chart's history. |
 
 - Every spend is a named action in the log, so it can be undone.
 - The DM can add or remove gold at any time, with a reason ("Loot from the necromancer's lair").
@@ -70,7 +71,7 @@ Morale recovery at the castle each turn: `Great Hall bonus + entertainers (+1 if
 
 ## 6. End-of-turn Castle phase
 This runs after the event phase (`docs/events-model.md` §5), in this order:
-1. Add `incomePerTurn`.
+1. Settle the ledger: income first, then each cost in order. A cost the coffers can't cover goes unpaid that turn (the treasury never goes below 0). Every line's turns tick down, and lines on their last turn end.
 2. Morale recovery for resources at the castle that aren't training.
 3. Hero healing: rest timers and healer slots.
 4. Group injured recovery.

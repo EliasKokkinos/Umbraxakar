@@ -104,8 +104,12 @@ export function commitTurn(state: GameState, pending: PendingResolution, rules: 
     next = { ...next, events: { ...next.events, portals: next.events.portals.map(drop), temples: next.events.temples.map(drop) } };
   }
 
+  // The coffers as this turn ends are where the next one starts.
+  const treasury = { start: state.castle.turnStartTreasury, end: next.castle.treasury };
+
   return {
     ...next,
+    castle: { ...next.castle, turnStartTreasury: treasury.end },
     rngState: rng.state,
     log: [
       ...state.log,
@@ -118,6 +122,8 @@ export function commitTurn(state: GameState, pending: PendingResolution, rules: 
         routed: [...routed],
         completed: castle.completed,
         bondMorale: bonded.changes,
+        treasury,
+        ledger: castle.ledger,
       },
     ],
   };

@@ -65,6 +65,19 @@ describe('validateSeed', () => {
     expect(validateSeed(seed)).toContain(`${locked.id}: locked without lockReason`);
   });
 
+  it('reports ledger lines that make no sense', () => {
+    const seed = clone();
+    seed.castle.ledger = [
+      { id: 'wine', kind: 'income', name: 'Wine', amount: 100, low: 200, turnsLeft: null },
+      { id: 'wine', kind: 'wage', name: 'Smiths', amount: -5, turnsLeft: 0 },
+    ];
+    const errors = validateSeed(seed);
+    expect(errors).toContain('Ledger line wine: low outside 0..amount');
+    expect(errors).toContain('Duplicate ledger line wine');
+    expect(errors).toContain('Ledger line wine: amount negative');
+    expect(errors).toContain('Ledger line wine: turnsLeft below 1');
+  });
+
   it('reports positions off the map', () => {
     const seed = clone();
     seed.temples[0].position = { x: 1.2, y: 0.5 };

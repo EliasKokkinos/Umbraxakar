@@ -1,4 +1,5 @@
 import { CastleState, GameState, Result, Rules, fail, isAtCastle, isOccupied, ok, resourceById } from './game-state';
+import { LedgerSettlement, settleLedger } from './ledger';
 import { clampMorale } from './morale';
 import { GroupState, HeroState, Injury, ResourceState } from './resource-state';
 
@@ -188,14 +189,21 @@ function finishTreatment(hero: HeroState, severity: 'serious' | 'grievous'): Her
   return { ...hero, injuries };
 }
 
-/** docs/castle-model.md §6. Returns the new state and the ids of things completed this turn. */
-export function runCastlePhase(state: GameState, input: CastlePhaseInput, rules: Rules): { state: GameState; completed: string[] } {
+/**
+ * docs/castle-model.md §6. Returns the new state, the ids of things completed this turn,
+ * and how the books were settled.
+ */
+export function runCastlePhase(
+  state: GameState,
+  input: CastlePhaseInput,
+  rules: Rules,
+): { state: GameState; completed: string[]; ledger: LedgerSettlement[] } {
+  // 1. The books are settled: income in, wages and upkeep out.
+  const books = settleLedger(state);
+  state = books.state;
   const c = state.castle;
   const completed: string[] = [];
   const home = (r: ResourceState) => isAtCastle(state, r.id) && !input.deployed.has(r.id);
-
-  // 1. Income.
-  const treasury = c.treasury + c.incomePerTurn;
 
   // 2. Morale recovery for those who stayed home and did not train.
   const recovery =
@@ -301,7 +309,6 @@ export function runCastlePhase(state: GameState, input: CastlePhaseInput, rules:
       resources,
       castle: {
         ...c,
-        treasury,
         facilities,
         entertainersTurnsLeft: Math.max(0, c.entertainersTurnsLeft - 1),
         casksServed: 0,
@@ -313,5 +320,6 @@ export function runCastlePhase(state: GameState, input: CastlePhaseInput, rules:
       },
     },
     completed,
+    ledger: books.settled,
   };
 }

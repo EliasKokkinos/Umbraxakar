@@ -107,8 +107,9 @@ describe('DM edits: events', () => {
 
 describe('DM edits: castle', () => {
   it('sets the treasury and facility levels', () => {
-    let s = unwrap(setTreasury(game(), 350000.4, 1500));
-    expect(s.castle).toMatchObject({ treasury: 350000, incomePerTurn: 1500 });
+    let s = unwrap(setTreasury(game(), 350000.4));
+    expect(s.castle.treasury).toBe(350000);
+    expect(unwrap(setTreasury(s, -5)).castle.treasury).toBe(0);
     s = unwrap(setFacilityLevel(s, 'barracks', 7));
     expect(s.castle.facilities['barracks']).toBe(3);
     expect(setFacilityLevel(s, 'moat', 2).ok).toBe(false);

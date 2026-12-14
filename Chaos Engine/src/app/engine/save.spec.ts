@@ -51,6 +51,25 @@ describe('save files', () => {
     expect(loaded.ok && loaded.state.state).toMatchObject({ version: V, commanderTurn: null, commandSway: null, commanderInfluence: {}, mapStyle: null, heroBonds: {}, events: { auraRadius: null } });
   });
 
+  it('upgrades a version 7 save: the income figure becomes a line in the books', () => {
+    const file = JSON.parse(serialize(state, 'before the ledger'));
+    file.version = 7;
+    file.state.version = 7;
+    delete file.state.castle.ledger;
+    delete file.state.castle.turnStartTreasury;
+    file.state.castle.incomePerTurn = 1500;
+    const loaded = deserialize(JSON.stringify(file));
+    if (!loaded.ok) throw new Error(loaded.error);
+    const castle = loaded.state.state.castle;
+    expect(castle).not.toHaveProperty('incomePerTurn');
+    expect(castle.ledger).toEqual([{ id: 'income', kind: 'income', name: 'Income', amount: 1500, turnsLeft: null }]);
+    expect(castle.turnStartTreasury).toBe(castle.treasury);
+
+    file.state.castle.incomePerTurn = 0;
+    const none = deserialize(JSON.stringify(file));
+    expect(none.ok && none.state.state.castle.ledger).toEqual([]);
+  });
+
   it('upgrades a version 2 save: heroes alone in the field come home, hero-on-hero attachments end', () => {
     const file = JSON.parse(serialize(state, 'before groups-only'));
     file.version = 2;

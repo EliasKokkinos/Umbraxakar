@@ -5,9 +5,10 @@ import { canDeploy } from './morale';
 import { effectivePower } from './power';
 import { HeroState, ResourceState, resourcesFromSeed } from './resource-state';
 import { Rng } from './rng';
-import { Bond, BondsSeed, CastleSeed, Commander, CommanderInfluence, EventsConfig, MapDef, ResolutionConfig, Seed } from './seed-types';
+import type { LedgerSettlement } from './ledger';
+import { Bond, BondsSeed, CastleSeed, Commander, CommanderInfluence, EventsConfig, LedgerLine, MapDef, ResolutionConfig, Seed } from './seed-types';
 
-export const GAME_STATE_VERSION = 7;
+export const GAME_STATE_VERSION = 8;
 
 /** A hero in the Healers' Hall: occupies a slot and the hero until done. */
 export interface Treatment {
@@ -23,7 +24,10 @@ export type Project =
 
 export interface CastleState {
   treasury: number;
-  incomePerTurn: number;
+  /** The coffers when this turn began, after the last castle phase: the Treasury chart's latest point. */
+  turnStartTreasury: number;
+  /** Standing income and costs, settled in every castle phase (engine/ledger.ts). */
+  ledger: LedgerLine[];
   showTreasuryOnTable: boolean;
   facilities: Record<string, number>;
   entertainersTurnsLeft: number;
@@ -47,6 +51,10 @@ export interface TurnLogEntry {
   completed: string[];
   /** Morale each group took from the heroes riding with it at the turn's end. */
   bondMorale?: { groupId: string; heroId: string; delta: number }[];
+  /** The coffers when the turn began and when it ended (absent in turns logged before v8). */
+  treasury?: { start: number; end: number };
+  /** How the books were settled in the castle phase. */
+  ledger?: LedgerSettlement[];
 }
 
 export interface GameState {
@@ -135,7 +143,8 @@ export function deployableHosts(state: GameState, rules: Rules): ResourceState[]
 function castleFromSeed(c: CastleSeed): CastleState {
   return {
     treasury: c.treasury,
-    incomePerTurn: c.incomePerTurn,
+    turnStartTreasury: c.treasury,
+    ledger: (c.ledger ?? []).map((l) => ({ ...l })),
     showTreasuryOnTable: c.showTreasuryOnTable,
     facilities: Object.fromEntries(c.facilities.map((f) => [f.id, f.level])),
     entertainersTurnsLeft: 0,

@@ -70,7 +70,7 @@ The source of truth for requirements is **`Mission Statement.md`**. Read it befo
 - `src/app/engine/` is the **pure rules engine**. **Nothing in it may import Angular.**
   - Seed types and validation, the seeded `Rng`, resource state, `power`, `battle` and `morale`.
   - Events: `event-state`, `dice`, `geometry`, `land` (colour-mode land detection over an injected pixel sampler), and `events` (seeding, the temple aura, and `runEventPhase`).
-  - Game: `game-state` (the serialisable `GameState`, `Rules`, `newGame` and lookups), `assignment` (assign, unassign, attach, detach), `castle` (actions and `runCastlePhase`), and `turn`.
+  - Game: `game-state` (the serialisable `GameState`, `Rules`, `newGame` and lookups), `assignment` (assign, unassign, attach, detach), `castle` (actions and `runCastlePhase`), `ledger` (the Company's books: standing lines settled in step 1 of the castle phase, `projectTreasury`, `runway`, `treasuryHistory`, and the DM's line edits), and `turn`.
   - `turn` has `resolveAll` (roll everything so the DM can review), `rerollBattle`, `commitTurn` (battles, then the event phase, then the castle phase) and `endTurn`.
   - Every operation is pure: `(state, …, rules) → Result`. The RNG state lives inside `GameState`.
   - Also: `dm-edits` (the DM can change anything within the rule ranges: add, move or remove events; edit, lock or unlock resources; the treasury), `history` (10-step undo) and `save` (a versioned save file with `MIGRATIONS`. **Bump `GAME_STATE_VERSION` and add a migration whenever `GameState` changes shape.**)
@@ -137,7 +137,7 @@ Record the chosen stack, commands and layout here once the project is scaffolded
   - Heroes never die automatically.
   - A resource at Morale 1 refuses to deploy.
 - `bonds.json` holds **bonds**: how a hero changes one particular group while attached to it, by hero id. Each bond has Power (−3..+3, a named part "With Uruk" on top of the capped hero share), morale (−2..+2, applied to the group at the end of every turn they are together, after the castle phase, logged as `bondMorale`) and losses (−2..+2, added to the group's threat in its harm roll, so + means more dead), plus a player-facing reason. The seed was drawn from the archive (DM-only sources left out); the DM rewrites any hero's bonds in the resource inspector (`dm/bond-editor.ts`), stored in `GameState.heroBonds` and read through `bondsOf` in `engine/bonds.ts`. A group's inspector lists every hero bonded to it, and the attach list shows what each bond would do. The table sees bonds between shown heroes and groups only (`tableView.bonds`): a hero held over a group card shows the bond, and the TV panels show bonds in force. A bond reason must never name a locked resource (the leak test catches it).
-- `castle.json` holds the treasury, facilities, actions and costs. The spec is `docs/castle-model.md`. All gold values are placeholders. Every unassigned resource is at the castle. Heroes tagged `healer` add healing slots while they stay home.
+- `castle.json` holds the treasury, the opening ledger (empty), facilities, actions and costs. The spec is `docs/castle-model.md`; the Round Table and Treasury plan is `docs/round-table-and-treasury-plan.md`. All gold values are placeholders. Every unassigned resource is at the castle. Heroes tagged `healer` add healing slots while they stay home.
 - Spelling: use **Korlat** (Malazan canon), not the archive's "Kolrat".
 
 ---
