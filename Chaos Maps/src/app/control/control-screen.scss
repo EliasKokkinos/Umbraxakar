@@ -1,5 +1,5 @@
-// Flex, not grid rows: the notice is conditional, and a fixed row template would put the
-// work area in the wrong row whenever there is nothing to report. Shared chrome (bar, pills,
+// Flex, not grid rows. The notice floats (styles.scss), so it never takes a row or moves
+// the work area when it comes and goes. Shared chrome (bar, pills,
 // sections, fields) lives in styles.scss so this sheet stays inside its budget.
 :host {
   display: flex;

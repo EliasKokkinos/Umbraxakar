@@ -487,19 +487,39 @@ code { font-family: var(--mono); font-size: 12px; }
   &--bad { color: var(--cm-bad); }
 }
 
+// A notice floats under the top bar instead of taking a row, so its coming and going never
+// moves the screen. The tint is laid over an opaque ground, because it may sit over a map.
 .notice {
+  position: fixed;
+  top: calc(var(--topbar) + 8px);
+  left: 50%;
+  z-index: 40;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 12px;
+  width: max-content;
+  max-width: min(720px, calc(100vw - 32px));
   margin: 0;
-  padding: 6px 16px;
-  background: var(--cm-bad-bg);
+  padding: 7px 8px 7px 14px;
+  background: linear-gradient(var(--cm-bad-bg), var(--cm-bad-bg)), var(--bg-elev);
   color: var(--text);
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   font-size: 13px;
+  line-height: 1.4;
 
-  button { min-height: 26px; font-size: 12px; padding: 0 8px; }
-  &--info { background: var(--accent-soft); }
+  button { flex: none; min-height: 26px; font-size: 12px; padding: 0 8px; }
+  &--info { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg-elev); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: notice-in 140ms ease-out;
+  }
+}
+
+@keyframes notice-in {
+  from { opacity: 0; transform: translate(-50%, -4px); }
 }
 
 .panel-title {
