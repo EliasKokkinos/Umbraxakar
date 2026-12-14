@@ -35,6 +35,7 @@ import type { BoonEntry, BoonScope } from './boons';
 import { type Loot, type LootEntry, type Place, type Rarity, lootAttunement, lootRarity, readRarity } from './loot';
 import { type Block, type MdSection, blockTexts, boldLead, plain, splitParen } from './markdown';
 import { IdPool, bestMatch, normal, words } from './names';
+import type { SheetRef } from './sheets';
 import {
   type DivineTitle,
   type PlayerDossier,
@@ -86,7 +87,13 @@ export interface PlayerEntry {
   file?: string;
   /** Their entry in the NPC roster, where they have one. */
   npc?: Ref;
-  portrait?: string;
+  /**
+   * Their picture: the NPC record's where they have one (the same face across the Codex),
+   * otherwise the one curated from the players' own folder.
+   */
+  portrait?: Portrait;
+  /** The latest character sheets, PDF and Aurora; the DM payload flags the DM's. */
+  sheets: SheetRef[];
   items: Ref[];
   abilities: Ref[];
   /** NPCs the record names, linked to the roster. */
@@ -188,6 +195,14 @@ export interface NpcName {
   name: string;
   aliases: string[];
   portrait?: string;
+  portraitFull?: string;
+}
+
+export interface Portrait {
+  thumb: string;
+  full: string;
+  /** Where it came from: an NPC record's picture is shown only where that record is. */
+  from: 'npc' | 'players';
 }
 
 export interface LedgerSources {
@@ -622,7 +637,8 @@ function readPlayer(
     })),
     ...(dossier ? { file: dossier.file } : {}),
     ...(npc ? { npc: { id: npc.id, name: npc.name } } : {}),
-    ...(npc?.portrait ? { portrait: npc.portrait } : {}),
+    ...(npc?.portrait ? { portrait: { thumb: npc.portrait, full: npc.portraitFull ?? npc.portrait, from: 'npc' as const } } : {}),
+    sheets: [],
     items: [],
     abilities: [],
     people: [],
@@ -784,4 +800,20 @@ function keywordKind(name: string): ItemKind {
   if (/\b(armou?r|plate|mail|cape|cloak|panoply|leather)\b/.test(n)) return 'Armour';
   if (/(sword|blade|spear|staff|hammer|glaive|harpoon|knife|bow|javelin|dagger|katana|wakizashi|pistol|axe|mace|saber|sabre)/.test(n)) return 'Weapon';
   return 'Wondrous item';
+}
+
+/**
+ * Hangs the files from the players' own folder on the Company: a portrait for a character
+ * with no NPC picture, and the chosen sheets. The tool decides which files; this only
+ * attaches them, so the ledger stays a function of what it was given.
+ */
+export function attachCompanyFiles(
+  ledger: Ledger,
+  files: { portraits: Readonly<Record<string, { thumb: string; full: string }>>; sheets: Readonly<Record<string, SheetRef[]>> },
+): void {
+  for (const p of ledger.players) {
+    const own = files.portraits[p.id];
+    if (!p.portrait && own) p.portrait = { ...own, from: 'players' };
+    p.sheets = files.sheets[p.id] ?? [];
+  }
 }

@@ -2,7 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { dmPayloads, toPlayer } from '../archive/publish';
 import { fixtureLedger } from '../archive/testing';
 import { ABILITIES, COMPANY, ITEMS, applyQuery, countWhere, emptyQuery, openId, pageOf } from './filtering';
-import { abilityCard, abilityDetail, itemCard, itemDetail, playerCard, playerDetail, renderBlocks, whereText, type LinkContext } from './presentation';
+import {
+  abilityCard,
+  abilityDetail,
+  itemCard,
+  itemDetail,
+  longDate,
+  playerCard,
+  playerDetail,
+  renderBlocks,
+  sheetLevelNote,
+  sheetLinks,
+  whereText,
+  type LinkContext,
+} from './presentation';
 
 const ledger = fixtureLedger();
 const dm = dmPayloads(ledger, new Date('2026-12-14T00:00:00Z'));
@@ -130,5 +143,41 @@ describe('cards and panels', () => {
     ]);
     expect(JSON.stringify(out)).not.toMatch(/<(img|script|b)[ >]/);
     expect(out[0]).toMatchObject({ html: '&lt;img src=x onerror=alert(1)&gt; <strong>bold</strong>' });
+  });
+});
+
+describe('portraits and character sheets', () => {
+  const tessaly = dm.players.records.find((p) => p.id === 'tessaly')!;
+  const sable = dm.players.records.find((p) => p.id === 'sable')!;
+
+  it('put the thumbnail on the card and the whole picture, enlargeable, in the panel', () => {
+    expect(playerCard(tessaly).art).toEqual({ src: 'company/portraits/tessaly.jpg', monogram: 'T' });
+    expect(playerDetail(tessaly, everything).art).toEqual({ src: 'company/portraits/full/tessaly.jpg', full: 'company/portraits/full/tessaly.jpg', monogram: 'T' });
+  });
+
+  it('open the PDF and download the Aurora file, each with its own level and date', () => {
+    const links = playerDetail(sable, everything).sheets!;
+    expect(links.map((l) => [l.label, l.download ?? null])).toEqual([
+      ['Character sheet (PDF)', null],
+      ['Aurora Builder character file', 'Sable on the Wick.dnd5e'],
+    ]);
+    expect(links[0].meta).toBe('Level 11 · saved 30 September 2026 · 2.5 MB');
+    expect(links.every((l) => l.dmOnly)).toBe(true);
+  });
+
+  it('show no sheet section where the view has none', () => {
+    const sablePlayer = player.players.records.find((p) => p.id === 'sable')!;
+    expect(playerDetail(sablePlayer, playerLinks).sheets).toEqual([]);
+  });
+
+  it('say so when the PDF and the Aurora file were saved at different levels, and never reconcile them', () => {
+    const at = (kind: 'pdf' | 'aurora', level?: number) => ({ kind, href: `x.${kind}`, fileName: 'x', modified: '2026-12-12', size: 1, ...(level ? { level } : {}) });
+    expect(sheetLevelNote([at('pdf', 16), at('aurora', 17)])).toBe(
+      'The PDF is at level 16 and the Aurora file at level 17: they were saved at different times.',
+    );
+    expect(sheetLevelNote([at('pdf', 16), at('aurora', 16)])).toBeUndefined();
+    expect(sheetLevelNote([at('pdf'), at('aurora', 15)])).toBeUndefined();
+    expect(sheetLinks([at('pdf')])[0].meta).toBe('Level not stated · saved 12 December 2026 · 1 kB');
+    expect(longDate('2026-01-05')).toBe('5 January 2026');
   });
 });

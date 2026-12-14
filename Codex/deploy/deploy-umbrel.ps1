@@ -90,7 +90,7 @@ if (-not (Probe docker @('info'))) {
 # ------------------------------------------------------------ build
 Step 'Testing: nothing ships unless every test passes'
 Run npx @('vitest', 'run')
-Run node @('--test', 'tools/serve.check.mjs')
+Run node @('--test', 'tools/serve.check.mjs', 'tools/dist.check.mjs')
 
 # The player payload, always. The Umbrel sits on the LAN and the tailnet with no login in
 # front of it, so what it serves is what the party can read. `build:player` regenerates
@@ -109,6 +109,16 @@ foreach ($payload in 'npcs', 'players', 'items', 'abilities') {
   if ($shipped.audience -ne 'player') {
     Fail "Stopped: $payload.json holds the '$($shipped.audience)' payload, not the player one. Nothing on the Umbrel was changed."
   }
+}
+
+# And every file the build carries beside them. public/ is copied in wholesale, so a
+# picture or a character sheet can ship without a payload naming it: a DM-only sheet (the
+# DM-run characters' are never published), a withheld picture, something dropped in by
+# hand. Every file under portraits/ and company/ must be one the player payloads publish.
+$strays = & node tools/check-dist.mjs dist/codex/browser 2>&1
+if ($LASTEXITCODE -ne 0) {
+  $strays | ForEach-Object { Write-Host "  $_" }
+  Fail 'Stopped: the build carries files the player edition does not publish. Nothing on the Umbrel was changed.'
 }
 
 Step 'Building the image'

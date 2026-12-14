@@ -19,7 +19,9 @@ export type IconName =
   | 'lock'
   | 'shield'
   | 'gem'
-  | 'spark';
+  | 'spark'
+  | 'file'
+  | 'download';
 
 /**
  * The Codex's line icons, drawn on a 24-unit grid with a 1.75 stroke as Olympus draws its own.
@@ -99,6 +101,14 @@ export type IconName =
       @case ('gem') {
         <svg:path d="M6.5 4h11l4 5L12 20.5 2.5 9z" />
         <svg:path d="M2.5 9h19M9.5 4 8 9l4 11.5L16 9l-1.5-5" />
+      }
+      @case ('file') {
+        <svg:path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <svg:path d="M14 3v5h5M9 13h6M9 17h6" />
+      }
+      @case ('download') {
+        <svg:path d="M12 4v11M7 10l5 5 5-5" />
+        <svg:path d="M5 19.5h14" />
       }
       @case ('spark') {
         <svg:path d="M11 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z" />

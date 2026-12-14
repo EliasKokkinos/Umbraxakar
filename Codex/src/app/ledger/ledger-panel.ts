@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, effect, inject, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, effect, inject, input, linkedSignal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { AbilityEntry, ItemEntry, PlayerEntry } from '../archive/ledger';
 import { LedgerStore } from '../data/ledger-store';
@@ -35,7 +35,13 @@ export class LedgerPanel {
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
+  private readonly picture = viewChild<ElementRef<HTMLElement>>('picture');
+  private readonly lightboxClose = viewChild<ElementRef<HTMLElement>>('lightboxClose');
+
   protected readonly title = computed(() => SPECS[this.page()].title);
+
+  /** The character's picture at its own size. Shut again whenever another record opens. */
+  protected readonly pictureOpen = linkedSignal({ source: () => `${this.page()}/${this.id()}`, computation: () => false });
 
   protected readonly detail = computed<Detail | null>(() => {
     const page = this.page();
@@ -60,6 +66,15 @@ export class LedgerPanel {
       if (body) body.scrollTop = 0;
       setTimeout(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
     });
+    effect(() => {
+      if (this.pictureOpen()) setTimeout(() => this.lightboxClose()?.nativeElement.focus({ preventScroll: true }));
+    });
+  }
+
+  protected closePicture(): void {
+    this.pictureOpen.set(false);
+    // Back to the picture that opened it, so the keyboard does not lose its place.
+    setTimeout(() => this.picture()?.nativeElement.focus({ preventScroll: true }));
   }
 
   protected close(): void {
@@ -68,7 +83,14 @@ export class LedgerPanel {
 
   @HostListener('document:keydown', ['$event'])
   protected onKey(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || isTyping(event.target)) return;
+    if (event.key !== 'Escape') return;
+    // The picture closes first, then the record.
+    if (this.pictureOpen()) {
+      event.preventDefault();
+      this.closePicture();
+      return;
+    }
+    if (isTyping(event.target)) return;
     event.preventDefault();
     this.close();
   }

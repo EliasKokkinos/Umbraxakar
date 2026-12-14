@@ -32,6 +32,10 @@ const TYPES = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.map': 'application/json',
+  // The Company's character sheets: a PDF opens in the browser's own viewer, an Aurora
+  // Builder file is only ever saved.
+  '.pdf': 'application/pdf',
+  '.dnd5e': 'application/octet-stream',
 };
 
 /**

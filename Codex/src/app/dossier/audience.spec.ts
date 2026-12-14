@@ -114,6 +114,16 @@ describe('the leak test for the Company, Items and Abilities', () => {
     });
   }
 
+  it('carries no DM-only character sheet in the player Company payload, not even its path', () => {
+    const dmOnly = dmLedger.players.records.flatMap((p) => p.sheets.filter((s) => s.dmOnly));
+    expect(dmOnly.length).toBeGreaterThan(0);
+    const text = JSON.stringify(playerLedger.players);
+    for (const sheet of dmOnly) {
+      expect(text).not.toContain(sheet.href);
+      expect(text).not.toContain(sheet.fileName);
+    }
+  });
+
   it('catches a leak if the split is ever bypassed', () => {
     // Guards the guard: every secret except the pending list (which no payload carries)
     // is in the DM payloads, so the search above would see it if it ever got through.

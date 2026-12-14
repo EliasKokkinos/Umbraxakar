@@ -13,6 +13,7 @@
 
 import type { AuroraView } from '../archive/aurora';
 import type { AbilityEntry, ItemEntry, PlayerEntry, Ref } from '../archive/ledger';
+import type { SheetRef } from '../archive/sheets';
 import type { Block } from '../archive/markdown';
 import { inlineHtml, plainText, statusTone, type Tone } from '../roster/presentation';
 import { monogram } from '../roster/filtering';
@@ -37,7 +38,7 @@ export interface LedgerCard {
   subtitle?: string;
   summary: string;
   /** The Company only: a portrait or a monogram. */
-  art?: { src?: string; monogram: string };
+  art?: { src?: string; full?: string; monogram: string };
   /** Plain words: the kind, a rarity. Never a control, never coloured. */
   caption?: string;
   foot: FootItem[];
@@ -66,13 +67,29 @@ export interface Detail {
   crumb: string;
   title: string;
   subtitle?: string;
-  art?: { src?: string; monogram: string };
+  art?: { src?: string; full?: string; monogram: string };
   facts: { label: string; value?: string; html?: string; links?: Link[]; tone?: Tone }[];
   links: { label: string; links: Link[] }[];
   sections: DetailSection[];
   dmOnly?: string;
+  /** The Company only: the latest character sheets. */
+  sheets?: SheetLink[];
+  /** When the PDF and the Aurora file were saved at different levels, a sentence saying so. */
+  sheetNote?: string;
   withheld: number;
   sources: string[];
+}
+
+export interface SheetLink {
+  kind: 'pdf' | 'aurora';
+  label: string;
+  href: string;
+  /** Set on the Aurora file, so the browser saves it under the player's own name. */
+  download?: string;
+  /** Level, date and size, in words. */
+  meta: string;
+  /** The DM view only: why the players do not get it. */
+  dmOnly?: string;
 }
 
 /** Whether a link target exists in the view being shown. */
@@ -152,7 +169,7 @@ export function playerCard(p: PlayerEntry): LedgerCard {
     title: p.name,
     subtitle: p.fullName ?? p.raceClass,
     summary,
-    art: { ...(p.portrait ? { src: p.portrait } : {}), monogram: monogram(p.name) },
+    art: { ...(p.portrait ? { src: p.portrait.thumb } : {}), monogram: monogram(p.name) },
     foot: [playerStatus(p), ...(titles ? [{ text: titles }] : []), { text: p.runBy === 'dm' ? 'Run by the Dungeon Master' : `Played by ${p.player}` }],
   };
 }
@@ -188,13 +205,50 @@ export function playerDetail(p: PlayerEntry, ctx: LinkContext): Detail {
     crumb: 'The Company',
     title: p.name,
     ...(p.fullName ? { subtitle: p.fullName } : {}),
-    art: { ...(p.portrait ? { src: p.portrait } : {}), monogram: monogram(p.name) },
+    art: { ...(p.portrait ? { src: p.portrait.full, full: p.portrait.full } : {}), monogram: monogram(p.name) },
     facts,
+    sheets: sheetLinks(p.sheets),
+    ...(sheetLevelNote(p.sheets) ? { sheetNote: sheetLevelNote(p.sheets) } : {}),
     links,
     sections,
     withheld: p.withheld,
     sources: ['Players/_roster.md', ...(p.file ? [p.file] : [])],
   };
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** `2026-12-12` → `12 December 2026`. */
+export function longDate(iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso;
+}
+
+export function megabytes(bytes: number): string {
+  const mb = bytes / 1_048_576;
+  return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} kB`;
+}
+
+/** The sheets as links: the PDF first, then the Aurora file. Each states its own level; they are never reconciled. */
+export function sheetLinks(sheets: readonly SheetRef[]): SheetLink[] {
+  return [...sheets]
+    .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'pdf' ? -1 : 1))
+    .map((sheet) => ({
+      kind: sheet.kind,
+      label: sheet.kind === 'pdf' ? 'Character sheet (PDF)' : 'Aurora Builder character file',
+      href: sheet.href,
+      ...(sheet.kind === 'aurora' ? { download: sheet.fileName } : {}),
+      meta: [sheet.level !== undefined ? `Level ${sheet.level}` : 'Level not stated', `saved ${longDate(sheet.modified)}`, megabytes(sheet.size)].join(' · '),
+      ...(sheet.dmOnly ? { dmOnly: sheet.dmOnly } : {}),
+    }));
+}
+
+/** A sentence when the PDF and the Aurora file were saved at different levels, so nobody takes one for the other. */
+export function sheetLevelNote(sheets: readonly SheetRef[]): string | undefined {
+  const pdf = sheets.find((s) => s.kind === 'pdf');
+  const aurora = sheets.find((s) => s.kind === 'aurora');
+  if (pdf?.level === undefined || aurora?.level === undefined || pdf.level === aurora.level) return undefined;
+  return `The PDF is at level ${pdf.level} and the Aurora file at level ${aurora.level}: they were saved at different times.`;
 }
 
 // ---- Items ----

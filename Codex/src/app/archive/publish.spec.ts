@@ -70,6 +70,36 @@ describe('the player payloads', () => {
   });
 });
 
+describe('the Company\'s portraits and sheets', () => {
+  const sable = (payloads: typeof dm) => payloads.players.records.find((p) => p.id === 'sable')!;
+  const tessaly = (payloads: typeof dm) => payloads.players.records.find((p) => p.id === 'tessaly')!;
+
+  it('give a character with an NPC record that record\'s picture, not the folder\'s', () => {
+    expect(sable(dm).portrait).toEqual({ thumb: 'portraits/sable-the-grey.jpg', full: 'portraits/sable-the-grey.jpg', from: 'npc' });
+    expect(tessaly(dm).portrait).toEqual({ thumb: 'company/portraits/tessaly.jpg', full: 'company/portraits/full/tessaly.jpg', from: 'players' });
+  });
+
+  it('keep an NPC picture only where the players can open the NPC, and a player\'s own always', () => {
+    expect(sable(player).portrait?.from).toBe('npc');
+    const unmet = toPlayer(dm, () => false);
+    expect(sable(unmet).portrait).toBeUndefined();
+    expect(tessaly(unmet).portrait?.from).toBe('players');
+  });
+
+  it('carry the DM-run character\'s sheets in the DM payload, flagged', () => {
+    expect(sable(dm).sheets.map((s) => s.kind)).toEqual(['pdf', 'aurora']);
+    expect(sable(dm).sheets.every((s) => s.dmOnly)).toBe(true);
+  });
+
+  it('drop a DM-only sheet whole from the player payload: no name, no path', () => {
+    expect(sable(player).sheets).toEqual([]);
+    const text = JSON.stringify(player.players);
+    expect(text).not.toContain('company/sheets/sable');
+    expect(text).not.toContain('Sable on the Wick');
+    expect(tessaly(player).sheets.map((s) => s.href)).toEqual(['company/sheets/tessaly/tessaly-lantern-9.pdf']);
+  });
+});
+
 describe('dmOnlyLedgerText', () => {
   const secrets = dmOnlyLedgerText(ledger);
 
@@ -83,6 +113,13 @@ describe('dmOnlyLedgerText', () => {
     expect(has('commands the drowned host')).toBe(true); // an item not found
     expect(has("kept for the god's own healer")).toBe(true); // an ability not granted
     expect(has('toward the deep water')).toBe(true); // a feature of an ungranted subclass
+  });
+
+  it('counts a DM-only sheet\'s file name and path as secret, and a player\'s own as not', () => {
+    const secrets = dmOnlyLedgerText(ledger);
+    expect(secrets).toContain('Sable on the Wick.dnd5e');
+    expect(secrets).toContain('company/sheets/sable/sable-shade-scout-11.pdf');
+    expect(secrets).not.toContain('tessaly lantern 9.pdf');
   });
 
   it('does not count as secret what the players can read elsewhere', () => {

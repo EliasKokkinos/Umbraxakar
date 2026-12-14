@@ -10,3 +10,4 @@ src/assets/players*.json
 src/assets/items*.json
 src/assets/abilities*.json
 public/portraits/
+public/company/

@@ -76,6 +76,25 @@ test('a missing asset is a 404, never the HTML shell', async (t) => {
   assert.equal(res.status, 404);
 });
 
+test('a character sheet opens as a PDF, and an Aurora file is served as a download', async (t) => {
+  const dir = await fixture();
+  await mkdir(join(dir, 'company', 'sheets', 'tessaly'), { recursive: true });
+  await writeFile(join(dir, 'company', 'sheets', 'tessaly', 'tessaly-9.pdf'), '%PDF-1.4');
+  await writeFile(join(dir, 'company', 'sheets', 'tessaly', 'tessaly.dnd5e'), '<character />');
+  const server = await startServer({ appDir: dir, host: '127.0.0.1', port: 0 });
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  const pdf = await fetch(`${base}/company/sheets/tessaly/tessaly-9.pdf`);
+  assert.equal(pdf.status, 200);
+  assert.equal(pdf.headers.get('content-type'), 'application/pdf');
+  const aurora = await fetch(`${base}/company/sheets/tessaly/tessaly.dnd5e`);
+  assert.equal(aurora.status, 200);
+  assert.equal(aurora.headers.get('content-type'), 'application/octet-stream');
+  // A missing sheet is a 404, never the app shell.
+  assert.equal((await fetch(`${base}/company/sheets/tessaly/gone.pdf`)).status, 404);
+});
+
 test('fingerprinted assets cache hard, the shell never does', async (t) => {
   const dir = await fixture();
   const server = await startServer({ appDir: dir, host: '127.0.0.1', port: 0 });

@@ -32,7 +32,7 @@ describe('the Company', () => {
 
   it('links a character to their NPC entry, and to the people their record names', () => {
     expect(player('sable').npc).toEqual({ id: 'sable-the-grey', name: 'Sable the Grey' });
-    expect(player('sable').portrait).toBe('portraits/sable-the-grey.jpg');
+    expect(player('sable').portrait?.thumb).toBe('portraits/sable-the-grey.jpg');
     expect(player('hask').npc?.id).toBe('hask');
     expect(player('tessaly').people.map((p) => p.id)).toEqual(['captain-ilse-marrow']);
   });

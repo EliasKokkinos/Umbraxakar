@@ -68,11 +68,15 @@ export function toPlayer(dm: LedgerPayloads, npcVisible: (id: string) => boolean
       sections.push({ heading: s.heading, level: s.level, blocks });
     }
     const npc = p.npc && npcVisible(p.npc.id) ? p.npc : undefined;
-    const { npc: _npc, portrait: _portrait, ...rest } = p;
+    const { npc: _npc, portrait: _portrait, sheets: _sheets, ...rest } = p;
+    // An NPC's picture only where the NPC is shown; the player's own picture always.
+    const portrait = p.portrait && (p.portrait.from === 'players' || npc) ? p.portrait : undefined;
     return {
       ...rest,
       ...(npc ? { npc } : {}),
-      ...(npc && p.portrait ? { portrait: p.portrait } : {}),
+      ...(portrait ? { portrait } : {}),
+      // A DM-only sheet is dropped whole: its name, its path and its existence.
+      sheets: p.sheets.filter((sheet) => !sheet.dmOnly),
       preamble,
       sections,
       items: keepItems(p.items),
@@ -141,6 +145,8 @@ export function dmOnlyLedgerText(ledger: Ledger): string[] {
       for (const b of s.blocks) (s.dmOnly || b.dmOnly ? secret : open).push(...blockTexts(b));
     }
     open.push(...p.rosterNotes, ...p.meta.map((m) => m.value));
+    // A DM-only sheet: its file name and its served path, which name what it is.
+    for (const sheet of p.sheets) (sheet.dmOnly ? secret : open).push(sheet.fileName, sheet.href);
   }
   for (const i of ledger.items) {
     const into = i.found ? open : secret;

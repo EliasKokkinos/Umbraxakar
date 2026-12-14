@@ -204,6 +204,36 @@ function sourcesFor(id: string, archiveRoot: string, overrides: string[] | undef
 }
 
 /**
+ * Writes one picture twice: the head-cropped square thumbnail and the whole picture,
+ * capped. The pixels are taken as they are (see the note on EXIF orientation below).
+ * Also used for the Company's portraits, so both read alike.
+ */
+export async function writeThumbAndFull(pixels: Buffer | string, thumbTarget: string, fullTarget: string): Promise<number> {
+  const base = sharp(pixels);
+  // The crop has to be measured against these pixels rather than against the source's
+  // `metadata()`, which is the wrong way round for anything turned.
+  const { width = 0, height = 0 } = await base.metadata();
+  const crop = headSquare(width, height);
+
+  await base
+    .clone()
+    .extract({ left: crop.left, top: crop.top, width: crop.side, height: crop.side })
+    .resize(THUMB, THUMB, { fit: 'cover' })
+    .jpeg({ quality: THUMB_QUALITY, mozjpeg: true })
+    .toFile(thumbTarget);
+
+  await base
+    .clone()
+    // `withoutEnlargement` so a small original is served at its own size rather than
+    // blown up into a soft mess.
+    .resize(FULL_EDGE, FULL_EDGE, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: FULL_QUALITY, mozjpeg: true })
+    .toFile(fullTarget);
+
+  return statSync(thumbTarget).size + statSync(fullTarget).size;
+}
+
+/**
  * Writes every picture into `outDir` as `<id>.jpg`, `<id>-2.jpg` …
  * A source that has gone missing is reported rather than thrown: the archive is a living
  * folder, and one moved picture should not stop a build.
@@ -275,26 +305,9 @@ export async function buildPortraits(
       // be measured against these pixels rather than against `metadata()`, which reports
       // the source's own dimensions — the wrong way round for anything turned.
       const pixels = turn ? await image.rotate(turn).toBuffer() : await image.toBuffer();
-      const base = sharp(pixels);
-      const { width = 0, height = 0 } = await base.metadata();
-      const crop = headSquare(width, height);
-
       const thumbTarget = join(outDir, `${stem}.jpg`);
-      await base
-        .clone()
-        .extract({ left: crop.left, top: crop.top, width: crop.side, height: crop.side })
-        .resize(THUMB, THUMB, { fit: 'cover' })
-        .jpeg({ quality: THUMB_QUALITY, mozjpeg: true })
-        .toFile(thumbTarget);
-
       const fullTarget = join(fullDir, `${stem}.jpg`);
-      await base
-        .clone()
-        // `withoutEnlargement` so a small original is served at its own size rather than
-        // blown up into a soft mess.
-        .resize(FULL_EDGE, FULL_EDGE, { fit: 'inside', withoutEnlargement: true })
-        .jpeg({ quality: FULL_QUALITY, mozjpeg: true })
-        .toFile(fullTarget);
+      await writeThumbAndFull(pixels, thumbTarget, fullTarget);
 
       published.push({
         thumb: `portraits/${stem}.jpg`,

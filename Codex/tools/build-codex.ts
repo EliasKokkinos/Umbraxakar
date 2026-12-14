@@ -21,15 +21,19 @@
  *
  *   CODEX_ARCHIVE   the archive root (default: two folders above the dossier)
  *   CODEX_AURORA    the folder of Aurora XML (default: `core/` in this repo)
+ *   CODEX_PLAYERS_FOLDER  the players' own folder of portraits and sheets (default: the
+ *                   campaign's `Players/` in Nextcloud, beside the AI archive). Missing
+ *                   means no portraits or sheets on the Company, never a failed build.
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { projectFor } from '../src/app/dossier/audience';
 import { buildPortraits, existingPortraits, nameIndex } from './portraits';
 import { crossCheck, describeFindings } from '../src/app/dossier/consistency';
 import { type NpcRecord, parseDossier } from '../src/app/dossier/dossier';
-import { buildLedger } from '../src/app/archive/ledger';
+import { attachCompanyFiles, buildLedger } from '../src/app/archive/ledger';
+import { DEFAULT_PLAYERS_FOLDER, buildCompanyFiles } from './company-files';
 import { dmOnlyLedgerText, dmPayloads, leaks, toPlayer } from '../src/app/archive/publish';
 import { readLedgerSources } from './ledger-sources';
 
@@ -50,6 +54,8 @@ const OUT_DIR = resolve(__dirname, '..', '..', 'src', 'assets');
 const AURORA_DIR = resolve(__dirname, '..', '..', '..', 'core');
 /** Portraits are static files, so they live in `public/` and are served as-is. */
 const PORTRAIT_DIR = resolve(__dirname, '..', '..', 'public', 'portraits');
+/** The Company's own portraits and sheets, also served as-is. Cleared on every build. */
+const COMPANY_DIR = resolve(__dirname, '..', '..', 'public', 'company');
 /** The archive root, five folders up from the dossier the build was pointed at. */
 const archiveRootOf = (dossierPath: string) => resolve(dossierPath, '..', '..', '..');
 /** The folder the DM edits: `portraits/` beside `npc-detailed.md`. */
@@ -110,6 +116,14 @@ async function main(): Promise<void> {
 
   const player = projectFor(dossier, 'player');
   const dm = projectFor(dossier, 'dm');
+
+  // A player build writes only the pictures the player payload names. buildPortraits
+  // withholds the DM-only gallery pictures, but it runs before the split and so also
+  // wrote the portrait of everyone the party has not met; `public/` ships wholesale.
+  if (audience === 'player') {
+    const pruned = pruneUnnamed(PORTRAIT_DIR, 'portraits', JSON.stringify(player));
+    if (pruned.length) console.log(`Portraits of records not in the player build, removed: ${pruned.join(', ')}`);
+  }
 
   console.log(
     `Parsed ${dossier.records.length} records across ${dossier.tiers.length} tiers` +
@@ -178,7 +192,7 @@ async function main(): Promise<void> {
   console.log(`DM build:     ${dm.counts.total} records.`);
 
   // ---- the Company, Items and Abilities ----
-  const ledgerOk = buildLedgerPayloads(source, dossier.records, player.records.map((r) => r.id), audience);
+  const ledgerOk = await buildLedgerPayloads(source, dossier.records, player.records.map((r) => r.id), audience);
 
   const errors = findings.filter((f) => f.severity === 'error');
   if (!ledgerOk) {
@@ -192,15 +206,37 @@ async function main(): Promise<void> {
 }
 
 /**
+ * Deletes every file under `dir` whose served path (`<prefix>/…`) the payload does not name.
+ * Returns the served paths removed.
+ */
+function pruneUnnamed(dir: string, prefix: string, payload: string): string[] {
+  const removed: string[] = [];
+  const walk = (abs: string, rel: string) => {
+    if (!existsSync(abs)) return;
+    for (const name of readdirSync(abs)) {
+      const path = join(abs, name);
+      const served = `${rel}/${name}`;
+      if (statSync(path).isDirectory()) walk(path, served);
+      else if (!payload.includes(JSON.stringify(served))) {
+        rmSync(path);
+        removed.push(served);
+      }
+    }
+  };
+  walk(dir, prefix);
+  return removed;
+}
+
+/**
  * Parses the Company's sources, joins them, writes both payloads and the chosen one, and
  * prints the cross-check. Returns false when the player payload would carry a secret.
  */
-function buildLedgerPayloads(
+async function buildLedgerPayloads(
   dossierPath: string,
   npcs: NpcRecord[],
   metNpcIds: string[],
   audience: 'player' | 'dm',
-): boolean {
+): Promise<boolean> {
   const archiveRoot = resolve(process.env['CODEX_ARCHIVE'] ?? resolve(dossierPath, '..', '..'));
   const auroraDir = resolve(process.env['CODEX_AURORA'] ?? AURORA_DIR);
   console.log(`\nArchive: ${archiveRoot}`);
@@ -209,13 +245,33 @@ function buildLedgerPayloads(
   const { sources, report } = readLedgerSources(
     archiveRoot,
     auroraDir,
-    npcs.map((r) => ({ id: r.id, name: r.name, aliases: r.aliases, ...(r.portrait ? { portrait: r.portrait } : {}) })),
+    npcs.map((r) => ({
+      id: r.id,
+      name: r.name,
+      aliases: r.aliases,
+      ...(r.portrait ? { portrait: r.portrait } : {}),
+      ...(r.portraitFull ? { portraitFull: r.portraitFull } : {}),
+    })),
   );
   console.log(`  Dossiers: ${report.dossiers.join(', ') || 'none'}`);
   if (report.skippedFolders.length) console.log(`  Character folders with no single dossier: ${report.skippedFolders.join(', ')}`);
   console.log(`  Aurora files: ${report.auroraFiles.length}`);
 
   const ledger = buildLedger(sources);
+  const playersFolder = resolve(process.env['CODEX_PLAYERS_FOLDER'] ?? DEFAULT_PLAYERS_FOLDER);
+  const companyFiles = await buildCompanyFiles(playersFolder, ledger.players, COMPANY_DIR, audience);
+  attachCompanyFiles(ledger, companyFiles);
+  // A player's own Aurora file is theirs to read, so it is published. But where it holds
+  // something the Abilities or Items page withholds, the archive has not caught up with the
+  // sheet (or the sheet is ahead of the table), and the DM should know.
+  const withheldById = new Map<string, string>();
+  for (const i of ledger.items) if (!i.found && i.aurora) withheldById.set(i.aurora.id, i.name);
+  for (const a of ledger.abilities) if (!a.granted && a.aurora) withheldById.set(a.aurora.id, a.name);
+  for (const [id, ids] of Object.entries(companyFiles.auroraIds)) {
+    const names = [...new Set(ids.filter((x) => withheldById.has(x)).map((x) => withheldById.get(x)!))];
+    const who = ledger.players.find((p) => p.id === id)?.name ?? id;
+    if (names.length) console.log(`  [sheet-ahead] ${who}'s Aurora file has ${names.length} element(s) no archive source grants: ${names.join(', ')}.`);
+  }
   const dm = dmPayloads(ledger);
   const met = new Set(metNpcIds);
   const player = toPlayer(dm, (id) => met.has(id));

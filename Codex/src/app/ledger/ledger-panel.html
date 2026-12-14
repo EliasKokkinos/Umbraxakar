@@ -16,7 +16,12 @@
   } @else if (detail(); as d) {
     <div class="d-top" [class.with-art]="!!d.art">
       @if (d.art; as art) {
-        @if (art.src) {
+        @if (art.full) {
+          <button type="button" class="d-pic zoomable" (click)="pictureOpen.set(true)" [attr.aria-label]="'Enlarge the picture of ' + d.title" #picture>
+            <img [src]="art.full" alt="" decoding="async" />
+            <span class="zoom" aria-hidden="true"><svg codexIcon="zoom" class="icon sm"></svg></span>
+          </button>
+        } @else if (art.src) {
           <div class="d-pic"><img [src]="art.src" alt="" decoding="async" /></div>
         } @else {
           <div class="d-pic mono" aria-hidden="true">{{ art.monogram }}</div>
@@ -59,6 +64,31 @@
         </dd>
       }
     </dl>
+
+    @if (d.sheets?.length) {
+      <h3 class="sec-label">Character sheet</h3>
+      <ul class="sheets">
+        @for (sheet of d.sheets; track sheet.href) {
+          <li [class.dm]="sheet.dmOnly">
+            <svg [codexIcon]="sheet.kind === 'pdf' ? 'file' : 'download'" class="icon"></svg>
+            <div>
+              @if (sheet.download) {
+                <a [href]="sheet.href" [attr.download]="sheet.download">{{ sheet.label }}</a>
+              } @else {
+                <a [href]="sheet.href" target="_blank" rel="noopener">{{ sheet.label }}<span class="sr-only"> (opens in a new tab)</span></a>
+              }
+              <span class="meta num">{{ sheet.meta }}</span>
+              @if (sheet.dmOnly) {
+                <span class="lab"><svg codexIcon="lock" class="icon sm"></svg>Dungeon Master only: {{ sheet.dmOnly }}</span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      @if (d.sheetNote) {
+        <p class="sheet-note">{{ d.sheetNote }}</p>
+      }
+    }
 
     @for (group of d.links; track group.label) {
       <h3 class="sec-label">{{ group.label }}</h3>
@@ -189,3 +219,12 @@
     </div>
   }
 </div>
+
+@if (pictureOpen() && detail()?.art?.full) {
+  <div class="lightbox" role="dialog" aria-modal="true" [attr.aria-label]="'Picture of ' + detail()?.title" (click)="closePicture()">
+    <img [src]="detail()!.art!.full" [alt]="detail()?.title ?? ''" (click)="$event.stopPropagation()" />
+    <button type="button" class="icon-btn lb-close" (click)="closePicture()" aria-label="Close the picture" #lightboxClose>
+      <svg codexIcon="close" class="icon"></svg>
+    </button>
+  </div>
+}
