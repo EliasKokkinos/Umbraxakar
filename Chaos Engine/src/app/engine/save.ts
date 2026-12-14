@@ -48,6 +48,13 @@ export const MIGRATIONS: Record<number, (state: Record<string, unknown>) => Reco
     const ledger = income ? [{ id: 'income', kind: 'income', name: 'Income', amount: income, turnsLeft: null }] : [];
     return { ...s, castle: { ...castle, ledger, turnStartTreasury: castle.treasury } };
   },
+  // v9: entertainers are a contract in the books. A week already paid up front runs on at no further cost.
+  8: (s) => {
+    const { entertainersTurnsLeft, ...castle } = s['castle'] as { entertainersTurnsLeft?: number; ledger: object[] } & Record<string, unknown>;
+    const left = entertainersTurnsLeft ?? 0;
+    const line = { id: 'entertainers', kind: 'contract', name: 'Entertainers', amount: 0, turnsLeft: left, note: 'Paid up front' };
+    return { ...s, castle: { ...castle, ledger: left > 0 ? [...castle.ledger, line] : castle.ledger } };
+  },
 };
 
 export function toSaveFile(state: GameState, label: string, now = new Date(), portraits?: Record<string, string>): SaveFile {

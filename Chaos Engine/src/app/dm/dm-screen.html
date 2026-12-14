@@ -3,8 +3,14 @@
     class="top"
     [placing]="placing()?.kind === 'portal'"
     (placePortal)="placing.set($event ? { kind: 'portal' } : null)"
-    (resolve)="reckoning.set(true)"
+    (resolve)="startReckoning()"
+    [page]="page()"
+    (pageChange)="page.set($event)"
   />
+
+  @if (page() === 'treasury') {
+    <ce-treasury-page class="treasury" />
+  } @else {
 
   <ce-resource-ledger class="ledger" [selectedId]="selectedResourceId()" (select)="selectResource($event)" (create)="selection.set({ kind: 'new' })" />
 
@@ -51,7 +57,8 @@
     }
   </aside>
 
-  <ce-castle-panel class="castle" />
+  <ce-castle-panel class="castle" (openTreasury)="page.set('treasury')" />
+  }
 
   @if (store.error(); as e) {
     <div class="error" role="alert">

@@ -29,6 +29,12 @@ export interface LedgerTotals {
   net: number;
 }
 
+/** The entertainers' contract (engine/castle.ts): its payment is what brings their morale. */
+export const ENTERTAINERS_ID = 'entertainers';
+
+/** Ids the engine gives its own lines; a line the DM adds never takes one. */
+const RESERVED_IDS = [ENTERTAINERS_ID];
+
 export const isIncome = (line: Pick<LedgerLine, 'kind'>): boolean => line.kind === 'income';
 
 type Pick3 = (line: LedgerLine) => number;
@@ -125,10 +131,10 @@ export function runway(state: GameState, limit = 100): number | null {
   return null;
 }
 
-/** The coffers at the start of every turn so far, then the current one: the Treasury chart. */
+/** The coffers at the start of every turn so far, then what is in them now: the Treasury chart. */
 export function treasuryHistory(state: GameState): { turn: number; treasury: number }[] {
   const past = state.log.filter((e) => e.treasury).map((e) => ({ turn: e.turn, treasury: e.treasury!.start }));
-  return [...past, { turn: state.events.turn, treasury: state.castle.turnStartTreasury }];
+  return [...past, { turn: state.events.turn, treasury: state.castle.treasury }];
 }
 
 // ---------------------------------------------------------------- DM edits
@@ -164,7 +170,7 @@ export function newLedgerId(lines: LedgerLine[], name: string): string {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 60) || 'line';
-  const taken = new Set(lines.map((l) => l.id));
+  const taken = new Set([...RESERVED_IDS, ...lines.map((l) => l.id)]);
   if (!taken.has(slug)) return slug;
   let n = 2;
   while (taken.has(`${slug}-${n}`)) n++;
@@ -194,19 +200,3 @@ export function removeLedgerLine(state: GameState, id: string): Result {
   return ok(withLedger(state, state.castle.ledger.filter((l) => l.id !== id)));
 }
 
-/** The DM's single "income a turn" figure from the castle strip: one income line, until the Treasury page replaces it. */
-export const DM_INCOME_ID = 'income';
-
-export function dmIncome(state: GameState): number {
-  return state.castle.ledger.find((l) => l.id === DM_INCOME_ID)?.amount ?? 0;
-}
-
-export function setDmIncome(state: GameState, amount: number): Result {
-  const value = Math.max(0, Math.round(amount));
-  const others = state.castle.ledger.filter((l) => l.id !== DM_INCOME_ID);
-  if (!value) return ok(withLedger(state, others));
-  const line: LedgerLine = { id: DM_INCOME_ID, kind: 'income', name: 'Income', amount: value, turnsLeft: null };
-  const at = state.castle.ledger.findIndex((l) => l.id === DM_INCOME_ID);
-  const ledger = at < 0 ? [line, ...others] : state.castle.ledger.map((l) => (l.id === DM_INCOME_ID ? line : l));
-  return ok(withLedger(state, ledger));
-}

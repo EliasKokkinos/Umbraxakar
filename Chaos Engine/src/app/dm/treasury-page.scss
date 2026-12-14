@@ -1,0 +1,377 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
+  grid-template-areas:
+    'head head'
+    'kpis kpis'
+    'warning warning'
+    'chart next'
+    'columns columns';
+  align-content: start;
+  gap: 0.75rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.panel {
+  background: var(--ce-iron);
+  border-radius: var(--ce-radius);
+  padding: 0.8rem 1rem;
+}
+
+h3 {
+  font-size: var(--ce-h3);
+}
+
+.muted,
+.hint {
+  color: var(--ce-ash);
+  font-size: var(--ce-small);
+}
+
+.muted {
+  margin: 0.5rem 0 0;
+}
+
+.up {
+  color: var(--ce-verdigris);
+}
+
+.down {
+  color: var(--ce-oxblood);
+}
+
+.gold {
+  color: var(--ce-brass);
+}
+
+// ---------------------------------------------------------------- head
+
+.head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.6rem 1rem;
+  background: var(--ce-iron);
+  border-radius: var(--ce-radius);
+
+  h2 {
+    font-size: var(--ce-h2);
+    margin-right: auto;
+  }
+
+  .keeper {
+    font-family: var(--ce-sans);
+    font-size: var(--ce-body);
+    font-weight: 400;
+    color: var(--ce-ash);
+    margin-left: 0.4rem;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--ce-ash);
+  }
+
+  input.num {
+    width: 8rem;
+    color: var(--ce-brass);
+  }
+}
+
+.adjust {
+  display: flex;
+  gap: 0.35rem;
+
+  input[name='amount'] {
+    width: 7rem;
+  }
+
+  input[name='reason'] {
+    width: 15rem;
+  }
+}
+
+// ---------------------------------------------------------------- figures
+
+.kpis {
+  grid-area: kpis;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  div {
+    display: grid;
+    gap: 0.15rem;
+    background: var(--ce-iron);
+    border-radius: var(--ce-radius);
+    padding: 0.6rem 0.9rem;
+  }
+
+  span {
+    color: var(--ce-ash);
+    font-size: var(--ce-small);
+  }
+
+  strong {
+    font-family: var(--ce-serif);
+    font-size: var(--ce-h2);
+    line-height: 1.1;
+  }
+}
+
+.warning {
+  grid-area: warning;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ce-oxblood);
+  border-radius: var(--ce-radius);
+  color: var(--ce-bone);
+}
+
+// ---------------------------------------------------------------- chart
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.5rem;
+
+  button {
+    margin-left: auto;
+    font-size: var(--ce-small);
+    padding: 0.15rem 0.55rem;
+  }
+}
+
+.chart {
+  grid-area: chart;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-variant-numeric: lining-nums;
+  }
+
+  .grid line {
+    stroke: var(--ce-rule);
+    stroke-width: 1;
+  }
+
+  .axis text {
+    fill: var(--ce-ash);
+    font-size: 12px;
+  }
+
+  .axis text.now {
+    fill: var(--ce-bone);
+    font-weight: 700;
+  }
+
+  .now-rule {
+    stroke: var(--ce-ash);
+    stroke-dasharray: 2 4;
+  }
+
+  .band {
+    fill: var(--ce-brass);
+    fill-opacity: 0.16;
+  }
+
+  .past,
+  .future {
+    fill: none;
+    stroke: var(--ce-brass);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .past {
+    stroke-width: 2.5;
+  }
+
+  .future {
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+  }
+
+  .pt {
+    fill: var(--ce-brass);
+    stroke: var(--ce-iron);
+    stroke-width: 2;
+  }
+
+  .pt.projected {
+    fill: var(--ce-slate);
+    stroke: var(--ce-brass);
+  }
+
+  .pt:hover {
+    r: 8;
+  }
+
+  .label {
+    fill: var(--ce-bone);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+      text-align: left;
+      font-weight: 400;
+      color: var(--ce-ash);
+      font-size: var(--ce-small);
+    }
+
+    td,
+    th {
+      padding: 0.2rem 0.5rem;
+      border-bottom: 1px solid var(--ce-rule);
+    }
+
+    .projected {
+      color: var(--ce-ash);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- next turn
+
+.next {
+  grid-area: next;
+
+  dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem 1rem;
+    margin: 0.6rem 0 0;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .strong {
+    font-weight: 700;
+  }
+
+  .total {
+    border-top: 1px solid var(--ce-rule);
+    padding-top: 0.35rem;
+    color: var(--ce-brass);
+  }
+}
+
+// ---------------------------------------------------------------- the books
+
+.columns {
+  grid-area: columns;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--ce-rule);
+
+  .name {
+    font-family: var(--ce-serif);
+  }
+
+  .amount {
+    text-align: right;
+  }
+
+  .meta {
+    grid-column: 1 / -1;
+    color: var(--ce-ash);
+    font-size: var(--ce-small);
+  }
+
+  .tools {
+    grid-column: 1 / -1;
+  }
+}
+
+.tools {
+  display: flex;
+  gap: 0.35rem;
+
+  button {
+    font-size: var(--ce-small);
+    padding: 0.1rem 0.5rem;
+  }
+}
+
+// Edit and Remove appear when the pointer or keyboard is on the line, so the books read cleanly.
+@media (hover: hover) {
+  .line .quiet {
+    opacity: 0;
+  }
+
+  .line:hover .quiet,
+  .line:focus-within .quiet {
+    opacity: 1;
+  }
+}
+
+.line-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 0.6rem;
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  background: var(--ce-iron-raised);
+  border-radius: var(--ce-radius);
+
+  label {
+    display: grid;
+    gap: 0.15rem;
+    color: var(--ce-ash);
+    font-size: var(--ce-small);
+  }
+
+  input,
+  select {
+    width: 100%;
+    font-size: var(--ce-body);
+  }
+
+  .wide,
+  .tools {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1400px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  :host {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'head' 'kpis' 'warning' 'chart' 'next' 'columns';
+  }
+}

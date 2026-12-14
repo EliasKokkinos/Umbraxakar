@@ -5,6 +5,11 @@
     <span class="day">Day {{ day() }}</span>
   </div>
 
+  <nav class="pages" aria-label="Page">
+    <button type="button" [class.on]="page() === 'field'" [attr.aria-pressed]="page() === 'field'" (click)="pageChange.emit('field')">The field</button>
+    <button type="button" [class.on]="page() === 'treasury'" [attr.aria-pressed]="page() === 'treasury'" (click)="pageChange.emit('treasury')">Treasury</button>
+  </nav>
+
   <div class="commander">
     <span>Commander</span>
     @if (commander(); as c) {

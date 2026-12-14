@@ -1,5 +1,5 @@
 import { CastleState, GameState, Result, Rules, fail, isAtCastle, isOccupied, ok, resourceById } from './game-state';
-import { LedgerSettlement, settleLedger } from './ledger';
+import { ENTERTAINERS_ID, LedgerSettlement, settleLedger } from './ledger';
 import { clampMorale } from './morale';
 import { GroupState, HeroState, Injury, ResourceState } from './resource-state';
 
@@ -48,11 +48,24 @@ function homeAndFree(state: GameState, r: ResourceState): string | null {
 
 // ---------------------------------------------------------------- actions (planning phase)
 
-export function hireEntertainers(state: GameState, rules: Rules): Result {
-  if (state.castle.entertainersTurnsLeft > 0) return fail('Entertainers are already engaged');
-  const cfg = rules.castle.actions.entertainers;
+/** What the entertainers cost a turn, with the Great Hall's discount. */
+export function entertainerCost(state: GameState, rules: Rules): number {
   const factor = facilityValue(state, rules, 'great-hall', 'entertainerCostFactor') || 1;
-  return spend(state, Math.round(cfg.cost * factor), (c) => ({ ...c, entertainersTurnsLeft: cfg.durationTurns }));
+  return Math.round(rules.castle.actions.entertainers.costPerTurn * factor);
+}
+
+/**
+ * Engages the entertainers for a week as a contract in the books, paid each castle phase.
+ * Hiring them again while they are engaged renews the contract for another week.
+ */
+export function hireEntertainers(state: GameState, rules: Rules): Result {
+  const cfg = rules.castle.actions.entertainers;
+  const amount = entertainerCost(state, rules);
+  const current = state.castle.ledger.find((l) => l.id === ENTERTAINERS_ID);
+  const turnsLeft = (current?.turnsLeft ?? 0) + cfg.durationTurns;
+  const line = { id: ENTERTAINERS_ID, kind: 'contract' as const, name: 'Entertainers', amount, turnsLeft };
+  const ledger = current ? state.castle.ledger.map((l) => (l.id === ENTERTAINERS_ID ? line : l)) : [...state.castle.ledger, line];
+  return ok({ ...state, castle: { ...state.castle, ledger } });
 }
 
 export function train(state: GameState, id: string, rules: Rules): Result {
@@ -206,9 +219,10 @@ export function runCastlePhase(
   const home = (r: ResourceState) => isAtCastle(state, r.id) && !input.deployed.has(r.id);
 
   // 2. Morale recovery for those who stayed home and did not train.
+  // Entertainers lift spirits only in a turn they were paid.
+  const entertained = books.settled.some((l) => l.lineId === ENTERTAINERS_ID && l.paid);
   const recovery =
-    facilityValue(state, rules, 'great-hall', 'moraleRecovery') +
-    (c.entertainersTurnsLeft > 0 ? rules.castle.actions.entertainers.moraleBonus : 0);
+    facilityValue(state, rules, 'great-hall', 'moraleRecovery') + (entertained ? rules.castle.actions.entertainers.moraleBonus : 0);
 
   const trainingBonus = facilityValue(state, rules, 'training-grounds', 'powerBonus');
   const injuredRecovery = facilityValue(state, rules, 'healers-hall', 'injuredRecovery');
@@ -310,7 +324,6 @@ export function runCastlePhase(
       castle: {
         ...c,
         facilities,
-        entertainersTurnsLeft: Math.max(0, c.entertainersTurnsLeft - 1),
         casksServed: 0,
         training: [],
         treatments,

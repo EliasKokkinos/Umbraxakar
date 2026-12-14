@@ -4,6 +4,7 @@ import { BattleResult, Harm } from './battle';
 import { EventState } from './event-state';
 import { auraRadiusOf, inTempleAura } from './events';
 import { GameState, Rules, allEvents, attachedTo, eventById, eventOf, isOccupied, resourceById } from './game-state';
+import { ENTERTAINERS_ID } from './ledger';
 import { canDeploy } from './morale';
 import { activeBonds, bondBetween } from './bonds';
 import { PowerBreakdown, effectivePower } from './power';
@@ -181,7 +182,8 @@ export function castleWork(state: GameState, rules: Rules): string[] {
   );
   for (const t of c.treatments) lines.push(`Healing ${nameOf(state, t.resourceId)}: ${turns(t.turnsLeft)}`);
   for (const id of c.training) lines.push(`Training ${nameOf(state, id)} this turn`);
-  if (c.entertainersTurnsLeft) lines.push(`Entertainers: ${turns(c.entertainersTurnsLeft)}`);
+  const entertainers = c.ledger.find((l) => l.id === ENTERTAINERS_ID);
+  if (entertainers?.turnsLeft) lines.push(`Entertainers: ${turns(entertainers.turnsLeft)}`);
   return lines;
 }
 

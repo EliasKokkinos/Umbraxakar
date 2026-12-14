@@ -70,6 +70,18 @@ describe('save files', () => {
     expect(none.ok && none.state.state.castle.ledger).toEqual([]);
   });
 
+  it('upgrades a version 8 save: entertainers already paid for run on as a contract at no cost', () => {
+    const file = JSON.parse(serialize(state, 'before contracts'));
+    file.version = 8;
+    file.state.version = 8;
+    file.state.castle.entertainersTurnsLeft = 1;
+    const loaded = deserialize(JSON.stringify(file));
+    if (!loaded.ok) throw new Error(loaded.error);
+    const castle = loaded.state.state.castle;
+    expect(castle).not.toHaveProperty('entertainersTurnsLeft');
+    expect(castle.ledger).toContainEqual({ id: 'entertainers', kind: 'contract', name: 'Entertainers', amount: 0, turnsLeft: 1, note: 'Paid up front' });
+  });
+
   it('upgrades a version 2 save: heroes alone in the field come home, hero-on-hero attachments end', () => {
     const file = JSON.parse(serialize(state, 'before groups-only'));
     file.version = 2;

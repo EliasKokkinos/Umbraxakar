@@ -228,7 +228,8 @@ export interface MilitiaTemplate {
 }
 
 export interface CastleActionsConfig {
-  entertainers: { cost: number; durationTurns: number; moraleBonus: number };
+  /** A contract in the ledger: paid each castle phase, and its morale comes only in a turn it was paid. */
+  entertainers: { costPerTurn: number; durationTurns: number; moraleBonus: number };
   train: { cost: number; durationTurns: number; moraleCost: number; minMorale: number };
   heal: { costs: { serious: number; grievous: number }; grievousTurnsInSlot: number; grievousHealsTo: 'serious' };
   recruit: { costPerSoldier: number; defaultRecruitRate: number };

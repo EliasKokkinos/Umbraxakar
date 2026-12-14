@@ -14,18 +14,19 @@ import { NewResourceForm } from './new-resource-form';
 import { Reckoning } from './reckoning';
 import { ResourceInspector } from './resource-inspector';
 import { ResourceLedger } from './resource-ledger';
-import { TopBar } from './top-bar';
+import { DmPage, TopBar } from './top-bar';
+import { TreasuryPage } from './treasury-page';
 
 export type Selection = { kind: 'event' | 'resource'; id: string } | { kind: 'new' } | null;
 export type Placing = { kind: 'portal' } | { kind: 'move'; id: string } | null;
 
 @Component({
   selector: 'ce-dm-screen',
-  imports: [TopBar, ResourceLedger, MapBoard, EventInspector, ResourceInspector, CastlePanel, Reckoning, CommandPicker, NewResourceForm],
+  imports: [TopBar, ResourceLedger, MapBoard, EventInspector, ResourceInspector, CastlePanel, Reckoning, CommandPicker, NewResourceForm, TreasuryPage],
   templateUrl: './dm-screen.html',
   styleUrl: './dm-screen.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown)': 'onKey($event)' },
+  host: { '(document:keydown)': 'onKey($event)', '[class.on-treasury]': "page() === 'treasury'" },
 })
 export class DmScreen {
   protected readonly store = inject(GameStore);
@@ -39,6 +40,14 @@ export class DmScreen {
   protected readonly placing = signal<Placing>(null);
   /** Showing the reckoning panel: rolled battles, then the turn report. */
   protected readonly reckoning = signal(false);
+  /** The field (map, cards, inspector) or the Treasury. */
+  protected readonly page = signal<DmPage>('field');
+
+  /** Resolving the turn always happens on the field. */
+  protected startReckoning(): void {
+    this.page.set('field');
+    this.reckoning.set(true);
+  }
 
   protected readonly selectedEventId = computed(() => {
     const s = this.selection();

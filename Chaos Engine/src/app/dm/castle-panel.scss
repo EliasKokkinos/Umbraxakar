@@ -33,6 +33,15 @@
   }
 }
 
+.treasury {
+  font-size: var(--ce-small);
+
+  .gold {
+    color: var(--ce-brass);
+    font-weight: 700;
+  }
+}
+
 .facilities {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));

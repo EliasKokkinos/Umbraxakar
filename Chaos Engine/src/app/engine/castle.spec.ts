@@ -35,15 +35,24 @@ const group = (s: GameState, id: string) => resourceById(s, id) as GroupState;
 const game = () => newGame(SEED, RULES, 77);
 
 describe('entertainers', () => {
-  it('cost 2,000, last two turns and do not stack', () => {
+  const contract = (s: GameState) => s.castle.ledger.find((l) => l.id === 'entertainers');
+
+  it('are a contract of 1,000 a turn for a week, paid in the castle phase, not up front', () => {
     const s = unwrap(hireEntertainers(game(), RULES));
-    expect(s.castle.treasury).toBe(198000);
-    expect(s.castle.entertainersTurnsLeft).toBe(2);
-    expect(hireEntertainers(s, RULES).ok).toBe(false);
+    expect(s.castle.treasury).toBe(200000);
+    expect(contract(s)).toEqual({ id: 'entertainers', kind: 'contract', name: 'Entertainers', amount: 1000, turnsLeft: 2 });
+    const after = phase(phase(s));
+    expect(after.castle.treasury).toBe(198000);
+    expect(contract(after)).toBeUndefined();
+  });
+
+  it('renew for another week when hired again', () => {
+    const s = unwrap(hireEntertainers(phase(unwrap(hireEntertainers(game(), RULES))), RULES));
+    expect(contract(s)!.turnsLeft).toBe(3);
   });
 
   it('cost half with a level 2 Great Hall', () => {
-    expect(unwrap(hireEntertainers(facility(game(), 'great-hall', 2), RULES)).castle.treasury).toBe(199000);
+    expect(contract(unwrap(hireEntertainers(facility(game(), 'great-hall', 2), RULES)))!.amount).toBe(500);
   });
 });
 
@@ -54,7 +63,12 @@ describe('morale recovery in the castle phase', () => {
     expect(hero(phase(s, ['korlat']), 'korlat').morale).toBe(2);
     const entertained = unwrap(hireEntertainers(s, RULES));
     expect(hero(phase(entertained), 'uruk').morale).toBe(4);
-    expect(phase(entertained).castle.entertainersTurnsLeft).toBe(1);
+  });
+
+  it('no entertainment in a turn the coffers cannot pay them', () => {
+    const s = patch(game(), 'uruk', { morale: 2 });
+    const broke = unwrap(hireEntertainers({ ...s, castle: { ...s.castle, treasury: 0 } }, RULES));
+    expect(hero(phase(broke), 'uruk').morale).toBe(3);
   });
 
   it('never exceeds 5', () => {
@@ -206,7 +220,7 @@ describe('Tom’s wine', () => {
 describe('treasury', () => {
   it('refuses actions the Company cannot afford', () => {
     const broke: GameState = { ...game(), castle: { ...game().castle, treasury: 100 } };
-    expect(hireEntertainers(broke, RULES)).toEqual({ ok: false, error: 'Not enough gold (2000 needed)' });
+    expect(musterMilitia(facility(broke, 'barracks', 2), RULES)).toEqual({ ok: false, error: 'Not enough gold (5000 needed)' });
   });
 
   it('settles the books first in the castle phase and reports each line', () => {

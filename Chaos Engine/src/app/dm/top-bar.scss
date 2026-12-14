@@ -22,6 +22,26 @@
   }
 }
 
+.pages {
+  display: flex;
+  border: 1px solid var(--ce-rule);
+  border-radius: var(--ce-radius);
+  overflow: hidden;
+
+  button {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ce-ash);
+  }
+
+  button.on {
+    background: var(--ce-iron-raised);
+    color: var(--ce-bone);
+    box-shadow: inset 0 -2px 0 var(--ce-brass);
+  }
+}
+
 .commander {
   display: flex;
   align-items: baseline;

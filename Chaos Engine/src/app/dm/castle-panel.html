@@ -2,9 +2,9 @@
 <section class="castle" aria-label="The castle">
   <div class="head">
     <h2>The castle</h2>
-    <label>Treasury <input class="num" type="number" min="0" step="100" [value]="c.treasury" (change)="setTreasury($event)" /> gp</label>
-    <label class="check"><input type="checkbox" [checked]="c.showTreasuryOnTable" (change)="setVisibility($event)" /> Show on the table</label>
-    <label>Income <input class="num" type="number" step="100" [value]="income()" (change)="setIncome($event)" /> gp a turn</label>
+    <button type="button" class="treasury num" (click)="openTreasury.emit()">
+      Treasury: <span class="gold">{{ fmt(c.treasury) }} gp</span>, {{ net() }} a turn
+    </button>
   </div>
 
   <ul class="facilities">
@@ -31,14 +31,6 @@
       <div><dt>Training</dt><dd>{{ slots().training }}</dd></div>
       <div><dt>Casks</dt><dd>{{ slots().casks }}</dd></div>
     </dl>
-    <div class="actions">
-      <button type="button" [disabled]="c.entertainersTurnsLeft > 0" (click)="entertainers()">
-        Hire entertainers for a week ({{ fmt(entertainerCost()) }} gp)
-      </button>
-      <button type="button" [disabled]="!militiaReady()" [title]="militiaReady() ? '' : 'Needs a level 2 Barracks'" (click)="militia()">
-        Muster militia ({{ fmt(militiaCost()) }} gp)
-      </button>
-    </div>
     @if (projects().length) {
       <ul class="projects">
         @for (p of projects(); track p) {

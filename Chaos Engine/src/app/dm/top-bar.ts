@@ -11,6 +11,8 @@ import { dayOfTurn } from '../engine/views';
 import { fmt } from '../shared/format';
 import { TurnHistory } from './turn-history';
 
+export type DmPage = 'field' | 'treasury';
+
 @Component({
   selector: 'ce-top-bar',
   imports: [TurnHistory],
@@ -30,6 +32,9 @@ export class TopBar {
   readonly placing = input(false);
   readonly placePortal = output<boolean>();
   readonly resolve = output<void>();
+  /** Which page fills the DM screen. */
+  readonly page = input<DmPage>('field');
+  readonly pageChange = output<DmPage>();
 
   protected readonly fmt = fmt;
   protected readonly state = this.store.state;

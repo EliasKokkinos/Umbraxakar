@@ -1,13 +1,11 @@
 import { GameState, Result, newGame } from './game-state';
 import {
   addLedgerLine,
-  dmIncome,
   ledgerTotals,
   newLedgerId,
   projectTreasury,
   removeLedgerLine,
   runway,
-  setDmIncome,
   settleLedger,
   settleLines,
   treasuryHistory,
@@ -128,6 +126,9 @@ describe('the record of the coffers', () => {
       { turn: 2, treasury: 52000 },
       { turn: 3, treasury: 49000 },
     ]);
+    // Mid-turn, the last point is what is in the coffers now.
+    s = { ...s, castle: { ...s.castle, treasury: 40000 } };
+    expect(treasuryHistory(s).at(-1)).toEqual({ turn: 3, treasury: 40000 });
   });
 });
 
@@ -140,6 +141,8 @@ describe('the DM edits the books', () => {
     expect(two.castle.ledger.map((l) => l.id)).toEqual(['tom-s-winery', 'tom-s-winery-2']);
     expect(two.castle.ledger[0]).toEqual({ id: 'tom-s-winery', kind: 'income', name: "Tom's Winery", amount: 2400, low: 0, turnsLeft: null });
     expect(newLedgerId([], '  ')).toBe('line');
+    // The entertainers' contract keeps its id to itself.
+    expect(newLedgerId([], 'Entertainers')).toBe('entertainers-2');
   });
 
   it('refuses lines that make no sense', () => {
@@ -159,13 +162,5 @@ describe('the DM edits the books', () => {
     expect(updateLedgerLine(one, 'nobody', { amount: 1 }).ok).toBe(false);
     expect(unwrap(removeLedgerLine(changed, 'couriers')).castle.ledger).toEqual([]);
     expect(removeLedgerLine(changed, 'nobody').ok).toBe(false);
-  });
-
-  it('keeps the castle strip\'s single income figure as one line', () => {
-    const one = unwrap(setDmIncome(withBooks(0, [line('wages', 'wage', 300)]), 1500));
-    expect(dmIncome(one)).toBe(1500);
-    expect(one.castle.ledger.map((l) => l.id)).toEqual(['income', 'wages']);
-    expect(dmIncome(unwrap(setDmIncome(one, 2000)))).toBe(2000);
-    expect(unwrap(setDmIncome(one, 0)).castle.ledger.map((l) => l.id)).toEqual(['wages']);
   });
 });

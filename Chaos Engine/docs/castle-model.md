@@ -41,7 +41,7 @@ The **Kurald Galain Shrine** is already an active Mother Dark temple (`temple-ei
 
 | Action | Target | Cost | Effect |
 |---|---|---|---|
-| **Hire entertainers** | every resource at the castle | 2,000 gp per week | **+1 extra morale** per turn for **2 turns** (one week, since a turn is 3 days). Doesn't stack with itself. |
+| **Hire entertainers** (on the Treasury page) | every resource at the castle | a contract of 1,000 gp a turn for a week (**2 turns**, since a turn is 3 days), paid in each castle phase | **+1 extra morale** in each castle phase the contract is paid. Hiring again while engaged renews it for another week. |
 | **Train** | one resource at the castle, using a training slot | 500 gp | +Power from the Training Grounds bonus for the **next 2 turns**. **Costs −1 morale**, and the resource doesn't recover morale that turn. It can't train at Morale 2 or below. |
 | **Heal** | one injured hero, using a healing slot | Serious 1,000 gp; Grievous 5,000 gp | Removes one injury (see §5) |
 | **Recruit** | one replenishable group at the castle | 20 gp per soldier | Restores numbers, up to `recruitRate × maxNumber × barracks multiplier` per turn, never above max |
@@ -67,7 +67,7 @@ The **Kurald Galain Shrine** is already an active Mother Dark temple (`temple-ei
 - Soldiers killed are gone. A replenishable group can **recruit** them back; the Avowed never can.
 
 ### Morale
-Morale recovery at the castle each turn: `Great Hall bonus + entertainers (+1 if active) + wine (immediate)`. A trained resource gets none of it that turn. Morale is capped at 5.
+Morale recovery at the castle each turn: `Great Hall bonus + entertainers (+1 if their contract was paid this phase) + wine (immediate)`. A trained resource gets none of it that turn. Morale is capped at 5.
 
 ## 6. End-of-turn Castle phase
 This runs after the event phase (`docs/events-model.md` §5), in this order:
@@ -76,7 +76,7 @@ This runs after the event phase (`docs/events-model.md` §5), in this order:
 3. Hero healing: rest timers and healer slots.
 4. Group injured recovery.
 5. Recruitment.
-6. Advance the timers for training buffs, entertainers, muster, forge work and upgrades, and complete any that are due.
+6. Advance the timers for training buffs, muster, forge work and upgrades, and complete any that are due. (Contracts such as the entertainers count down in step 1.)
 7. Resources that routed (Morale 1 on a lost event) arrive back at the castle.
 
 ## 7. Table screen

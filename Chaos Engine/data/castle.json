@@ -22,7 +22,7 @@
       "levels": { "1": { "casksPerTurn": 1 }, "2": { "casksPerTurn": 2 }, "3": { "casksPerTurn": 3 } } }
   ],
   "actions": {
-    "entertainers": { "cost": 2000, "durationTurns": 2, "moraleBonus": 1 },
+    "entertainers": { "costPerTurn": 1000, "durationTurns": 2, "moraleBonus": 1 },
     "train": { "cost": 500, "durationTurns": 2, "moraleCost": 1, "minMorale": 3 },
     "heal": { "costs": { "serious": 1000, "grievous": 5000 }, "grievousTurnsInSlot": 2, "grievousHealsTo": "serious" },
     "recruit": { "costPerSoldier": 20, "defaultRecruitRate": 0.10 },

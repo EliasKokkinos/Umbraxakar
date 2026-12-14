@@ -45,7 +45,7 @@ describe('GameStore', () => {
 
   it('runs any engine operation as a named action', () => {
     expect(store.act('Hire entertainers', hireEntertainers)).toBe(true);
-    expect(store.state()!.castle.treasury).toBe(198000);
+    expect(store.state()!.castle.ledger.map((l) => l.id)).toEqual(['entertainers']);
   });
 
   it('keeps ten undo steps', () => {

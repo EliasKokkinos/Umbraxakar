@@ -8,7 +8,7 @@ import { Rng } from './rng';
 import type { LedgerSettlement } from './ledger';
 import { Bond, BondsSeed, CastleSeed, Commander, CommanderInfluence, EventsConfig, LedgerLine, MapDef, ResolutionConfig, Seed } from './seed-types';
 
-export const GAME_STATE_VERSION = 8;
+export const GAME_STATE_VERSION = 9;
 
 /** A hero in the Healers' Hall: occupies a slot and the hero until done. */
 export interface Treatment {
@@ -30,7 +30,6 @@ export interface CastleState {
   ledger: LedgerLine[];
   showTreasuryOnTable: boolean;
   facilities: Record<string, number>;
-  entertainersTurnsLeft: number;
   casksServed: number;
   /** Resources training this turn; they skip castle morale recovery. */
   training: string[];
@@ -147,7 +146,6 @@ function castleFromSeed(c: CastleSeed): CastleState {
     ledger: (c.ledger ?? []).map((l) => ({ ...l })),
     showTreasuryOnTable: c.showTreasuryOnTable,
     facilities: Object.fromEntries(c.facilities.map((f) => [f.id, f.level])),
-    entertainersTurnsLeft: 0,
     casksServed: 0,
     training: [],
     treatments: [],

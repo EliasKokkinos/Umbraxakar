@@ -1,0 +1,220 @@
+@let c = castle();
+@let t = totals();
+@let f = forecast();
+@let ch = chart();
+<header class="head">
+  <h2>The Treasury <span class="keeper">kept by Tehol Beddict</span></h2>
+  <label class="check"><input type="checkbox" [checked]="c.showTreasuryOnTable" (change)="setVisibility($event)" /> Show on the table</label>
+  <label>
+    In the coffers
+    <input class="num" type="number" min="0" step="100" [value]="c.treasury" (change)="setTreasury($event)" aria-label="Set the treasury" />
+    gp
+  </label>
+  <form class="adjust" #adjustForm (submit)="$event.preventDefault(); adjust(adjustForm, 1)">
+    <input class="num" name="amount" type="number" min="0" step="100" placeholder="Gold" aria-label="Gold to add or take" />
+    <input name="reason" type="text" placeholder="Why: loot, tribute, a bribe" aria-label="Reason" />
+    <button type="submit">Add</button>
+    <button type="button" (click)="adjust(adjustForm, -1)">Take</button>
+  </form>
+</header>
+
+<section class="kpis num" aria-label="The coffers at a glance">
+  <div><span>In the coffers</span><strong class="gold">{{ fmt(c.treasury) }} gp</strong></div>
+  <div><span>Coming in, a turn</span><strong>{{ delta(t.income) }}</strong></div>
+  <div><span>Going out, a turn</span><strong>{{ delta(-t.outgoing) }}</strong></div>
+  <div>
+    <span>Each turn, on balance</span>
+    <strong [class.up]="t.net > 0" [class.down]="t.net < 0">{{ delta(t.net) }}</strong>
+  </div>
+  <div><span>Start of turn {{ f[0].turn }}</span><strong>{{ fmt(f[0].treasury) }}</strong></div>
+  <div><span>Start of turn {{ f[f.length - 1].turn }}</span><strong>{{ fmt(f[f.length - 1].treasury) }}</strong></div>
+</section>
+
+@if (runway() !== null) {
+  <p class="warning" role="status">
+    At this rate the coffers pay the books in full for {{ runway() === 1 ? '1 more turn' : runway() + ' more turns' }}.
+    After that, wages and contracts go unpaid and stop working.
+  </p>
+}
+
+<section class="panel chart">
+  <div class="panel-head">
+    <h3>The coffers, turn by turn</h3>
+    <span class="hint">Start of each turn. Dashed: projected from the books. Shaded: the range the varying lines allow.</span>
+    <button type="button" [attr.aria-pressed]="showTable()" (click)="showTable.set(!showTable())">
+      {{ showTable() ? 'Chart view' : 'Table view' }}
+    </button>
+  </div>
+  @if (showTable()) {
+    <table class="num">
+      <thead><tr><th>Start of turn</th><th>In the coffers</th><th>Range</th></tr></thead>
+      <tbody>
+        @for (p of ch.past; track p.turn) {
+          <tr><td>{{ p.turn }}{{ $last ? ', now' : '' }}</td><td>{{ fmt(p.treasury) }}</td><td></td></tr>
+        }
+        @for (p of f; track p.turn) {
+          <tr class="projected">
+            <td>{{ p.turn }}, projected</td><td>{{ fmt(p.treasury) }}</td>
+            <td>{{ p.low === p.high ? '' : fmt(p.low) + ' to ' + fmt(p.high) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <svg viewBox="0 0 1120 280" role="img" [attr.aria-label]="ch.summary">
+      <g class="grid">
+        @for (tick of ch.ticks; track tick.y) {
+          <line x1="60" x2="1100" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+        }
+      </g>
+      <g class="axis" text-anchor="end">
+        @for (tick of ch.ticks; track tick.y) {
+          <text x="50" [attr.y]="tick.y + 4">{{ tick.label }}</text>
+        }
+      </g>
+      <g class="axis" text-anchor="middle">
+        @for (x of ch.turns; track x.x) {
+          <text [attr.x]="x.x" y="266" [class.now]="x.now">{{ x.label }}</text>
+        }
+      </g>
+      <line class="now-rule" [attr.x1]="ch.nowX" [attr.x2]="ch.nowX" y1="14" y2="248" />
+      @if (ch.band) {
+        <polygon class="band" [attr.points]="ch.band" />
+      }
+      <polyline class="past" [attr.points]="ch.pastLine" />
+      @if (ch.futureLine) {
+        <polyline class="future" [attr.points]="ch.futureLine" />
+      }
+      @for (p of ch.past; track p.turn) {
+        <circle class="pt" [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="$last ? 6 : 5"><title>{{ p.label }}</title></circle>
+      }
+      @for (p of ch.future; track p.turn) {
+        <circle class="pt projected" [attr.cx]="p.x" [attr.cy]="p.y" r="5"><title>{{ p.label }}</title></circle>
+      }
+      <text class="label" [attr.x]="ch.nowLabel.x" [attr.y]="ch.nowLabel.y" [attr.text-anchor]="ch.nowLabel.anchor">{{ ch.nowLabel.text }}</text>
+      @if (ch.endLabel; as e) {
+        <text class="label" [attr.x]="e.x" [attr.y]="e.y" text-anchor="end">{{ e.text }}</text>
+      }
+    </svg>
+  }
+</section>
+
+<section class="panel next num" aria-label="Next turn, line by line">
+  <h3>Next turn, line by line</h3>
+  <dl>
+    <dt class="strong">In the coffers now</dt><dd class="strong">{{ fmt(c.treasury) }}</dd>
+    @for (s of nextTurn().settled; track s.lineId) {
+      <dt>{{ s.name }}</dt>
+      @if (s.paid) {
+        <dd [class.up]="s.delta > 0">{{ delta(s.delta) }}</dd>
+      } @else {
+        <dd class="down">unpaid</dd>
+      }
+    }
+    <dt class="strong total">Start of turn {{ turn() + 1 }}</dt><dd class="strong total">{{ fmt(nextTurn().treasury) }}</dd>
+  </dl>
+  @if (!c.ledger.length) {
+    <p class="muted">No standing income or costs on the books.</p>
+  }
+  @if (sinceTurnBegan()) {
+    <p class="muted">Since this turn began: {{ delta(sinceTurnBegan()) }} (orders, upgrades and corrections)</p>
+  }
+</section>
+
+<div class="columns">
+  @for (col of columns; track col.kind) {
+    <section class="panel column num" [attr.aria-label]="col.title">
+      <div class="panel-head">
+        <h3>{{ col.title }}</h3>
+        <span class="hint">{{ col.per }}</span>
+        <button type="button" (click)="editing.set({ mode: 'add', kind: col.kind })">{{ col.add }}</button>
+      </div>
+
+      @for (l of linesByKind()[col.kind]; track l.id) {
+        @if (editingLine()?.id === l.id) {
+          <ng-container *ngTemplateOutlet="lineForm; context: { kind: l.kind, line: l }" />
+        } @else {
+          <div class="line">
+            <strong class="name">{{ l.name }}</strong>
+            <span class="amount" [class.up]="col.kind === 'income'">{{ col.kind === 'income' ? delta(l.amount) : fmt(l.amount) }}</span>
+            <span class="meta">
+              @if (l.id === entertainersId) {
+                +{{ entertainerMorale() }} morale at the castle in a turn they are paid ·
+              }
+              {{ turnsText(l) }}
+              @if (rangeText(l); as r) {
+                · {{ r }}
+              }
+              @if (l.note) {
+                · {{ l.note }}
+              }
+            </span>
+            <span class="tools">
+              @if (l.id === entertainersId) {
+                <button type="button" (click)="hireEntertainers()">Renew</button>
+              }
+              <button type="button" class="quiet" (click)="editing.set({ mode: 'edit', id: l.id })">Edit</button>
+              <button type="button" class="quiet danger" (click)="removeLine(l)">Remove</button>
+            </span>
+          </div>
+        }
+      } @empty {
+        @if (col.empty) {
+          <p class="muted">{{ col.empty }}</p>
+        }
+      }
+
+      @if (editing(); as e) {
+        @if (e.mode === 'add' && e.kind === col.kind) {
+          <ng-container *ngTemplateOutlet="lineForm; context: { kind: col.kind, line: null }" />
+        }
+      }
+
+      @if (col.kind === 'wage') {
+        <p class="muted">Forces at the castle and in the field cost nothing to keep.</p>
+      }
+
+      @if (col.kind === 'contract') {
+        @if (!entertainers()) {
+          <div class="line">
+            <strong class="name">Entertainers</strong>
+            <span class="amount">{{ fmt(entertainerCost()) }}</span>
+            <span class="meta">Not engaged · a week ({{ entertainerWeek() }} turns) at {{ fmt(entertainerCost()) }} a turn · +{{ entertainerMorale() }} morale at the castle</span>
+            <span class="tools"><button type="button" (click)="hireEntertainers()">Hire</button></span>
+          </div>
+        }
+        <div class="line">
+          <strong class="name">Muster militia</strong>
+          <span class="amount">{{ fmt(militiaCost()) }}</span>
+          <span class="meta">Once, paid now{{ militiaReady() ? '' : ' · needs a level 2 Barracks' }}</span>
+          <span class="tools">
+            <button type="button" [disabled]="!militiaReady()" (click)="militia()">Muster</button>
+          </span>
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<ng-template #lineForm let-kind="kind" let-line="line">
+  <form class="line-form" #form (submit)="$event.preventDefault(); saveLine(form)">
+    <label class="wide">Name <input name="name" type="text" required [value]="line?.name ?? ''" /></label>
+    <label>
+      Kind
+      <select name="kind">
+        @for (k of kinds; track k) {
+          <option [value]="k" [selected]="k === kind">{{ kindNames[k] }}</option>
+        }
+      </select>
+    </label>
+    <label>Gold a turn <input class="num" name="amount" type="number" min="0" step="50" required [value]="line?.amount ?? ''" /></label>
+    <label>Turns <input class="num" name="turns" type="number" min="1" step="1" placeholder="until removed" [value]="line?.turnsLeft ?? ''" /></label>
+    <label>Least <input class="num" name="low" type="number" min="0" step="50" placeholder="optional" [value]="line?.low ?? ''" /></label>
+    <label>Most <input class="num" name="high" type="number" min="0" step="50" placeholder="optional" [value]="line?.high ?? ''" /></label>
+    <label class="wide">Note <input name="note" type="text" [value]="line?.note ?? ''" placeholder="What it does, who keeps it" /></label>
+    <span class="tools">
+      <button type="submit" class="primary">{{ line ? 'Save' : 'Add' }}</button>
+      <button type="button" (click)="editing.set(null)">Cancel</button>
+    </span>
+  </form>
+</ng-template>
