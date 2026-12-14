@@ -1,20 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { CodexStore } from '../data/codex-store';
-import type { PublishedRecord } from '../dossier/audience';
-import { isQueryEmpty, monogram, standingOf, type SortOrder, type Standing } from './filtering';
-import { arcRange, statusTone, summarise, tierStyle } from './presentation';
-
-/** A record with everything the card needs worked out once, not re-derived per binding. */
-interface Card {
-  record: PublishedRecord;
-  monogram: string;
-  tier: ReturnType<typeof tierStyle>;
-  tone: string;
-  summary: string;
-  arcs: string;
-  withheld: number;
-}
+import { Icon } from '../shell/icon';
+import { injectUrl } from '../shell/url';
+import { isQueryEmpty, type SortOrder, type Standing } from './filtering';
+import { cardOf, openRecordId, tierStyle, type Card, type TierStyle } from './presentation';
 
 const SORTS: { value: SortOrder; label: string }[] = [
   { value: 'tier', label: 'Sort: by tier' },
@@ -23,41 +13,62 @@ const SORTS: { value: SortOrder; label: string }[] = [
   { value: 'latest', label: 'Sort: most recent' },
 ];
 
+/** What a section is headed when the roster is not grouped by tier. */
+const SORT_HEADINGS: Record<SortOrder, string> = {
+  tier: '',
+  name: 'By name',
+  first: 'Earliest appearance first',
+  latest: 'Most recent first',
+};
+
 const STANDINGS: Standing[] = ['Ally', 'Adversary', 'Divine power', 'Unaligned'];
 
+interface Section {
+  key: string;
+  tier: TierStyle | null;
+  label: string;
+  cards: Card[];
+}
+
+/**
+ * The roster, with the record docked beside it.
+ *
+ * The list is the page; a record opens in a panel on the right without taking the list
+ * away, so a DM hunting a name mid-session can open three people in a row and never lose
+ * the search. Which record is open is the route (`/npc/:id`), so links, reloads and
+ * back/forward behave; the panel is the child route's component.
+ */
 @Component({
   selector: 'app-roster-screen',
-  imports: [RouterLink],
+  imports: [RouterLink, RouterOutlet, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './roster-screen.html',
   styleUrl: './roster-screen.scss',
 })
 export class RosterScreen {
   protected readonly store = inject(CodexStore);
+  private readonly url = injectUrl();
 
   protected readonly sorts = SORTS;
   protected readonly standings = STANDINGS;
-  protected readonly tierStyle = tierStyle;
 
-  /** Only offer a tier filter for a tier that has somebody in it. */
-  protected readonly tiersPresent = computed(() =>
-    [...new Set(this.store.available().map((r) => r.tier))].sort((a, b) => a - b),
-  );
+  /** The record open in the panel, if any. */
+  protected readonly openId = computed(() => openRecordId(this.url()));
 
   protected readonly cards = computed<Card[]>(() =>
-    this.store.visible().map((record) => {
-      const body = this.store.bodyOf(record);
-      return {
-        record,
-        monogram: monogram(record.name),
-        tier: tierStyle(record.tier),
-        tone: statusTone(record.status),
-        summary: summarise(record, body),
-        arcs: arcRange(record),
-        withheld: this.store.hiddenIn(record),
-      };
-    }),
+    this.store.visible().map((record) => cardOf(record, this.store.bodyOf(record), this.store.hiddenIn(record))),
   );
+
+  protected readonly sections = computed<Section[]>(() => {
+    const cards = this.cards();
+    const sort = this.store.query().sort;
+    if (sort !== 'tier') return cards.length ? [{ key: sort, tier: null, label: SORT_HEADINGS[sort], cards }] : [];
+    const tiers = [...new Set(cards.map((c) => c.record.tier))].sort((a, b) => a - b);
+    return tiers.map((tier) => {
+      const style = tierStyle(tier);
+      return { key: `tier-${tier}`, tier: style, label: style.name, cards: cards.filter((c) => c.record.tier === tier) };
+    });
+  });
 
   protected readonly canClear = computed(() => !isQueryEmpty(this.store.query()));
 
@@ -67,7 +78,23 @@ export class RosterScreen {
     return shown === total ? `${total} records` : `${shown} of ${total} records`;
   });
 
-  protected readonly standingOf = standingOf;
+  constructor() {
+    // When the panel closes, give the keyboard back to the card it was opened from.
+    let previous: string | null = null;
+    effect(() => {
+      const open = this.openId();
+      const closed = previous;
+      previous = open;
+      if (open || !closed) return;
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (active && active !== document.body) return;
+        document.getElementById(cardDomId(closed))?.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  protected cardDomId = cardDomId;
 
   protected onSearch(event: Event): void {
     this.store.patchQuery({ text: (event.target as HTMLInputElement).value });
@@ -77,11 +104,11 @@ export class RosterScreen {
     this.store.patchQuery({ sort: (event.target as HTMLSelectElement).value as SortOrder });
   }
 
-  protected tierActive(tier: number): boolean {
-    return this.store.query().tiers.has(tier);
-  }
-
   protected standingActive(standing: Standing): boolean {
     return this.store.query().standings.has(standing);
   }
+}
+
+function cardDomId(id: string): string {
+  return `card-${id}`;
 }

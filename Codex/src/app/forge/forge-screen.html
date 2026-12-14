@@ -1,126 +1,123 @@
-<header class="masthead double-rule">
-  <div class="forge-wrap mast-row">
-    <a class="crumb" routerLink="/"><span aria-hidden="true">←</span> The roster</a>
-    <h1>The Forge</h1>
-    <p class="mast-sub">
-      A work order for the Castle Forge. Say what you want made; the bench says what it will take. The
-      dice stay at the table.
-    </p>
-    @if (catalogue(); as c) {
-      <p class="asof">As of {{ c.asOf }}</p>
-    }
-  </div>
-</header>
+<div class="scroll">
+  <div class="page">
+    <div class="page-head">
+      <div>
+        <h1>The Forge</h1>
+        <p>
+          A work order for the Castle Forge. Say what you want made; the bench says what it will take. The dice
+          stay at the table.
+        </p>
+      </div>
+      @if (catalogue(); as c) {
+        <div class="actions"><span class="tag">As of {{ c.asOf }}</span></div>
+      }
+    </div>
 
-<main>
-  @if (error(); as message) {
-    <div class="forge-wrap">
-      <div class="plate error">
-        <strong>The forge is cold</strong>
+    @if (error(); as message) {
+      <div class="plate error" role="alert">
+        <b>The forge is cold</b>
         <p>{{ message }}</p>
       </div>
-    </div>
-  } @else if (!catalogue() || !commission() || !ledger()) {
-    <div class="forge-wrap">
+    } @else if (!catalogue() || !commission() || !ledger()) {
       <p class="sr-only" role="status">Lighting the forge…</p>
-      <div class="plate skel" aria-hidden="true">
-        <span class="skel-line w90"></span>
-        <span class="skel-line w70"></span>
-        <span class="skel-line w40"></span>
+      <div class="card plate skel" aria-hidden="true">
+        <i class="w90"></i>
+        <i class="w70"></i>
+        <i class="w40"></i>
       </div>
-    </div>
-  } @else {
-    @let c = catalogue()!;
-    @let k = commission()!;
-    @let l = ledger()!;
+    } @else {
+      @let c = catalogue()!;
+      @let k = commission()!;
+      @let l = ledger()!;
 
-    <div class="forge-wrap bench">
-      <!-- ================= the order ================= -->
-      <section class="order" aria-labelledby="order-title">
-        <h2 id="order-title">The order</h2>
+      <div class="bench">
+        <!-- ================= the order ================= -->
+        <section class="card order" aria-labelledby="order-title">
+          <h2 id="order-title">The order</h2>
 
-        <fieldset class="field">
-          <legend class="lab">The work</legend>
-          <div class="seg">
-            @for (m of modes; track m.mode) {
-              <label>
-                <input type="radio" name="mode" [value]="m.mode" [checked]="k.mode === m.mode" (change)="setMode(m.mode)" />
-                <span>{{ m.label }}</span>
-              </label>
-            }
-          </div>
-          @if (k.mode !== 'make') {
-            <div class="row2 gap-top">
-              <input
-                type="text"
-                aria-label="The piece being worked on"
-                placeholder="the piece, e.g. the Leech"
-                [value]="k.sourceName"
-                (input)="patch({ sourceName: value($event) })"
-              />
-              <div>
-                <div class="seg" role="radiogroup" aria-label="Effects the piece already carries">
-                  @for (n of existingOptions(); track n) {
-                    <label>
-                      <input type="radio" name="existing" [value]="n" [checked]="n === k.existingEffects" (change)="patch({ existingEffects: n })" />
-                      <span class="num">{{ n }}</span>
-                    </label>
-                  }
-                </div>
-                <p class="help">effects it already carries</p>
-              </div>
+          <fieldset class="fs">
+            <legend>The work</legend>
+            <div class="rseg">
+              @for (m of modes; track m.mode) {
+                <label>
+                  <input type="radio" name="mode" [value]="m.mode" [checked]="k.mode === m.mode" (change)="setMode(m.mode)" />
+                  <span>{{ m.label }}</span>
+                </label>
+              }
             </div>
-          }
-        </fieldset>
+            @if (k.mode !== 'make') {
+              <div class="row2 gap-top">
+                <input
+                  class="f-in"
+                  type="text"
+                  aria-label="The piece being worked on"
+                  placeholder="the piece, e.g. the Leech"
+                  [value]="k.sourceName"
+                  (input)="patch({ sourceName: value($event) })"
+                />
+                <div class="stack">
+                  <div class="rseg num" role="radiogroup" aria-label="Effects the piece already carries">
+                    @for (n of existingOptions(); track n) {
+                      <label>
+                        <input type="radio" name="existing" [value]="n" [checked]="n === k.existingEffects" (change)="patch({ existingEffects: n })" />
+                        <span>{{ n }}</span>
+                      </label>
+                    }
+                  </div>
+                  <span class="help">effects it already carries</span>
+                </div>
+              </div>
+            }
+          </fieldset>
 
-        @if (k.mode !== 'enchant') {
-          <fieldset class="field">
-            <legend class="lab">The piece</legend>
-            <div class="row2">
-              <select aria-label="Kind of item" (change)="setGroup($event)">
-                @for (g of c.items; track g.id) {
-                  <option [value]="g.id" [selected]="g.id === k.itemGroupId">{{ g.name }}</option>
-                }
-              </select>
-              <select aria-label="Item" (change)="patch({ itemName: value($event) })">
-                @for (name of itemsInGroup(); track name) {
-                  <option [value]="name" [selected]="name === k.itemName">{{ name }}</option>
-                }
-              </select>
+          @if (k.mode !== 'enchant') {
+            <fieldset class="fs">
+              <legend>The piece</legend>
+              <div class="row2 piece">
+                <select class="f-sel" aria-label="Kind of item" (change)="setGroup($event)">
+                  @for (g of c.items; track g.id) {
+                    <option [value]="g.id" [selected]="g.id === k.itemGroupId">{{ g.name }}</option>
+                  }
+                </select>
+                <select class="f-sel" aria-label="Item" (change)="patch({ itemName: value($event) })">
+                  @for (name of itemsInGroup(); track name) {
+                    <option [value]="name" [selected]="name === k.itemName">{{ name }}</option>
+                  }
+                </select>
+              </div>
+            </fieldset>
+          }
+
+          <fieldset class="fs">
+            <legend>Magic level <small>each level allows one effect</small></legend>
+            <div class="rseg num">
+              @for (m of magicLevels(); track m) {
+                <label>
+                  <input type="radio" name="magic" [value]="m" [checked]="m === k.magic" (change)="patch({ magic: m })" />
+                  <span>+{{ m }}</span>
+                </label>
+              }
             </div>
           </fieldset>
-        }
 
-        <fieldset class="field">
-          <legend class="lab">Magic level <small>each level allows one effect</small></legend>
-          <div class="seg">
-            @for (m of magicLevels(); track m) {
-              <label>
-                <input type="radio" name="magic" [value]="m" [checked]="m === k.magic" (change)="patch({ magic: m })" />
-                <span class="num">+{{ m }}</span>
-              </label>
-            }
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend class="lab">
-            <span>
-              Effects
-              <span class="slots" aria-hidden="true">
-                @for (s of slots(); track $index) {
-                  <i [class]="s"></i>
-                }
+          <fieldset class="fs">
+            <legend>
+              <span>
+                Effects
+                <span class="slots" aria-hidden="true">
+                  @for (s of slots(); track $index) {
+                    <i [class]="s"></i>
+                  }
+                </span>
               </span>
-            </span>
-            <small>{{ words(k.effects.length) }} of {{ words(capacity()) }} {{ capacity() === 1 ? 'slot' : 'slots' }} at Magic +{{ k.magic }}</small>
-          </legend>
-          @for (effect of k.effects; track $index; let i = $index) {
-            @let favour = effectFavour(i);
-            <div class="effect">
-              <span class="ord num" aria-hidden="true">{{ i + 1 + k.existingEffects }}</span>
-              <div class="pair">
+              <small>{{ words(k.effects.length) }} of {{ words(capacity()) }} {{ capacity() === 1 ? 'slot' : 'slots' }} at Magic +{{ k.magic }}</small>
+            </legend>
+            @for (effect of k.effects; track $index; let i = $index) {
+              @let favour = effectFavour(i);
+              <div class="effect">
+                <span class="ord" aria-hidden="true">{{ i + 1 + k.existingEffects }}</span>
                 <input
+                  class="f-in e-name"
                   type="text"
                   [id]="'effect-name-' + i"
                   [attr.aria-label]="'Effect ' + (i + 1 + k.existingEffects) + ', what it does'"
@@ -128,265 +125,273 @@
                   [value]="effect.name"
                   (input)="setEffect(i, { name: value($event) })"
                 />
-                <select [attr.aria-label]="'Effect ' + (i + 1 + k.existingEffects) + ', warren'" (change)="setEffect(i, { warrenId: value($event) })">
+                <button type="button" class="icon-btn" (click)="removeEffect(i)" [attr.aria-label]="'Remove effect ' + (i + 1 + k.existingEffects)">
+                  <svg codexIcon="close" class="icon"></svg>
+                </button>
+                <select class="f-sel e-warren" [attr.aria-label]="'Effect ' + (i + 1 + k.existingEffects) + ', warren'" (change)="setEffect(i, { warrenId: value($event) })">
                   @for (w of c.warrens; track w.id) {
                     <option [value]="w.id" [selected]="w.id === effect.warrenId">{{ warrenLabel(w) }}</option>
                   }
                 </select>
                 @if (favour) {
-                  <span class="tag" [class.fav]="favour.struck" [class.unfav]="!favour.struck">
-                    @if (favour.struck) {
-                      Favoured by {{ favour.favouredBy }}: saves <span class="num">{{ favour.waived }}</span>
-                    } @else {
-                      Unfavoured: <span class="num">+{{ favour.value }}</span> to enchant
-                    }
-                  </span>
+                  @if (favour.struck) {
+                    <span class="favour">
+                      <svg codexIcon="check" class="icon"></svg>
+                      <span>Favoured by {{ favour.favouredBy }}: saves <span class="num">{{ favour.waived }}</span></span>
+                    </span>
+                  } @else {
+                    <span class="favour unfav">
+                      <svg codexIcon="up" class="icon"></svg>
+                      <span>Unfavoured: <span class="num">+{{ favour.value }}</span> to enchant</span>
+                    </span>
+                  }
                 }
               </div>
-              <button type="button" class="icon-btn" (click)="removeEffect(i)" [attr.aria-label]="'Remove effect ' + (i + 1 + k.existingEffects)">
-                <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+            }
+            <div class="add-row">
+              <button type="button" class="btn" (click)="addEffect()" [disabled]="!canAddEffect()" [attr.aria-describedby]="canAddEffect() ? null : 'effects-full'">
+                <svg codexIcon="plus" class="icon sm"></svg>Add an effect
               </button>
-            </div>
-          }
-          <div class="add-row">
-            <button type="button" class="btn" (click)="addEffect()" [disabled]="!canAddEffect()" [attr.aria-describedby]="canAddEffect() ? null : 'effects-full'">
-              Add an effect
-            </button>
-            @if (!canAddEffect()) {
-              <p class="help" id="effects-full">Full. Raise the magic level for another slot.</p>
-            }
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend class="lab">Forge</legend>
-          <div class="seg">
-            @for (f of c.forges; track f.id) {
-              <label>
-                <input type="radio" name="forge" [value]="f.id" [checked]="f.id === k.forgeId" (change)="patch({ forgeId: f.id })" />
-                <span>{{ forgeName(f.name) }} <em class="num">{{ f.difficulty ? '+' + f.difficulty : words(f.warrens.length) + ' warrens free' }}</em></span>
-              </label>
-            }
-          </div>
-        </fieldset>
-
-        @if (k.mode !== 'enchant') {
-          <fieldset class="field">
-            <legend class="lab">Materials <small>a metal is infused at +{{ c.rules.metalInfusion }}</small></legend>
-            <div class="row2">
-              @for (slot of [0, 1]; track slot) {
-                <select [attr.aria-label]="slot === 0 ? 'First material' : 'Second material'" (change)="setMaterial(slot, $event)">
-                  @if (slot === 1) {
-                    <option value="" [selected]="k.materialIds.length < 2">nothing more</option>
-                  }
-                  <optgroup label="Metals">
-                    @for (m of metals(); track m.id) {
-                      <option [value]="m.id" [selected]="m.id === k.materialIds[slot]" [disabled]="!m.usable">{{ materialLabel(m) }}</option>
-                    }
-                  </optgroup>
-                  <optgroup label="Woods, hides, bone and stone">
-                    @for (m of notMetals(); track m.id) {
-                      <option [value]="m.id" [selected]="m.id === k.materialIds[slot]">{{ m.name }}</option>
-                    }
-                  </optgroup>
-                </select>
+              @if (!canAddEffect()) {
+                <span class="help" id="effects-full">Full. Raise the magic level for another slot.</span>
               }
             </div>
           </fieldset>
-        }
 
-        <fieldset class="field">
-          <legend class="lab">Who</legend>
-          <div class="row2">
-            <label class="stack">
-              <span class="help">Smith</span>
-              <select (change)="patch({ smithId: value($event) })">
+          <fieldset class="fs">
+            <legend>Forge</legend>
+            <div class="rseg">
+              @for (f of c.forges; track f.id) {
+                <label>
+                  <input type="radio" name="forge" [value]="f.id" [checked]="f.id === k.forgeId" (change)="patch({ forgeId: f.id })" />
+                  <span>{{ forgeName(f.name) }} <em class="num">{{ f.difficulty ? '+' + f.difficulty : words(f.warrens.length) + ' warrens free' }}</em></span>
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          @if (k.mode !== 'enchant') {
+            <fieldset class="fs">
+              <legend>Materials <small>a metal is infused at +{{ c.rules.metalInfusion }}</small></legend>
+              <div class="row2">
+                @for (slot of [0, 1]; track slot) {
+                  <select class="f-sel" [attr.aria-label]="slot === 0 ? 'First material' : 'Second material'" (change)="setMaterial(slot, $event)">
+                    @if (slot === 1) {
+                      <option value="" [selected]="k.materialIds.length < 2">nothing more</option>
+                    }
+                    <optgroup label="Metals">
+                      @for (m of metals(); track m.id) {
+                        <option [value]="m.id" [selected]="m.id === k.materialIds[slot]" [disabled]="!m.usable">{{ materialLabel(m) }}</option>
+                      }
+                    </optgroup>
+                    <optgroup label="Woods, hides, bone and stone">
+                      @for (m of notMetals(); track m.id) {
+                        <option [value]="m.id" [selected]="m.id === k.materialIds[slot]">{{ m.name }}</option>
+                      }
+                    </optgroup>
+                  </select>
+                }
+              </div>
+            </fieldset>
+          }
+
+          <fieldset class="fs">
+            <legend>Who</legend>
+            <div class="who">
+              <label for="smith" class="help">Smith</label>
+              <select id="smith" class="f-sel" (change)="patch({ smithId: value($event) })">
                 @for (s of c.smiths; track s.id) {
                   <option [value]="s.id" [selected]="s.id === k.smithId">{{ s.name }}, +{{ bonusOf(s.ladder) }}</option>
                 }
               </select>
-            </label>
-            <label class="stack">
-              <span class="help">Enchanter</span>
-              <select (change)="setEnchanter($event)">
+              <label for="enchanter" class="help">Enchanter</label>
+              <select id="enchanter" class="f-sel" (change)="setEnchanter($event)">
                 @for (e of c.enchanters; track e.id) {
                   <option [value]="e.id" [selected]="e.id === k.enchanterId">{{ e.name }}, +{{ bonusOf(e.ladder) }}{{ e.master ? ', master' : '' }}</option>
                 }
               </select>
-            </label>
-          </div>
-          <p class="help assist-lab" id="assist-lab">Assistant <span>gives the enchanter advantage</span></p>
-          <div class="chips" role="radiogroup" aria-labelledby="assist-lab">
-            <label>
-              <input type="radio" name="assistant" value="" [checked]="k.assistantId === null" (change)="patch({ assistantId: null })" />
-              <span>No one</span>
-            </label>
-            @for (a of assistants(); track a.id) {
-              <label>
-                <input type="radio" name="assistant" [value]="a.id" [checked]="a.id === k.assistantId" (change)="patch({ assistantId: a.id })" />
-                <span>{{ a.name }}</span>
-              </label>
-            }
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend class="sr-only">Study first</legend>
-          <label class="switch">
-            <input type="checkbox" [checked]="studying()" (change)="setStudying($event)" />
-            Study a source item first <span class="help">one more action</span>
-          </label>
-          @if (studying()) {
-            <div class="study-on">
-              <input
-                type="text"
-                aria-label="The source item to study"
-                placeholder="the source item"
-                [value]="k.studySource"
-                (input)="patch({ studySource: value($event) })"
-              />
-              <div class="seg">
-                <label>
-                  <input type="radio" name="legendary" [checked]="!k.studyLegendary" (change)="patch({ studyLegendary: false })" />
-                  <span>Ordinary source</span>
-                </label>
-                <label>
-                  <input type="radio" name="legendary" [checked]="k.studyLegendary" (change)="patch({ studyLegendary: true })" />
-                  <span>Legendary source <em class="num">+{{ c.rules.legendarySource }}</em></span>
-                </label>
-              </div>
             </div>
-          }
-        </fieldset>
-
-        <aside class="small-print">
-          <p>
-            Smith <span class="num">+{{ smithBonus() }}</span> and enchanter <span class="num">+{{ enchanterBonus() }}</span> are read
-            off their skill ladders in the forge's catalogue. A warren favoured by the forge or a material
-            costs nothing, and the sum says what it saved.
-          </p>
-          <button type="button" class="linkish" (click)="showOpen.set(!showOpen())" [attr.aria-expanded]="showOpen()" aria-controls="open-list">
-            {{ showOpen() ? 'Hide' : 'Show' }} what is still open with the Dungeon Master
-          </button>
-          @if (showOpen()) {
-            <ul class="open-list" id="open-list">
-              @for (item of c.open; track item) {
-                <li>{{ item }}</li>
+            <p class="help assist-lab" id="assist-lab">Assistant <span>gives the enchanter advantage</span></p>
+            <div class="rchips" role="radiogroup" aria-labelledby="assist-lab">
+              <label>
+                <input type="radio" name="assistant" value="" [checked]="k.assistantId === null" (change)="patch({ assistantId: null })" />
+                <span>No one</span>
+              </label>
+              @for (a of assistants(); track a.id) {
+                <label>
+                  <input type="radio" name="assistant" [value]="a.id" [checked]="a.id === k.assistantId" (change)="patch({ assistantId: a.id })" />
+                  <span>{{ a.name }}</span>
+                </label>
               }
-            </ul>
-          }
-        </aside>
-      </section>
+            </div>
+          </fieldset>
 
-      <!-- ================= what it will take ================= -->
-      <section class="result" aria-labelledby="result-title">
-        <h2 id="result-title" class="sr-only">What it will take</h2>
+          <fieldset class="fs">
+            <legend class="sr-only">Study first</legend>
+            <label class="switchline">
+              <input type="checkbox" [checked]="studying()" (change)="setStudying($event)" />
+              Study a source item first <span class="help">one more action</span>
+            </label>
+            @if (studying()) {
+              <div class="study-on">
+                <input
+                  class="f-in"
+                  type="text"
+                  aria-label="The source item to study"
+                  placeholder="the source item"
+                  [value]="k.studySource"
+                  (input)="patch({ studySource: value($event) })"
+                />
+                <div class="rseg">
+                  <label>
+                    <input type="radio" name="legendary" [checked]="!k.studyLegendary" (change)="patch({ studyLegendary: false })" />
+                    <span>Ordinary source</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="legendary" [checked]="k.studyLegendary" (change)="patch({ studyLegendary: true })" />
+                    <span>Legendary source <em class="num">+{{ c.rules.legendarySource }}</em></span>
+                  </label>
+                </div>
+              </div>
+            }
+          </fieldset>
 
-        <div class="ticket">
-          <p class="says">{{ sentence() }}</p>
-          <div class="side">
-            <button type="button" class="btn brass" (click)="copy()">{{ copied() ? 'Copied' : 'Copy the commission' }}</button>
-            <p class="sr-only" role="status">{{ copyStatus() }}</p>
-            <p class="actions">
-              <span>
-                <strong>{{ capital(words(l.actions)) }}</strong> of {{ words(l.actionsAvailable) }} downtime actions@if (l.actions > l.actionsAvailable) {<span class="over">, more than one downtime</span>}
-              </span>
-              <span class="pips" aria-hidden="true">
-                @for (p of pips(); track $index) {
-                  <i [class]="p"></i>
-                }
-              </span>
+          <aside class="small-print">
+            <p>
+              Smith <span class="num">+{{ smithBonus() }}</span> and enchanter <span class="num">+{{ enchanterBonus() }}</span> are read
+              off their skill ladders in the forge's catalogue. A warren favoured by the forge or a material costs nothing,
+              and the sum says what it saved.
             </p>
+            <button type="button" class="link" (click)="showOpen.set(!showOpen())" [attr.aria-expanded]="showOpen()" aria-controls="open-list">
+              {{ showOpen() ? 'Hide' : 'Show' }} what is still open with the Dungeon Master
+            </button>
+            @if (showOpen()) {
+              <ul class="open-list" id="open-list">
+                @for (item of c.open; track item) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            }
+          </aside>
+        </section>
+
+        <!-- ================= what it will take ================= -->
+        <section class="result" aria-labelledby="result-title">
+          <h2 id="result-title" class="sr-only">What it will take</h2>
+
+          <div class="card ticket">
+            <p class="says">{{ sentence() }}</p>
+            <div class="side">
+              <button type="button" class="btn primary lg" (click)="copy()">
+                <svg [codexIcon]="copied() ? 'check' : 'copy'" class="icon"></svg>
+                <span>{{ copied() ? 'Copied' : 'Copy the commission' }}</span>
+              </button>
+              <p class="sr-only" role="status">{{ copyStatus() }}</p>
+              <p class="actions-line">
+                <span>
+                  <strong>{{ capital(words(l.actions)) }}</strong> of {{ words(l.actionsAvailable) }} downtime actions@if (l.actions > l.actionsAvailable) {<span class="over">, more than one downtime</span>}
+                </span>
+                <span class="pips" aria-hidden="true">
+                  @for (p of pips(); track $index) {
+                    <i [class]="p"></i>
+                  }
+                </span>
+              </p>
+            </div>
             @if (receipts().length > 2) {
               <nav class="glance" aria-label="The difficulties at a glance">
                 @for (r of receipts(); track r.step.kind) {
-                  <button type="button" (click)="jump(r.step.kind)">{{ r.noun }} <strong class="num">{{ r.step.dc }}</strong> <span class="num">{{ percent(r.step.roll.chance) }}</span></button>
+                  <button type="button" (click)="jump(r.step.kind)">
+                    <span class="n">{{ r.noun }}</span>
+                    <b>{{ r.step.dc }}</b>
+                    <span class="p">{{ percent(r.step.roll.chance) }}</span>
+                  </button>
                 }
               </nav>
             }
           </div>
-        </div>
 
-        @for (w of l.warnings; track w) {
-          <p class="warn" role="alert">{{ w }}</p>
-        }
+          @for (w of l.warnings; track w) {
+            <p class="warn" role="alert"><svg codexIcon="warn" class="icon"></svg><span>{{ w }}</span></p>
+          }
 
-        <div class="receipts">
           @for (r of receipts(); track r.step.kind; let n = $index) {
             @let s = r.step;
-            <article class="receipt" [id]="'roll-' + s.kind" tabindex="-1" [attr.aria-labelledby]="'roll-title-' + s.kind">
+            <article class="card receipt" [id]="'roll-' + s.kind" tabindex="-1" [attr.aria-labelledby]="'roll-title-' + s.kind">
               <div class="r-head">
-                <h3 class="kind" [id]="'roll-title-' + s.kind">{{ r.noun }}</h3>
+                <h3 [id]="'roll-title-' + s.kind">{{ r.noun }}</h3>
                 <span>Step {{ n + 1 }} of {{ receipts().length }} · one action</span>
               </div>
               <p class="r-who">{{ r.who }} · {{ r.name }}</p>
 
-              <div class="dc">
-                @for (dc of [s.dc]; track dc) {
-                  <p class="big num" [class.changed]="moved().has(s.kind)">
-                    <span class="sr-only">{{ rollName(s.kind) }}</span>
-                    <small>DC</small>{{ dc }}
-                  </p>
-                }
-                <p class="odds">
-                  <strong class="num">{{ percent(s.roll.chance) }}</strong>
-                  {{ needs(s) }}, <span class="num">+{{ s.roll.bonus + s.roll.flat }}</span>
-                </p>
-              </div>
+              <div class="r-main">
+                <div class="dc">
+                  @for (dc of [s.dc]; track dc) {
+                    <p class="big" [class.changed]="moved().has(s.kind)">
+                      <span class="sr-only">{{ rollName(s.kind) }}</span>
+                      <small>DC</small><b>{{ dc }}</b>
+                    </p>
+                  }
+                  <p class="odds">{{ percent(s.roll.chance) }}</p>
+                  <p class="needs">{{ needs(s) }}, <span class="num">+{{ s.roll.bonus + s.roll.flat }}</span></p>
+                </div>
 
-              <div class="die" aria-hidden="true">
-                <div class="faces" [style.grid-template-columns]="r.columns">
-                  @for (f of r.faces; track f.face) {
-                    <i [class]="r.tones[f.band]"></i>
+                <div>
+                  <div class="die" aria-hidden="true">
+                    <div class="faces" [style.grid-template-columns]="r.columns">
+                      @for (f of r.faces; track f.face) {
+                        <i [class]="'tone-' + r.tones[f.band]"></i>
+                      }
+                    </div>
+                    <div class="scale" [style.grid-template-columns]="r.columns">
+                      @for (f of r.faces; track f.face) {
+                        <span>{{ tick(f.face, s.roll.advantage) }}</span>
+                      }
+                    </div>
+                  </div>
+
+                  <ul class="bands" aria-label="What each result gives, and the chance of it">
+                    @for (b of s.bands; track b.dc; let i = $index) {
+                      <li [class.top]="i === 0" [class.floor]="b.floor">
+                        <i [class]="'tone-' + r.tones[i]" aria-hidden="true"></i>
+                        <span class="d">{{ bandDc(b) }}</span>
+                        <span class="o">{{ b.outcome }}</span>
+                        <span class="p">{{ percent(b.chance) }}</span>
+                      </li>
+                    }
+                  </ul>
+                  @if (s.roll.advantage) {
+                    <p class="adv">
+                      With advantage from the assistant: roll two, keep the higher. Each face is drawn as wide as it is
+                      likely, so the colours match the chances.
+                    </p>
                   }
                 </div>
-                <div class="scale" [style.grid-template-columns]="r.columns">
-                  @for (f of r.faces; track f.face) {
-                    <span>{{ tick(f.face, s.roll.advantage) }}</span>
-                  }
-                </div>
               </div>
-
-              <ul class="bands" aria-label="What each result gives, and the chance of it">
-                @for (b of s.bands; track b.dc; let i = $index) {
-                  <li [class.top]="i === 0" [class.floor]="b.floor">
-                    <i [class]="r.tones[i]" aria-hidden="true"></i>
-                    <span class="d num">{{ bandDc(b) }}</span>
-                    <span class="o">{{ b.outcome }}</span>
-                    <span class="p num">{{ percent(b.chance) }}</span>
-                  </li>
-                }
-              </ul>
-              @if (s.roll.advantage) {
-                <p class="adv">
-                  With advantage from the assistant: roll two, keep the higher. Each face is drawn as wide as it is
-                  likely, so the colours match the chances.
-                </p>
-              }
 
               <div class="sum">
                 <h4>How the DC is reached</h4>
                 @for (line of s.lines; track $index) {
                   @if (line.kind === 'favour' && line.struck) {
                     <p class="line waived sub">
-                      <span class="l"><strong>Favoured</strong> by {{ line.favouredBy }}</span>
+                      <span class="l"><svg codexIcon="check" class="icon fav-ic"></svg><b>Favoured</b> by {{ line.favouredBy }}</span>
                       <span class="lead" aria-hidden="true"></span>
-                      <span class="f num"><s>+{{ line.waived }}</s><span class="sr-only"> waived</span></span>
-                      <span class="v num">0</span>
+                      <span class="f"><s>+{{ line.waived }}</s><span class="sr-only"> waived</span></span>
+                      <span class="v">0</span>
                     </p>
                   } @else if (line.struck) {
                     <p class="line waived">
-                      <span class="l">{{ line.label.replace(', favoured', '') }}: <strong>favoured</strong>, no surcharge</span>
+                      <span class="l">{{ line.label.replace(', favoured', '') }}: <b>favoured</b>, no surcharge</span>
                       <span class="lead" aria-hidden="true"></span>
                       <span class="f"></span>
-                      <span class="v num">0</span>
+                      <span class="v">0</span>
                     </p>
                   } @else {
                     <p class="line" [class.sub]="line.kind === 'favour'">
                       <span class="l">{{ line.label }}</span>
                       <span class="lead" aria-hidden="true"></span>
-                      <span class="f num">{{ line.formula ? line.formula + ' =' : '' }}</span>
-                      <span class="v num">{{ signed(line.value) }}</span>
+                      <span class="f">{{ line.formula ? line.formula + ' =' : '' }}</span>
+                      <span class="v">{{ signed(line.value) }}</span>
                     </p>
                   }
                 }
@@ -394,7 +399,7 @@
                   <span class="l">{{ rollName(s.kind) }}</span>
                   <span class="lead" aria-hidden="true"></span>
                   <span class="f"></span>
-                  <span class="v num">{{ s.dc }}</span>
+                  <span class="v">{{ s.dc }}</span>
                 </p>
               </div>
 
@@ -405,14 +410,18 @@
           } @empty {
             <p class="help">Nothing to price yet. Add an effect, or choose to rework a piece.</p>
           }
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    }
+  </div>
+</div>
 
-    <nav class="dock" aria-label="The difficulties">
-      @for (r of receipts(); track r.step.kind) {
-        <button type="button" (click)="jump(r.step.kind)"><span>{{ r.noun }}</span><strong class="num">{{ r.step.dc }}</strong><span class="num">{{ percent(r.step.roll.chance) }}</span></button>
-      }
-    </nav>
-  }
-</main>
+@if (receipts().length) {
+  <nav class="dock" aria-label="The difficulties">
+    @for (r of receipts(); track r.step.kind) {
+      <button type="button" (click)="jump(r.step.kind)">
+        <span>{{ r.noun }}</span><strong>{{ r.step.dc }}</strong><span class="num">{{ percent(r.step.roll.chance) }}</span>
+      </button>
+    }
+  </nav>
+}

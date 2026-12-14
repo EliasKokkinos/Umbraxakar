@@ -1,0 +1,102 @@
+<div class="app">
+  <aside class="sidebar" aria-label="The Codex">
+    <a class="brand" routerLink="/">
+      <span class="brand-mark"><svg codexIcon="book" class="icon"></svg></span>Codex of Edar
+    </a>
+
+    <nav class="rooms" aria-label="Rooms">
+      <a class="nav-item" routerLink="/" [class.active]="!onForge()" [attr.aria-current]="onForge() ? null : 'page'">
+        <svg codexIcon="users" class="icon"></svg>
+        <span class="name">Roster</span>
+        @if (!store.loading() && !store.error()) {
+          <span class="count">{{ store.available().length }}</span>
+        }
+      </a>
+      <a class="nav-item" routerLink="/forge" [class.active]="onForge()" [attr.aria-current]="onForge() ? 'page' : null">
+        <svg codexIcon="anvil" class="icon"></svg>
+        <span class="name">The Forge</span>
+      </a>
+    </nav>
+
+    @if (!onForge() && tiers().length) {
+      <div class="group-label" id="tier-label">Tiers</div>
+      <div role="group" aria-labelledby="tier-label">
+        @for (t of tiers(); track t.tier) {
+          <button
+            type="button"
+            class="nav-item tier"
+            [attr.aria-pressed]="tierActive(t.tier)"
+            [title]="t.style.full"
+            [attr.aria-label]="t.style.full + ', ' + t.count + (t.count === 1 ? ' record' : ' records')"
+            (click)="store.toggleTier(t.tier)"
+          >
+            <span class="numeral">{{ t.style.numeral }}</span>
+            <span class="name">{{ t.style.name }}</span>
+            <span class="count">{{ t.count }}</span>
+            <svg codexIcon="check" class="icon tick"></svg>
+          </button>
+        }
+      </div>
+    }
+
+    <div class="sidebar-foot">
+      @if (onForge()) {
+        <p class="built">
+          The catalogue is read from <span class="mono">forge.json</span> when the page opens. The Forge
+          rolls no dice and records nothing; it is the same in both builds.
+        </p>
+      } @else {
+        @if (store.isDmBuild()) {
+          <div class="group-label" id="audience-label">Audience <span class="aside">DM build only</span></div>
+          <div class="seg full" role="group" aria-labelledby="audience-label">
+            <button type="button" [attr.aria-pressed]="store.preview()" (click)="store.preview.set(true)">Player</button>
+            <button type="button" [attr.aria-pressed]="!store.preview()" (click)="store.preview.set(false)">
+              Dungeon Master
+            </button>
+          </div>
+        }
+        <p class="built">
+          Generated from <span class="mono">NPC/npc-detailed.md</span>, the dossier of record.
+          @if (store.builtAt()) {
+            Built <span class="num">{{ store.builtAt() }}</span>.
+          }
+          @if (store.isDmBuild()) {
+            This is the <b>Dungeon Master</b> build.
+          }
+        </p>
+      }
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <a class="brand-mark compact" routerLink="/" aria-label="Codex of Edar, the roster">
+        <svg codexIcon="book" class="icon"></svg>
+      </a>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        @if (onForge()) {
+          <a routerLink="/">Codex of Edar</a><span aria-hidden="true">/</span><b>The Forge</b>
+        } @else {
+          <span class="setting">Book of the Fallen · Flight of Dragons</span><span class="setting" aria-hidden="true">/</span
+          ><b>Roster</b>
+        }
+      </nav>
+      <nav class="compact-rooms" aria-label="Rooms">
+        <a routerLink="/" [class.active]="!onForge()">Roster</a>
+        <a routerLink="/forge" [class.active]="onForge()">The Forge</a>
+      </nav>
+      <div class="spacer"></div>
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme'"
+        [title]="theme.theme() === 'dark' ? 'Light theme' : 'Dark theme'"
+      >
+        <svg [codexIcon]="theme.theme() === 'dark' ? 'sun' : 'moon'" class="icon"></svg>
+      </button>
+    </header>
+
+    <router-outlet />
+  </div>
+</div>

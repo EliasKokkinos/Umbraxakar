@@ -1,50 +1,22 @@
-<header class="masthead double-rule">
-  <div class="wrap">
-    <div class="mast-row">
-      <div class="mast-id">
-        <p class="eyebrow">Book of the Fallen · Flight of Dragons</p>
-        <h1>Codex of Edar</h1>
-        <p class="mast-sub">
-          Everyone the Iron Company has met, from the Prologue to the ash of Scadrial.
-        </p>
-        <nav class="mast-nav" aria-label="Other rooms">
-          <a routerLink="/forge">The Forge <span aria-hidden="true">→</span></a>
-        </nav>
+<div class="scroll" [class.docked]="openId()">
+  <div class="page">
+    <div class="page-head">
+      <div>
+        <h1>Roster</h1>
+        <p>Everyone the Iron Company has met, from the Prologue to the ash of Scadrial.</p>
       </div>
-
-      @if (store.isDmBuild()) {
-        <div class="viewswitch">
-          <span class="flabel" id="audience-label">Audience</span>
-          <div class="seg" role="group" aria-labelledby="audience-label">
-            <button
-              type="button"
-              [attr.aria-pressed]="store.preview()"
-              (click)="store.preview.set(true)"
-            >
-              Player
-            </button>
-            <button
-              type="button"
-              [attr.aria-pressed]="!store.preview()"
-              (click)="store.preview.set(false)"
-            >
-              Dungeon Master
-            </button>
-          </div>
-        </div>
-      }
+      <div class="actions">
+        <select class="select" aria-label="Sort order" [value]="store.query().sort" (change)="onSort($event)">
+          @for (sort of sorts; track sort.value) {
+            <option [value]="sort.value" [selected]="sort.value === store.query().sort">{{ sort.label }}</option>
+          }
+        </select>
+      </div>
     </div>
-  </div>
-</header>
 
-<div class="rail">
-  <div class="wrap">
-    <div class="searchrow">
-      <label class="search">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.5" />
-          <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
+    <div class="toolbar">
+      <label class="field search">
+        <svg codexIcon="search" class="icon"></svg>
         <input
           id="q"
           type="search"
@@ -56,171 +28,126 @@
         />
       </label>
 
-      <div class="sortfield">
-        <select id="sort" aria-label="Sort order" [value]="store.query().sort" (change)="onSort($event)">
-          @for (sort of sorts; track sort.value) {
-            <option [value]="sort.value">{{ sort.label }}</option>
-          }
-        </select>
-        <svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true">
-          <path d="M1 1.5 5 5.5l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
-      </div>
-    </div>
-
-    <div class="filters">
-      <div class="fgroup">
-        <span class="flabel" id="tier-label">Tier</span>
-        <div class="tierstrip" role="group" aria-labelledby="tier-label">
-          @for (tier of tiersPresent(); track tier) {
-            <button
-              type="button"
-              class="tcell num"
-              [style.--tc]="tierStyle(tier).colour"
-              [title]="tierStyle(tier).full"
-              [attr.aria-label]="tierStyle(tier).full"
-              [attr.aria-pressed]="tierActive(tier)"
-              (click)="store.toggleTier(tier)"
-            >
-              {{ tierStyle(tier).numeral }}
-            </button>
-          }
-        </div>
-      </div>
-
-      <div class="fgroup">
-        <span class="flabel" id="standing-label">Standing</span>
-        <div class="chips" role="group" aria-labelledby="standing-label">
-          @for (standing of standings; track standing) {
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="standingActive(standing)"
-              (click)="store.toggleStanding(standing)"
-            >
-              {{ standing }}
-            </button>
-          }
-        </div>
-      </div>
-
-      <div class="railend">
-        @if (canClear()) {
-          <button type="button" class="clearbtn" (click)="store.clearQuery()">Clear</button>
-        }
-        @if (!store.loading() && !store.error()) {
-          <p class="tally">
-            <span class="num">{{ tally() }}</span>
-            @if (store.withheld() > 0) {
-              <span
-                class="withheld-note"
-                title="Passages marked for the Dungeon Master are not published to the player build."
-              >
-                <i aria-hidden="true"></i>
-                <span class="num">{{ store.withheld() }}</span>
-                withheld
-              </span>
-            }
-          </p>
+      <div class="chips" role="group" aria-label="Standing">
+        <button type="button" class="chip" [attr.aria-pressed]="store.query().standings.size === 0" (click)="store.clearStandings()">
+          All <span class="n">{{ store.available().length }}</span>
+        </button>
+        @for (standing of standings; track standing) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="standingActive(standing)"
+            (click)="store.toggleStanding(standing)"
+          >
+            {{ standing }} <span class="n">{{ store.standingCounts().get(standing) ?? 0 }}</span>
+          </button>
         }
       </div>
-    </div>
-  </div>
-</div>
 
-<main>
-  <div class="wrap">
+      @if (!store.loading() && !store.error()) {
+        <div class="tally">
+          @if (canClear()) {
+            <button type="button" class="btn ghost sm" (click)="store.clearQuery()">Clear</button>
+          }
+          <span class="num" role="status">{{ tally() }}</span>
+          @if (store.withheld() > 0) {
+            <span class="withheld" title="Passages marked for the Dungeon Master are not published to the player build.">
+              <i class="hatch" aria-hidden="true"></i><span class="num">{{ store.withheld() }}</span> withheld
+            </span>
+          }
+        </div>
+      }
+    </div>
+
     @if (store.loading()) {
       <p class="sr-only" role="status">Reading the roster…</p>
-      <div class="roster" aria-hidden="true">
+      <div class="grid skel-grid" aria-hidden="true">
         @for (slot of [1, 2, 3, 4, 5, 6]; track slot) {
           <div class="card skel">
-            <span class="skel-pic"></span>
-            <span class="c-body">
-              <span class="skel-line w60"></span>
-              <span class="skel-line w40"></span>
-              <span class="skel-line w90"></span>
-            </span>
-            <span class="c-foot"><span class="skel-line w30"></span></span>
+            <i class="p"></i>
+            <div class="lines">
+              <i class="l w60"></i>
+              <i class="l w40"></i>
+              <i class="l w90"></i>
+              <i class="l w80"></i>
+            </div>
           </div>
         }
       </div>
     } @else if (store.error(); as message) {
-      <div class="plate error">
-        <strong>The roster is not on the shelf</strong>
+      <div class="empty error" role="alert">
+        <b>The roster is not on the shelf</b>
         <p>{{ message }}</p>
       </div>
     } @else {
-      <div class="roster">
-        @for (card of cards(); track card.record.id) {
-          <a
-            class="card"
-            [routerLink]="['/npc', card.record.id]"
-            [style.--tc]="card.tier.colour"
-            [style.--sc]="'var(--' + card.tone + ')'"
-          >
-            <span class="portrait pic" [class.mono]="!card.record.portrait">
-              @if (card.record.portrait; as portrait) {
-                <img [src]="portrait" [alt]="card.record.name" loading="lazy" decoding="async" />
-              } @else {
-                <span aria-hidden="true">{{ card.monogram }}</span>
-              }
-            </span>
-
-            <span class="c-body">
-              <span class="c-name">{{ card.record.name }}</span>
-              @if (card.record.epithet) {
-                <span class="c-epi">{{ card.record.epithet }}</span>
-              }
-              @if (card.summary) {
-                <span class="c-sum">{{ card.summary }}</span>
-              }
-            </span>
-
-            <span class="c-foot">
-              <span class="tier-mark">{{ card.tier.short }}</span>
-              @if (card.record.status) {
-                <span class="stat"><i></i><span class="s-txt">{{ card.record.status }}</span></span>
-              }
-              @if (!card.record.met) {
-                <span class="unmet-flag">Named only</span>
-              }
-            </span>
-          </a>
-        } @empty {
-          <div class="plate empty">
-            <strong>Nothing in the record</strong>
-            @if (store.query().text) {
-              <p>No entry matches <em>{{ store.query().text }}</em> under the filters you have set.</p>
-            } @else {
-              <p>No entry matches the filters you have set.</p>
+      @for (section of sections(); track section.key) {
+        <section [attr.aria-labelledby]="'sec-' + section.key">
+          <h2 class="sec-head" [id]="'sec-' + section.key">
+            @if (section.tier; as tier) {
+              <span class="tier-mark" [style.--tc]="tier.colour">{{ tier.short }}</span>
             }
-            <p class="hint">
-              The search reads every alias, epithet, status and passage, so a half-remembered
-              name usually lands. Try fewer words, or widen the filters.
-            </p>
-            @if (canClear()) {
-              <button type="button" class="plate-act" (click)="store.clearQuery()">
-                Clear the search and filters
-              </button>
+            <span class="label">{{ section.label }}</span>
+            <span class="n num">{{ section.cards.length }}</span>
+          </h2>
+          <div class="grid">
+            @for (card of section.cards; track card.record.id) {
+              <a
+                class="card npc"
+                [id]="cardDomId(card.record.id)"
+                [routerLink]="['/npc', card.record.id]"
+                [class.sel]="card.record.id === openId()"
+                [attr.aria-current]="card.record.id === openId() ? 'true' : null"
+              >
+                @if (card.record.portrait; as portrait) {
+                  <span class="art"><img [src]="portrait" alt="" loading="lazy" decoding="async" /></span>
+                } @else {
+                  <span class="art mono" aria-hidden="true">{{ card.monogram }}</span>
+                }
+                <span class="npc-main">
+                  <span class="npc-head">
+                    <b>{{ card.record.name }}</b>
+                    @if (card.record.epithet) {
+                      <span class="epi">{{ card.record.epithet }}</span>
+                    }
+                  </span>
+                  @if (card.summary) {
+                    <span class="why">{{ card.summary }}</span>
+                  }
+                  <span class="npc-foot">
+                    <span class="tier-mark" [style.--tc]="card.tier.colour">{{ card.tier.short }}</span>
+                    @if (card.record.status) {
+                      <span class="stat" [class]="'stat s-' + card.tone" [title]="card.statusText">
+                        <i aria-hidden="true"></i><span class="s-txt" [innerHTML]="card.statusHtml"></span>
+                      </span>
+                    }
+                    @if (!card.record.met) {
+                      <span class="unmet">Named only</span>
+                    }
+                  </span>
+                </span>
+              </a>
             }
           </div>
-        }
-      </div>
+        </section>
+      } @empty {
+        <div class="empty">
+          <b>Nothing in the record</b>
+          @if (store.query().text) {
+            <p>No entry matches <em>{{ store.query().text }}</em> under the filters you have set.</p>
+          } @else {
+            <p>No entry matches the filters you have set.</p>
+          }
+          <p class="hint">
+            The search reads every alias, epithet, status and passage, so a half-remembered name usually lands.
+            Try fewer words, or widen the filters.
+          </p>
+          @if (canClear()) {
+            <button type="button" class="btn" (click)="store.clearQuery()">Clear the search and filters</button>
+          }
+        </div>
+      }
     }
   </div>
-</main>
+</div>
 
-<footer>
-  <div class="wrap">
-    <p>
-      Generated from <code>NPC/npc-detailed.md</code>, the dossier of record.
-      @if (store.builtAt()) {
-        Built <span class="num">{{ store.builtAt() }}</span>.
-      }
-      @if (store.isDmBuild()) {
-        This is the <strong>Dungeon Master</strong> build.
-      }
-    </p>
-  </div>
-</footer>
+<router-outlet />

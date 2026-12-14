@@ -1,209 +1,557 @@
-// Codex of Edar — global tokens and resets.
+// Codex of Edar — global tokens, the frame and the shared marks.
 //
 // POINT OF VIEW
 //
-// A records room, not a fan page. Everything here leans on the vocabulary of a printed
-// register: hairline rules rather than shadows, square corners rather than soft cards,
-// Roman numerals for tiers, lining figures in every column, and a masthead closed with
-// a double rule the way a printed index page is. Nothing floats; things are ruled off
-// from one another.
+// The Codex wears Olympus's clothes (E:\Projects\Olympus\src\styles.css): a near-black or
+// near-white page, one raised surface, hairline borders, Inter for everything you operate.
+// The tokens below are Olympus's, copied unchanged; copy a change from there rather than
+// letting the two drift. What is the Codex's own sits on top:
 //
-// COLOUR — the same war table at night as the Chaos Engine and Chaos Maps.
+// - The accent is Fern, a green. **Green is the hand**: what you can press, what you have
+//   chosen, where the focus is. It is never the record: no tier, no status and no band of
+//   the Forge's die is green, so nothing on a dossier can be mistaken for a control.
+// - A tier is a ruled caption in its own hue; a status is a dot with the dossier's words;
+//   a chosen filter inverts to ink. Three different marks for three different things.
+// - `--border-control` is the edge of every control, 3:1 against its surface (WCAG 1.4.11);
+//   `--border` stays a hairline for the furniture.
+// - Type: Inter for the interface, JetBrains Mono for DCs, ledger values, paths and keys,
+//   Alegreya only where the record is read (the name, the epithet and the dossier's prose).
 //
-// The sibling apps are built from cool slate panels, warm bone ink and brass for
-// anything you can act on. The Codex adopts that triad so the three read as one system,
-// and adds the daylight half the others never needed: the same room by day, a cool grey
-// paper with slate ink. Hues are shared across the two themes and only the lightness
-// inverts, so a tier keeps its identity when the lights come up.
+// THEMES
 //
-// Brass is the interface colour and nothing else: focus, selection, the controls. Tier
-// colour is a classification and is never used on anything clickable, which is why a
-// tier mark is drawn as a ruled caption (`.tier-mark`) and not as a filled pill — it
-// cannot be mistaken for a button at any size.
-//
-// Tier I is deliberately not a hue. The five people the campaign turns on are written in
-// plain ink, the brightest thing on the page; the categorical tiers below take the hues.
-//
-// TYPE
-//
-// Alegreya for names and running prose, Alegreya Sans for the interface, both shipped
-// with the app rather than fetched — the Umbrel has no guarantee of internet access and
-// a web font that fails to load is a page in a fallback nobody chose. The scale is the
-// 1.25 ratio the sibling apps use.
-//
-// Only 400, 400-italic and 700 of Alegreya are loaded, so the display face never asks
-// for a weight the browser would have to synthesise.
-//
-// Serif carries the record's own words — names, epithets, dossier prose. Sans carries
-// everything the application says about the record — labels, filing data, controls. That
-// split does more hierarchical work here than size does.
-//
-// No all-caps labels anywhere. It is a house rule in the sibling app and it is the right
-// one: Alegreya Sans ships no true small caps in the loaded weights, so every uppercase
-// label was a synthesised approximation, and a records room full of shouted two-word
-// labels scans slower than sentence case, not faster. Small labels are separated instead
-// by size, weight, colour and a rule.
+// Light and dark, the same hues at two lightnesses. Before the app boots the page follows
+// `prefers-color-scheme`; once the toggle has been used the choice is on `<html data-theme>`
+// (remembered in this browser's localStorage, see data/theme.ts) and wins.
 
+@use '@fontsource-variable/inter/wght.css' as inter;
+@use '@fontsource/jetbrains-mono/latin-500.css' as mono-500;
 @use '@fontsource/alegreya/latin-400.css' as serif-400;
 @use '@fontsource/alegreya/latin-400-italic.css' as serif-400-italic;
 @use '@fontsource/alegreya/latin-700.css' as serif-700;
-@use '@fontsource/alegreya-sans/latin-400.css' as sans-400;
-@use '@fontsource/alegreya-sans/latin-500.css' as sans-500;
-@use '@fontsource/alegreya-sans/latin-700.css' as sans-700;
 
-:root {
-  // ---- the room by day: cool grey paper, slate ink ----
-  --bg: #dcdeD9;
-  --surface: #f1f2ee;
-  --surface-2: #fbfbf9;
-  --fg: #181b21;
-  --fg-dim: #4f545c;
-  --fg-faint: #666b73;
-  --line: #c4c6c0;
-  --line-soft: #dbdcd6;
-
-  --accent: #7a5a19;
-  --accent-soft: #ebe1c6;
-  // Text on --accent-soft (a selected control), and text on a solid brass button.
-  --accent-ink: #5c430f;
-  --on-accent: #fbfbf9;
-  // The boundary of a control: 3:1 or better against both surfaces (WCAG 1.4.11).
-  // --line is a hairline for ruling things off and is not enough to outline an input.
-  --line-strong: #80858c;
-
-  --shadow: 0 1px 2px rgb(24 27 33 / 7%);
-  --shadow-lift: 0 1px 2px rgb(24 27 33 / 8%), 0 14px 32px rgb(24 27 33 / 14%);
-
-  --ok: #1a6a4d;
-  --warn: #86610f;
-  --bad: #a0352f;
-
-  // Tier colour: a classification, never an action.
-  --t1: #1f242c; // mission-critical — plain ink
-  --t2: #a0352f; // principal antagonists
-  --t3: #574a93; // gods, ascendants, divine powers
-  --t4: #1b6a4e; // long-term allies
-  --t5: #35557e; // significant supporting cast
-  --t6: #63686f; // minor, transient
-
-  --font-display: 'Alegreya', 'Iowan Old Style', Georgia, serif;
-  --font-ui: 'Alegreya Sans', system-ui, -apple-system, sans-serif;
-
-  // Type scale: 1.25, the ratio the sibling apps use.
-  --t-micro: 0.75rem;
-  --t-small: 0.8rem;
-  --t-mid: 0.875rem;
-  --t-body: 1rem;
-  --t-lede: 1.125rem;
-  --t-h3: 1.25rem;
-  --t-h2: 1.563rem;
-  --t-h1: 1.953rem;
-
-  --radius: 4px;
-  --radius-sm: 2px;
-
+@mixin light {
   color-scheme: light;
+  --bg: #fafaf9;
+  --bg-elev: #ffffff;
+  --bg-hover: #f2f2f0;
+  --bg-active: #eaeae7;
+  --border: #e6e6e3;
+  --border-strong: #d6d6d2;
+  --text: #18181b;
+  --text-2: #52525b;
+  --text-3: #8a8a92;
+  --shadow: 0 12px 40px rgba(20, 20, 20, 0.12);
+  --k-want: #2f5fd0;
+  --k-active: #a46a00;
+  --k-done: #17824a;
+  --k-dropped: #c2385a;
+  --k-ignored: #6b6b74;
+  --k-other: #7a4fd6;
+  --c-teal: #0f8a83;
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.08);
+
+  // The Codex's own.
+  --accent: #2c6a1c; // Fern: 6.3:1 on the page
+  --accent-soft: rgba(44, 106, 28, 0.09);
+  --accent-text: #ffffff;
+  --border-control: #8a8a92; // 3.4:1 on white
+  --tier-4-hue: #0e7a74; // teal darkened to 5.2:1 for a caption
+  // Daylight: the two lighter bands are fixed values, so each face of the die clears 3:1.
+  --band-part-low: #b8862a;
+  --band-hold: #878790;
 }
 
-@mixin night {
-  // ---- the war table at night: the sibling apps' slate, bone and brass ----
-  --bg: #141820;
-  --surface: #1b2030; // Chaos Maps' slate
-  --surface-2: #252b3c; // Chaos Maps' iron
-  --fg: #e7e1d2; // bone
-  --fg-dim: #b5b1a5; // ash
-  --fg-faint: #9b968a;
-  --line: #3d455c; // Chaos Maps' rule
-  --line-soft: #2a3144;
-
-  --accent: #c9a55a; // brass
-  --accent-soft: #312a18;
-  --accent-ink: #e2c27c;
-  --on-accent: #1b2030;
-  --line-strong: #737d98;
-
-  --shadow: 0 1px 0 rgb(0 0 0 / 30%);
-  --shadow-lift: 0 1px 0 rgb(0 0 0 / 30%), 0 16px 36px rgb(0 0 0 / 50%);
-
-  --ok: #72b58e; // verdigris
-  --warn: #d4a558;
-  --bad: #e38079; // oxblood, lifted to read on slate
-
-  --t1: #e6dfcd; // mission-critical — plain ink
-  --t2: #e38079;
-  --t3: #ab93e4;
-  --t4: #74b893;
-  --t5: #86a8d4;
-  --t6: #9b998f;
-
+@mixin dark {
   color-scheme: dark;
+  --bg: #0c0c0e;
+  --bg-elev: #131316;
+  --bg-hover: #1b1b1f;
+  --bg-active: #222227;
+  --border: #26262b;
+  --border-strong: #34343b;
+  --text: #ececef;
+  --text-2: #a1a1aa;
+  --text-3: #6b6b74;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --k-want: #7aa2f7;
+  --k-active: #e0b25c;
+  --k-done: #6fcf97;
+  --k-dropped: #f2849e;
+  --k-ignored: #8b8b94;
+  --k-other: #b79cf2;
+  --c-teal: #5cc8c0;
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, 0.12);
+
+  --accent: #7fd36a; // Fern: 10.6:1 on the page
+  --accent-soft: rgba(127, 211, 106, 0.13);
+  --accent-text: #0b2006;
+  --border-control: #6b6b74; // 3.5:1 on --bg-elev
+  --tier-4-hue: #5cc8c0;
+  --band-part-low: color-mix(in srgb, var(--k-active) 55%, var(--bg-elev));
+  --band-hold: color-mix(in srgb, var(--k-ignored) 70%, var(--bg-elev));
+}
+
+:root {
+  --font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  --serif: 'Alegreya', 'Iowan Old Style', Georgia, serif;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --sidebar: 232px;
+  --topbar: 52px;
+  --drawer: 480px;
+
+  @include light;
+
+  // The Codex's classifications and states, mapped onto Olympus's kinds. No green among them.
+  --tier-1: var(--text); // Mission-critical: plain ink, the brightest thing on the page
+  --tier-2: var(--k-dropped); // Antagonist
+  --tier-3: var(--k-other); // Divine power
+  --tier-4: var(--tier-4-hue); // Long-term ally: teal
+  --tier-5: var(--k-want); // Supporting cast
+  --tier-6: var(--k-ignored); // Transient
+
+  --st-bad: var(--danger); // dead, slain, destroyed
+  --st-warn: var(--k-active); // chained, precarious, awaiting…
+  --st-ok: var(--text-2); // nothing to flag: a quiet grey dot, never green
+  --st-unknown: var(--text-3); // unknown: a hollow ring
+
+  --band-top: var(--text); // the Forge: the full result, in ink like Tier I
+  --band-part: var(--k-active);
+  --band-fail: var(--danger);
+
+  @media (max-width: 1439px) {
+    --drawer: 440px;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    @include night;
+    @include dark;
   }
 }
 
 :root[data-theme='dark'] {
-  @include night;
+  @include dark;
 }
+
+// ---- base ----
 
 * {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
-  min-height: 100%;
+  height: 100%;
 }
 
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-ui);
-  font-size: var(--t-body);
+  font-family: var(--font);
+  font-size: 14px;
   line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
-}
-
-// Alegreya ships old-style figures, which never sit level in a column, a caption or a
-// run of Roman numerals beside Arabic ones.
-.num,
-.tier-mark,
-input,
-select {
-  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'cv11', 'ss01';
 }
 
 a {
   color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
 }
 
-.wrap {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding-left: max(18px, env(safe-area-inset-left, 0px));
-  padding-right: max(18px, env(safe-area-inset-right, 0px));
+::selection {
+  background: var(--accent-soft);
 }
 
-// ---- shared chrome, used by both screens ----
-
-// A tier is a classification stamped on the file, so it is drawn as a ruled caption:
-// a colour rule with the tier written under it. No fill, no border box, no radius —
-// nothing that could read as something to press.
+.num,
 .tier-mark {
-  font-family: var(--font-ui);
-  font-size: var(--t-small);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.mono {
+  font-family: var(--mono);
   font-weight: 500;
-  line-height: 1.3;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  display: block;
+
+  &.sm {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 16px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-3);
+  white-space: nowrap;
+  display: inline-block;
+}
+
+// ---- the page inside the frame ----
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.page {
+  padding: 26px 32px 64px;
+
+  @media (max-width: 1439px) {
+    padding: 22px 26px 56px;
+  }
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  p {
+    margin-top: 4px;
+    color: var(--text-2);
+    max-width: 720px;
+  }
+
+  .actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+
+  @media (max-width: 699px) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+
+    .actions {
+      margin-left: 0;
+    }
+  }
+}
+
+.card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--bg-active);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+// ---- buttons and inputs ----
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  white-space: nowrap;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-control);
+  background: var(--bg-elev);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text);
+
+  &:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
+
+  &.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: var(--accent);
+      filter: brightness(1.07);
+    }
+  }
+
+  &.ghost {
+    border-color: transparent;
+    background: none;
+    color: var(--text-2);
+
+    &:hover:not(:disabled) {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+  }
+
+  &.sm {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 12.5px;
+  }
+
+  &.lg {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  flex: none;
+
+  &:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+}
+
+.link {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  color: var(--text-3);
+
+  input {
+    border: 0;
+    outline: 0;
+    background: none;
+    flex: 1;
+    min-width: 0;
+    color: var(--text);
+    font-size: 13.5px;
+  }
+
+  input::placeholder {
+    color: var(--text-3);
+  }
+
+  &:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+}
+
+.select {
+  height: 32px;
+  padding: 0 28px 0 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-control);
+  background: var(--bg-elev)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238f8f97' fill='none' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+  appearance: none;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+
+  option {
+    background: var(--bg-elev);
+    color: var(--text);
+  }
+
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    outline: 0;
+  }
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-elev);
+  flex: none;
+
+  button {
+    height: 30px;
+    min-width: 34px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--text-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  button + button {
+    border-left: 1px solid var(--border);
+  }
+
+  button:hover {
+    color: var(--text);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--bg-active);
+    color: var(--text);
+  }
+
+  &.full {
+    display: flex;
+
+    button {
+      flex: 1;
+      min-width: 0;
+      padding: 0 4px;
+    }
+  }
+}
+
+// Olympus's filter pills: a chosen pill inverts to ink. Neutral on purpose, so a filter
+// never reads as a status.
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 99px;
+  border: 1px solid var(--border-control);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--bg-elev);
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .n {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+}
+
+// ---- the Codex's marks ----
+
+// A tier is a classification stamped on the file: a colour rule with the tier written
+// under it. No fill, no border box, no radius, never inside a control, so it cannot be
+// read as something to press.
+.tier-mark {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
   letter-spacing: 0.01em;
   color: var(--tc);
   border-top: 2px solid var(--tc);
@@ -212,40 +560,76 @@ a {
   align-self: flex-start;
 }
 
-// A status light. The dot is the only colour; the words stay quiet.
+// A status: the dossier's own words with a dot. Never a pill, never a fill, never green:
+// only trouble is coloured, and "unknown" is a hollow ring.
 .stat {
   display: flex;
   align-items: baseline;
-  gap: 7px;
-  font-size: var(--t-small);
-  color: var(--fg-dim);
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
   min-width: 0;
+  line-height: 1.45;
 
-  i {
+  > i {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--sc, var(--fg-faint));
+    background: var(--sc);
     flex: none;
     position: relative;
-    top: -0.15em;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc, var(--fg-faint)) 16%, transparent);
+    top: -1px;
+  }
+
+  &.s-unknown > i {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--st-unknown);
   }
 }
 
-// A portrait is a photograph filed in a record: square corners, a hairline mount, and
-// an inner rule so the picture sits in a mat rather than bleeding to its own edge.
-.portrait {
-  border-radius: var(--radius-sm);
+.s-ok {
+  --sc: var(--st-ok);
+}
+.s-warn {
+  --sc: var(--st-warn);
+}
+.s-bad {
+  --sc: var(--st-bad);
+}
+.s-unknown {
+  --sc: var(--st-unknown);
+}
+
+// "Named only": a record the party has not met (DM build only). Olympus's dashed pill.
+.unmet {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 99px;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+// Withheld passages: the hatch is the mark, the same in every theme.
+.hatch {
+  width: 18px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+  display: inline-block;
+  background: repeating-linear-gradient(-45deg, var(--text-3) 0 1.5px, transparent 1.5px 4px);
+}
+
+// A portrait, or the monogram that stands in for one.
+.art {
   overflow: hidden;
   flex: none;
-  display: grid;
-  place-items: center;
-  background: var(--surface-2);
-  // A hairline of the tier's colour on the mount, so the classification is on every
-  // record at a glance and not only on the ones without a picture.
-  border: 1px solid color-mix(in srgb, var(--tc) 30%, var(--line));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface-2) 60%, transparent);
+  background: #101012;
+  position: relative;
 
   img {
     width: 100%;
@@ -254,45 +638,55 @@ a {
     display: block;
   }
 
-  // 49 of 89 records have no picture, so the absence is the common case and gets a
-  // designed mark rather than an empty frame: initials struck on a tinted field,
-  // ruled twice and hatched, the way an unillustrated file is stamped and shelved.
   &.mono {
-    background:
-      repeating-linear-gradient(
-        -45deg,
-        color-mix(in srgb, var(--tc) 9%, transparent) 0 1px,
-        transparent 1px 7px
-      ),
-      color-mix(in srgb, var(--tc) 11%, var(--surface-2));
-    border-color: color-mix(in srgb, var(--tc) 38%, transparent);
-    box-shadow:
-      inset 0 0 0 1px var(--surface),
-      inset 0 0 0 2px color-mix(in srgb, var(--tc) 20%, transparent);
-  }
-
-  span {
-    font-family: var(--font-display);
-    font-weight: 700;
-    color: color-mix(in srgb, var(--tc) 82%, var(--fg));
-    letter-spacing: 0.04em;
-    line-height: 1;
+    display: grid;
+    place-items: center;
+    background: var(--bg-active);
+    color: var(--text-2);
+    font-weight: 600;
+    letter-spacing: 0.03em;
   }
 }
 
-// A printed index page closes its masthead with a double rule.
-.double-rule {
-  border-bottom: 1px solid var(--line);
-  position: relative;
+// Empty, error and "no such entry" plates.
+.empty {
+  margin-top: 26px;
+  padding: 44px 20px;
+  text-align: center;
+  color: var(--text-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
 
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 3px;
-    height: 1px;
-    background: var(--line-soft);
+  b {
+    display: block;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  p {
+    max-width: 520px;
+    margin: 0 auto 8px;
+  }
+
+  .hint {
+    color: var(--text-2);
+    font-size: 13px;
+  }
+
+  .btn {
+    margin-top: 10px;
+  }
+
+  &.error {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+    background: var(--danger-bg);
+
+    b {
+      color: var(--danger);
+    }
   }
 }
 

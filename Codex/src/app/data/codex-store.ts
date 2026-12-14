@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import type { PublishedDossier, PublishedRecord } from '../dossier/audience';
-import { EMPTY_QUERY, applyQuery, type RosterQuery } from '../roster/filtering';
+import { EMPTY_QUERY, applyQuery, standingOf, type RosterQuery, type Standing } from '../roster/filtering';
 
 /**
  * The loaded Codex, and the roster query over it.
@@ -40,6 +40,12 @@ export class CodexStore {
   });
 
   readonly visible = computed(() => applyQuery(this.available(), this.query()));
+
+  /** How many records this audience may see in each tier, before the query narrows them. */
+  readonly tierCounts = computed(() => countBy(this.available(), (r) => r.tier));
+
+  /** How many records this audience may see in each standing, before the query narrows them. */
+  readonly standingCounts = computed(() => countBy(this.available(), standingOf));
 
   /** Passages this view is not showing, across every record on screen. */
   readonly withheld = computed(() =>
@@ -98,6 +104,11 @@ export class CodexStore {
     this.query.update((q) => ({ ...q, standings: toggled(q.standings, standing) }));
   }
 
+  /** The "All" pill: every standing again. */
+  clearStandings(): void {
+    this.query.update((q) => ({ ...q, standings: new Set<Standing>() }));
+  }
+
   clearQuery(): void {
     this.query.update((q) => ({ ...EMPTY_QUERY, sort: q.sort }));
   }
@@ -107,4 +118,10 @@ function toggled<T>(set: ReadonlySet<T>, value: T): ReadonlySet<T> {
   const next = new Set(set);
   if (!next.delete(value)) next.add(value);
   return next;
+}
+
+function countBy<T, K>(items: readonly T[], key: (item: T) => K): ReadonlyMap<K, number> {
+  const counts = new Map<K, number>();
+  for (const item of items) counts.set(key(item), (counts.get(key(item)) ?? 0) + 1);
+  return counts;
 }

@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
   enchanterOf,
   forgeOf,
@@ -12,9 +11,10 @@ import {
   type Material,
 } from './catalogue';
 import { defaultCommission, describe, effectCapacity, type Commission, type Effect, type Mode } from './commission';
+import { Icon } from '../shell/icon';
 import { dieFaces, price, rollName, type Band, type Face, type Ledger, type Line, type Step, type StepKind } from './rules';
 
-/** A band's colour: the top in verdigris, partial takes in brass, the bare magic in ash, the floor in oxblood. */
+/** A band's colour: the top in ink, partial takes in amber, the bare magic in grey, the floor in red. Never green: green is the hand. */
 type Tone = 'top' | 'part' | 'part-low' | 'hold' | 'fail';
 
 /** A step as its receipt shows it: the engine's step plus what the page says about it. */
@@ -44,7 +44,7 @@ interface Receipt {
  */
 @Component({
   selector: 'app-forge-screen',
-  imports: [RouterLink],
+  imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './forge-screen.html',
   styleUrl: './forge-screen.scss',

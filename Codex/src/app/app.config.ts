@@ -1,16 +1,13 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(
-      routes,
-      // `/npc/:id` reaches RecordScreen as an input, so a dossier can be linked to directly.
-      withComponentInputBinding(),
-      // Coming back from a dossier should return you to where you were in the roster.
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
-    ),
+    // `/npc/:id` reaches the record panel as an input, so a dossier can be linked to directly.
+    // No scroll restoration: the page never scrolls, its panes do, and the roster pane stays
+    // mounted while records open and close, so it keeps its place on its own.
+    provideRouter(routes, withComponentInputBinding()),
   ],
 };

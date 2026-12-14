@@ -1,154 +1,117 @@
-// The Forge: a work order pinned to the bench (draft A, "The Bench Ticket", November 2026).
+// The Forge: a work order pinned to the bench (draft A, "The Bench Ticket", November 2026),
+// in Olympus's clothes since December 2026.
 //
-// Same room as the roster: slate and bone, brass only on what you can act on, lining
-// figures, no all-caps. A different piece of furniture, though, and it is laid out for
-// the job. The order is a labelled form on the left, every choice visible at once, with
-// segmented buttons wherever there are a handful of options. On the right, the commission
-// sentence as output beside Copy, then one receipt per roll, read top-down in order of
-// importance: the DC as the largest thing on the page, the chance, the d20 laid out face
-// by face, the bands with the chance of each, and only then the sum.
+// The order is a labelled form on the left, every choice visible at once, with segments
+// wherever there are a handful of options. On the right, the commission sentence as output
+// beside Copy, then one receipt per roll, read top-down in order of importance: the DC as
+// the largest thing on the page, the chance, the d20 face by face, the bands with the chance
+// of each, and only then the sum.
 //
-// Three rules from the November audit (docs/forge-redesign/audit.md):
-// - Nothing anyone reads is under 14px, and numbers the reader acts on are 15px or more.
-// - Every control boundary is --line-strong, 3:1 or better; --line stays a hairline.
-// - --fg-faint is for metadata (hints, the die's scale); data is --fg or --fg-dim.
+// Three rules from the November audit (docs/forge-redesign/audit.md) still hold:
+// - Nothing anyone reads is under 14px; Olympus's 12.5–13px blocks take one size step here.
+// - Every control's edge is --border-control, 3:1 or better; --border stays a hairline.
+// - --text-3 is for placeholders only, never for data.
+// Green is the hand: the chosen segment, the chosen chip, Copy. The die's bands are ink,
+// amber, grey and red, and a favoured line is marked with a tick, not with green.
 
 :host {
-  display: block;
-}
-
-.forge-wrap {
-  max-width: 2000px;
-  margin: 0 auto;
-  padding-left: max(16px, 2.4vw, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, 2.4vw, env(safe-area-inset-right, 0px));
-}
-
-// ---- masthead: one row, not the roster's index page ----
-.masthead {
-  background: var(--surface);
-}
-
-.mast-row {
   display: flex;
-  align-items: baseline;
-  gap: 8px 28px;
-  flex-wrap: wrap;
-  padding-block: 14px 14px;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
-.crumb {
-  color: var(--fg-dim);
-  font-size: 15px;
-  text-decoration: none;
-
-  &:hover {
-    color: var(--fg);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+.page-head p {
+  max-width: 640px;
 }
 
-h1 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 30px;
-  line-height: 1;
-  margin: 0;
-  letter-spacing: -0.01em;
-}
-
-.mast-sub {
-  color: var(--fg-dim);
-  font-size: 16px;
-  margin: 0;
-  flex: 1 1 320px;
-}
-
-.asof {
-  font-size: 14px;
-  color: var(--fg-faint);
-  margin: 0;
-}
-
-// ---- the bench: the order beside the result ----
 .bench {
   display: grid;
-  grid-template-columns: minmax(360px, 470px) minmax(0, 1fr);
-  gap: 28px;
-  padding-top: 24px;
-  padding-bottom: 40px;
+  grid-template-columns: 424px minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 
-  @media (max-width: 1100px) {
-    grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+  @media (max-width: 1439px) {
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 20px;
   }
 
-  @media (max-width: 699px) {
+  @media (max-width: 1099px) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
   }
 }
 
-h2 {
-  font-family: var(--font-display);
-  font-size: 21px;
-  margin: 14px 0 4px;
+.help {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-2);
 }
 
 // ---- the order ----
 .order {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 22px 20px;
+  padding: 18px 20px 20px;
   min-width: 0;
 
-  @media (max-width: 699px) {
-    padding-inline: 16px;
+  h2 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
   }
 }
 
-.field {
+.fs {
   border: 0;
-  margin: 0;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border);
   min-width: 0;
-  // A legend sits above the fieldset's padding, so the field's top space is the legend's own.
-  padding: 0 0 12px;
-  border-bottom: 1px solid var(--line-soft);
 
-  &:last-of-type {
-    border-bottom: 0;
+  &:first-of-type {
+    border-top: 0;
+    margin-top: 4px;
   }
-}
 
-.lab {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 0 0;
-  margin-bottom: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--fg);
-
-  small {
+  legend {
+    padding: 0;
+    float: left;
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
     font-size: 14px;
-    font-weight: 400;
-    color: var(--fg-dim);
+    font-weight: 600;
+    margin-bottom: 10px;
+
+    small {
+      margin-left: auto;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-2);
+    }
+  }
+
+  > :not(legend) {
+    clear: both;
   }
 }
 
 .row2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
+  gap: 10px;
   align-items: start;
 
+  &.piece {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
   @media (max-width: 699px) {
-    grid-template-columns: minmax(0, 1fr);
+    &,
+    &.piece {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 
@@ -157,91 +120,129 @@ h2 {
 }
 
 .stack {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.f-in,
+.f-sel {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-control);
+  background: var(--bg);
+  font-size: 14px;
+  color: var(--text);
+  outline: 0;
   min-width: 0;
 
-  .help {
-    margin: 0;
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 }
 
-.help {
-  font-size: 14px;
-  color: var(--fg-faint);
-  margin: 7px 0 0;
+.f-in::placeholder {
+  color: var(--text-3);
 }
 
-// A segmented control: real radio inputs under the labels, so arrow keys move the choice
-// and a screen reader hears a radio group.
-.seg {
-  display: flex;
+.f-sel {
+  appearance: none;
+  padding-right: 30px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background: var(--bg)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238f8f97' fill='none' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+
+  option,
+  optgroup {
+    background: var(--bg-elev);
+    color: var(--text);
+  }
+}
+
+// Radio groups drawn as Olympus segments. The radios stay real, so arrow keys move the
+// choice and a screen reader hears a radio group.
+.rseg {
+  display: inline-flex;
   flex-wrap: wrap;
-  width: fit-content;
-  max-width: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
   overflow: hidden;
+  background: var(--bg);
+  max-width: 100%;
 
   label {
     position: relative;
+    display: inline-flex;
   }
 
-  input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    margin: 0;
-    cursor: pointer;
+  label + label {
+    border-left: 1px solid var(--border);
   }
 
   span {
-    display: block;
-    padding: 7px 14px;
-    font-size: 16px;
-    color: var(--fg-dim);
-    border-right: 1px solid var(--line);
+    height: 36px;
+    padding: 0 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-2);
     white-space: nowrap;
     cursor: pointer;
 
-    @media (max-width: 699px) {
-      padding: 8px 11px;
+    @media (max-width: 1439px) {
+      padding: 0 11px;
     }
-  }
-
-  label:last-child span {
-    border-right: 0;
   }
 
   em {
     font-style: normal;
-    font-size: 14px;
-    color: var(--fg-dim);
-    margin-left: 2px;
+    font-weight: 400;
+    color: inherit;
+  }
+
+  label:hover span {
+    color: var(--text);
+    background: var(--bg-hover);
   }
 
   input:checked + span {
     background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-weight: 500;
+    color: var(--accent);
+    font-weight: 600;
     box-shadow: inset 0 -2px 0 var(--accent);
-
-    em {
-      color: var(--accent-ink);
-    }
-  }
-
-  input:hover + span {
-    color: var(--fg);
   }
 
   input:focus-visible + span {
     outline: 2px solid var(--accent);
-    outline-offset: -2px;
+    outline-offset: -3px;
+    border-radius: 6px;
+  }
+
+  &.num span {
+    min-width: 44px;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-.chips {
+.rseg input,
+.rchips input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.rchips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -250,29 +251,30 @@ h2 {
     position: relative;
   }
 
-  input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    margin: 0;
+  span {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 99px;
+    border: 1px solid var(--border-control);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-2);
     cursor: pointer;
+    white-space: nowrap;
   }
 
-  span {
-    display: block;
-    padding: 5px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    font-size: 15px;
-    color: var(--fg-dim);
-    cursor: pointer;
+  label:hover span {
+    color: var(--text);
+    background: var(--bg-hover);
   }
 
   input:checked + span {
-    border-color: var(--accent);
     background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-weight: 500;
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
   }
 
   input:focus-visible + span {
@@ -281,328 +283,211 @@ h2 {
   }
 }
 
-.assist-lab {
-  margin: 12px 0 6px;
-
-  span {
-    color: var(--fg-dim);
-  }
-}
-
-select,
-input[type='text'] {
-  font: inherit;
-  font-size: 16px;
-  color: var(--fg);
-  background-color: var(--surface-2);
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
-  padding: 7px 10px;
-  width: 100%;
-  min-width: 0;
-
-  &:hover {
-    border-color: var(--fg-dim);
-  }
-}
-
-input[type='text']::placeholder {
-  color: var(--fg-faint);
-  font-style: italic;
-}
-
-select {
-  appearance: none;
-  padding-right: 30px;
-  cursor: pointer;
-  text-overflow: ellipsis;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--fg-dim) 50%),
-    linear-gradient(135deg, var(--fg-dim) 50%, transparent 50%);
-  background-position:
-    right 15px center,
-    right 10px center;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-
-  option,
-  optgroup {
-    color: var(--fg);
-    background: var(--surface-2);
-  }
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 16px;
-  cursor: pointer;
-
-  input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent);
-    margin: 0;
-  }
-
-  .help {
-    margin: 0;
-  }
-}
-
-.study-on {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-}
-
 // ---- the effects ----
 .slots {
   display: inline-flex;
-  gap: 4px;
-  vertical-align: middle;
-  margin-left: 6px;
+  gap: 3px;
+  margin-left: 4px;
 
   i {
     width: 10px;
     height: 10px;
-    border: 1.5px solid var(--accent);
     border-radius: 2px;
+    border: 1.5px solid var(--text-2);
   }
 
   .full {
-    background: var(--accent);
+    background: var(--text);
+    border-color: var(--text);
   }
 
+  // Already on the piece before this order.
   .old {
-    border-color: var(--fg-dim);
-    background: var(--fg-dim);
+    background: var(--text-2);
+    border-color: var(--text-2);
   }
 }
 
+// The name beside its remove button, the warren and its favour each a full row beneath, so
+// the warren's name is never cut off.
 .effect {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) 36px;
-  gap: 6px 8px;
+  grid-template-columns: 22px minmax(0, 1fr) 32px;
+  gap: 8px;
   align-items: start;
-  padding: 8px 0;
+  margin-bottom: 14px;
 
-  // On a phone the ordinal gives its column to the warren, which then has the whole row.
-  @media (max-width: 699px) {
-    grid-template-columns: minmax(0, 1fr) 36px;
+  .ord {
+    font-size: 14px;
+    color: var(--text-2);
+    text-align: right;
+    padding-top: 9px;
+    font-variant-numeric: tabular-nums;
+  }
 
-    .ord {
-      display: none;
-    }
+  .icon-btn {
+    margin-top: 3px;
+  }
+
+  .e-warren,
+  .favour {
+    grid-column: 2 / 4;
   }
 }
 
-.ord {
-  font-size: 15px;
-  color: var(--fg-dim);
-  text-align: right;
-  padding-top: 9px;
-}
-
-// The name and the warren each get a full row, so the warren's value is never cut off:
-// the name beside the remove button, the warren and its favour under both.
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-  grid-column: 2 / 4;
-  grid-row: 1;
-  gap: 6px 0;
-  min-width: 0;
-
-  input {
-    grid-column: 1;
-  }
-
-  select,
-  .tag {
-    grid-column: 1 / 3;
-  }
-
-  @media (max-width: 699px) {
-    grid-column: 1 / 3;
-  }
-}
-
-.effect .icon-btn {
-  grid-column: 3;
-  grid-row: 1;
-
-  @media (max-width: 699px) {
-    grid-column: 2;
-  }
-}
-
-.tag {
+.favour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
+  color: var(--text);
 
-  &.fav {
-    color: var(--ok);
+  .icon {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.25;
   }
 
   &.unfav {
-    color: var(--warn);
-  }
-}
-
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  color: var(--fg-dim);
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--line-strong);
-    color: var(--bad);
+    color: var(--k-active);
   }
 }
 
 .add-row {
   display: flex;
   align-items: center;
-  gap: 12px;
   flex-wrap: wrap;
-  margin-top: 6px;
+  gap: 12px;
+  margin-left: 30px;
 
-  .help {
+  .btn {
+    height: 36px;
+    font-size: 14px;
+    border-style: dashed;
+  }
+
+  // Disabled says so with readable text, not by fading to illegibility.
+  .btn:disabled {
+    color: var(--text-2);
+    background: none;
+    cursor: not-allowed;
+  }
+}
+
+.who {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.assist-lab {
+  margin: 14px 0 8px;
+}
+
+.switchline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
     margin: 0;
   }
 }
 
-.btn {
-  font: inherit;
-  font-size: 16px;
-  padding: 8px 14px;
-  border-radius: 5px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-2);
-  color: var(--fg);
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    border-color: var(--accent);
-  }
-
-  // Disabled says so with a dashed edge and readable text, not by fading to illegibility.
-  &:disabled {
-    color: var(--fg-dim);
-    border-style: dashed;
-    background: none;
-    cursor: not-allowed;
-  }
-
-  &.brass {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-    font-weight: 700;
-    white-space: nowrap;
-  }
+.study-on {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .small-print {
-  font-size: 14px;
-  color: var(--fg-dim);
   margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-2);
   line-height: 1.55;
 
-  p {
-    margin: 0 0 8px;
+  .link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 14px;
+    text-align: left;
   }
-}
-
-.linkish {
-  font: inherit;
-  background: none;
-  border: 0;
-  padding: 4px 0;
-  color: var(--accent-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-  text-align: left;
 }
 
 .open-list {
-  margin: 6px 0 0;
-  padding-left: 20px;
+  margin: 10px 0 0;
+  padding-left: 18px;
 
-  li {
-    margin: 4px 0;
+  li + li {
+    margin-top: 4px;
   }
 }
 
-// ---- the result ----
+// ---- the ticket: the commission as output ----
 .result {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   min-width: 0;
 }
 
 .ticket {
+  padding: 18px 20px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px 28px;
-  align-items: start;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 16px 22px 18px;
+  gap: 14px 24px;
 
   @media (max-width: 699px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-// The sentence as it will be posted: the player's words, so the serif, at reading size.
 .says {
-  font-family: var(--font-display);
-  font-size: 21px;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 78ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  max-width: 64ch;
   text-wrap: pretty;
-
-  @media (max-width: 699px) {
-    font-size: 18px;
-  }
 }
 
 .side {
-  display: grid;
-  gap: 10px;
-  justify-items: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
 
   @media (max-width: 699px) {
-    justify-items: start;
+    align-items: flex-start;
   }
 }
 
-.actions {
-  margin: 0;
-  font-size: 16px;
-  color: var(--fg-dim);
+.actions-line {
   display: flex;
-  gap: 10px;
   align-items: center;
   flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-2);
 
   strong {
-    color: var(--fg);
-    font-weight: 500;
+    color: var(--text);
+    font-weight: 600;
   }
 
   .over {
-    color: var(--bad);
+    color: var(--danger);
   }
 }
 
@@ -611,81 +496,91 @@ select {
   gap: 4px;
 
   i {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     border-radius: 3px;
-    border: 1.5px solid var(--line-strong);
+    border: 1.5px solid var(--text-2);
   }
 
   .used {
-    background: var(--fg);
-    border-color: var(--fg);
+    background: var(--text);
+    border-color: var(--text);
   }
 
   .over {
-    background: var(--bad);
-    border-color: var(--bad);
+    background: var(--danger);
+    border-color: var(--danger);
   }
 }
 
-// The DCs on one line, for when the third receipt has wrapped below the fold.
+// The DCs on one line, for when the third receipt is below the fold.
 .glance {
-  display: none;
-  gap: 14px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-
-  @media (min-width: 700px) and (max-width: 1500px) {
-    display: flex;
-  }
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
 
   button {
-    font: inherit;
-    font-size: 15px;
-    background: none;
-    border: 0;
-    padding: 2px 0;
-    color: var(--fg-dim);
-    cursor: pointer;
+    background: var(--bg-elev);
+    padding: 10px 14px;
     display: flex;
-    gap: 6px;
     align-items: baseline;
+    gap: 10px;
+    text-align: left;
+
+    &:hover {
+      background: var(--bg-hover);
+    }
   }
 
-  strong {
-    font-family: var(--font-display);
-    font-size: 24px;
-    color: var(--fg);
+  .n {
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  b {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .p {
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
   }
 }
 
 .warn {
-  margin: 14px 0 0;
-  padding: 10px 14px;
-  border-left: 4px solid var(--bad);
-  background: color-mix(in srgb, var(--bad) 12%, var(--surface));
-  border-radius: 4px;
-  font-size: 16px;
-}
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  color: var(--text);
+  font-size: 14px;
 
-.receipts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-  gap: 18px;
-  margin-top: 18px;
-
-  @media (max-width: 1100px) {
-    grid-template-columns: minmax(0, 1fr);
+  .icon {
+    color: var(--danger);
+    margin-top: 2px;
   }
 }
 
+// ---- a receipt per roll ----
 .receipt {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 16px 20px 18px;
+  padding: 18px 20px 20px;
+  scroll-margin-top: 16px;
   min-width: 0;
-  scroll-margin-top: 12px;
 
   &:focus {
     outline: none;
@@ -699,267 +594,296 @@ select {
 
 .r-head {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
   align-items: baseline;
-  flex-wrap: wrap;
-  font-size: 15px;
-  color: var(--fg-dim);
-}
+  gap: 12px;
 
-.kind {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 20px;
-  color: var(--fg);
-  margin: 0;
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  span {
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
 }
 
 .r-who {
-  font-size: 15px;
-  color: var(--fg-dim);
-  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.r-main {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 16px;
+  align-items: start;
+
+  @media (max-width: 1439px) {
+    grid-template-columns: 156px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 699px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 // The answer: the largest thing on the page.
 .dc {
   display: flex;
-  align-items: baseline;
-  gap: 6px 14px;
-  flex-wrap: wrap;
-  margin: 10px 0 2px;
-}
+  flex-direction: column;
+  gap: 6px;
 
-.big {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 76px;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
-  font-variant-numeric: lining-nums tabular-nums;
+  .big {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
 
-  small {
-    font-size: 26px;
-    font-weight: 400;
-    color: var(--fg-dim);
-    margin-right: 6px;
-    letter-spacing: 0;
+    small {
+      font-family: var(--font);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    b {
+      font-size: 64px;
+      line-height: 0.95;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+
+      @media (max-width: 1439px) {
+        font-size: 56px;
+      }
+    }
+
+    // Moved with the last edit: the number fades back in, once.
+    &.changed b {
+      animation: moved 700ms ease-out;
+    }
   }
 
-  @media (max-width: 699px) {
-    font-size: 60px;
+  // Percentages in Inter: the monospace % sign is muddy at this size.
+  .odds {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }
 
-  // Moved with the last edit: the number warms to brass and settles.
-  &.changed {
-    animation: moved 900ms ease-out;
+  .needs {
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.45;
   }
 }
 
 @keyframes moved {
   from {
-    color: var(--accent-ink);
-  }
-}
-
-.odds {
-  margin: 0;
-  font-size: 17px;
-  color: var(--fg-dim);
-  line-height: 1.35;
-
-  strong {
-    display: block;
-    font-size: 30px;
-    color: var(--fg);
-    font-weight: 500;
+    opacity: 0.25;
   }
 }
 
 // The d20, face by face, coloured by the band each face lands in.
 .die {
-  margin: 12px 0 4px;
-}
+  .faces,
+  .scale {
+    display: grid;
+    gap: 2px;
+  }
 
-.faces,
-.scale {
-  display: grid;
-  gap: 2px;
-}
+  .faces i {
+    height: 22px;
+    border-radius: 3px;
+  }
 
-.faces i {
-  height: 22px;
-  border-radius: 2px;
-}
+  .scale {
+    margin-top: 4px;
 
-.scale {
-  margin-top: 3px;
-  font-size: 14px;
-  color: var(--fg-faint);
-  text-align: center;
-  font-variant-numeric: lining-nums tabular-nums;
-
-  span {
-    overflow: visible;
-    white-space: nowrap;
+    span {
+      font-size: 14px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+      overflow: visible;
+      white-space: nowrap;
+    }
   }
 }
 
-// Band tones, shared by the die, the band swatches.
-.top {
-  background: var(--ok);
+.tone-top {
+  background: var(--band-top);
 }
-
-.part {
-  background: var(--accent);
+.tone-part {
+  background: var(--band-part);
 }
-
-.part-low {
-  background: color-mix(in srgb, var(--accent) 55%, var(--surface-2));
+.tone-part-low {
+  background: var(--band-part-low);
 }
-
-.hold {
-  background: color-mix(in srgb, var(--fg-faint) 55%, var(--surface-2));
+.tone-hold {
+  background: var(--band-hold);
 }
-
-.fail {
-  background: var(--bad);
+.tone-fail {
+  background: var(--band-fail);
 }
 
 .bands {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   padding: 0;
-  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 
   li {
     display: grid;
-    grid-template-columns: 14px 5.2ch minmax(0, 1fr) 4.6ch;
-    gap: 8px;
+    grid-template-columns: 12px 52px minmax(0, 1fr) 48px;
+    gap: 10px;
     align-items: center;
-    padding: 3px 0;
-    color: var(--fg-dim);
-    background: none;
+    font-size: 15px;
+    min-height: 28px;
+    color: var(--text-2);
 
-    &.top .o {
-      color: var(--fg);
-      font-weight: 500;
+    i {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
     }
 
-    &.floor .d,
+    .d {
+      font-family: var(--mono);
+      font-size: 14px;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .p {
+      text-align: right;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.top {
+      color: var(--text);
+      font-weight: 600;
+    }
+
     &.floor .o {
-      color: var(--bad);
+      color: var(--danger);
     }
-  }
-
-  i {
-    width: 12px;
-    height: 12px;
-    border-radius: 2px;
-  }
-
-  .d {
-    text-align: right;
-    color: var(--fg);
-    font-weight: 500;
-  }
-
-  .p {
-    text-align: right;
-    color: var(--fg);
   }
 }
 
 .adv {
+  margin-top: 10px;
   font-size: 14px;
-  color: var(--fg-dim);
-  margin: 6px 0 0;
+  color: var(--text-2);
+  line-height: 1.5;
 }
 
 // The sum: reason, dotted leader, the power if there is one, the number.
 .sum {
   margin-top: 16px;
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 
   h4 {
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--fg-dim);
-    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 6px;
   }
 }
 
 .line {
   display: grid;
-  grid-template-columns: minmax(0, auto) minmax(10px, 1fr) auto 3.2ch;
-  gap: 0 8px;
+  grid-template-columns: auto minmax(16px, 1fr) auto 44px;
+  gap: 10px;
   align-items: baseline;
-  margin: 0;
+  font-size: 15px;
+  min-height: 30px;
   padding: 3px 0;
-  font-size: 16px;
 
   .l {
-    color: var(--fg);
     min-width: 0;
   }
 
   .lead {
-    border-bottom: 1px dotted var(--line-strong);
-    position: relative;
-    top: -0.3em;
+    border-bottom: 1px dotted var(--border-strong);
+    transform: translateY(-4px);
   }
 
   .f {
-    color: var(--fg-dim);
-    font-size: 15px;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text-2);
+    white-space: nowrap;
   }
 
   .v {
+    font-family: var(--mono);
+    font-size: 15px;
     text-align: right;
-    color: var(--fg);
-    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 
   &.sub .l {
-    padding-left: 16px;
+    padding-left: 18px;
+    color: var(--text-2);
   }
 
   // A favour: struck at what it would have cost, nothing beside it, and who to thank.
-  &.waived {
-    .l {
-      color: var(--fg-dim);
-    }
+  &.waived .l {
+    color: var(--text-2);
+  }
 
-    strong {
-      font-weight: 500;
-      color: var(--ok);
-    }
+  &.waived .l b,
+  &.sub .l b {
+    color: var(--text);
+    font-weight: 600;
+  }
 
-    s {
-      color: var(--fg-dim);
-    }
+  .fav-ic {
+    display: inline-block;
+    vertical-align: -2px;
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    color: var(--text);
+    stroke-width: 2.25;
+  }
 
-    .v {
-      color: var(--ok);
-    }
+  s {
+    color: var(--text-2);
+    text-decoration-thickness: 1.5px;
   }
 
   &.total {
-    border-top: 1.5px solid var(--fg-dim);
     margin-top: 6px;
-    padding-top: 6px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 18px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-strong);
+    font-weight: 600;
+    font-size: 16px;
+
+    .v {
+      font-size: 17px;
+      font-weight: 500;
+    }
   }
 }
 
 .note {
-  font-size: 15px;
-  color: var(--warn);
-  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--k-active);
+  margin-top: 10px;
 }
 
 // ---- the phone's dock: the DCs in view while the order is edited ----
@@ -968,93 +892,73 @@ select {
 
   @media (max-width: 699px) {
     display: flex;
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
+    flex: none;
     gap: 10px;
     justify-content: space-between;
     align-items: center;
     padding: 10px 16px;
-    background: var(--surface);
-    border-top: 1px solid var(--line-strong);
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border-strong);
   }
 
   button {
-    font: inherit;
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--fg);
-    cursor: pointer;
     display: flex;
     gap: 6px;
     align-items: baseline;
   }
 
-  strong {
-    font-family: var(--font-display);
-    font-size: 22px;
+  span {
+    color: var(--text-2);
+    font-size: 14px;
   }
 
-  span {
-    color: var(--fg-dim);
-    font-size: 14px;
+  strong {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 20px;
   }
 }
 
 // ---- states ----
 .plate {
-  margin-top: 24px;
-  padding: 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  padding: 36px 24px;
+  text-align: center;
+  border-radius: var(--radius-lg);
 
   &.error {
-    border-left: 3px solid var(--bad);
-  }
+    background: var(--danger-bg);
+    border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
 
-  strong {
-    font-family: var(--font-display);
-    font-size: 20px;
+    b {
+      display: block;
+      color: var(--danger);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
   }
 
   p {
-    margin: 6px 0 0;
-    color: var(--fg-dim);
+    color: var(--text-2);
+    font-size: 14px;
+    max-width: 560px;
+    margin: 0 auto;
   }
 }
 
-.skel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.skel-line {
+.skel i {
   display: block;
-  height: 12px;
-  border-radius: 2px;
-  background: var(--line-soft);
+  height: 14px;
+  border-radius: 5px;
+  background: var(--bg-active);
+  margin: 10px auto;
 
   &.w90 {
     width: 90%;
   }
-
   &.w70 {
     width: 70%;
   }
-
   &.w40 {
     width: 40%;
   }
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }

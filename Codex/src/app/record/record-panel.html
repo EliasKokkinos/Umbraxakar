@@ -1,0 +1,152 @@
+<div class="drawer-head">
+  <span class="crumb">
+    Roster
+    @if (record()) {
+      › {{ tier().full }}
+    }
+  </span>
+  <span class="spacer"></span>
+  <span class="kbd" aria-hidden="true">Esc</span>
+  <a class="icon-btn" routerLink="/" title="Close (Esc)" aria-label="Close the record">
+    <svg codexIcon="close" class="icon"></svg>
+  </a>
+</div>
+
+<div class="drawer-body" #body>
+  @if (store.loading()) {
+    <p class="sr-only" role="status">Reading the roster…</p>
+    <div class="skel" aria-hidden="true">
+      <i class="p"></i>
+      <div class="lines"><i class="w60"></i><i class="w40"></i><i class="w90"></i><i class="w80"></i></div>
+    </div>
+  } @else if (record(); as npc) {
+    <div class="d-top">
+      @if (pictures().length) {
+        <button type="button" class="d-pic" (click)="open(shown())" [attr.aria-label]="'Enlarge the picture of ' + npc.name">
+          <img [src]="pictures()[shown()].full" alt="" decoding="async" />
+          <span class="zoom" aria-hidden="true"><svg codexIcon="zoom" class="icon sm"></svg></span>
+        </button>
+      } @else {
+        <div class="d-pic mono" aria-hidden="true">{{ card()?.monogram }}</div>
+      }
+      <div class="d-id">
+        <h2 class="d-name" tabindex="-1" #heading>{{ npc.name }}</h2>
+        @if (npc.epithet) {
+          <p class="d-epi">{{ npc.epithet }}</p>
+        }
+        <dl class="d-facts">
+          <dt>Tier</dt>
+          <dd><span class="tier-mark" [style.--tc]="tier().colour">{{ tier().full }}</span></dd>
+          <dt>Appears</dt>
+          <dd class="num">{{ arcs() || '—' }}</dd>
+        </dl>
+        @if (!npc.met) {
+          <div class="d-flags"><span class="unmet">Named only — not yet met</span></div>
+        }
+      </div>
+    </div>
+
+    @if (pictures().length > 1) {
+      <div class="strip">
+        <span class="lab">{{ pictures().length }} pictures</span>
+        @for (picture of pictures(); track picture.full; let i = $index) {
+          <button
+            type="button"
+            [class.on]="i === shown()"
+            [attr.aria-pressed]="i === shown()"
+            (click)="shown.set(i)"
+            [attr.aria-label]="'Picture ' + (i + 1) + ' of ' + npc.name"
+          >
+            <img [src]="picture.thumb" alt="" loading="lazy" decoding="async" />
+          </button>
+        }
+      </div>
+    }
+
+    @if (card(); as c) {
+      @if (npc.status) {
+        <h3 class="sec-label">Standing</h3>
+        <p class="stat d-status" [class]="'stat d-status s-' + c.tone">
+          <i aria-hidden="true"></i><span [innerHTML]="c.statusHtml"></span>
+        </p>
+      }
+    }
+
+    @if (details().length) {
+      <h3 class="sec-label">Details</h3>
+      <dl class="details">
+        @for (item of details(); track item.label) {
+          <dt>{{ item.label }}</dt>
+          <dd>{{ item.value }}</dd>
+        }
+      </dl>
+    }
+
+    <h3 class="sec-label">Dossier</h3>
+    <div class="prose">
+      @for (block of blocks(); track $index) {
+        @if (block.dmOnly) {
+          <div class="dmnote">
+            <span class="lab"><svg codexIcon="lock" class="icon sm"></svg>Dungeon Master only</span>
+            @if (block.lead) {
+              <h4>{{ block.lead }}</h4>
+            }
+            <p [innerHTML]="block.html"></p>
+          </div>
+        } @else {
+          @if (block.lead) {
+            <h4>{{ block.lead }}</h4>
+          }
+          <p [innerHTML]="block.html"></p>
+        }
+      } @empty {
+        <p class="thin">The dossier records no prose for this entry, only the facts above.</p>
+      }
+    </div>
+
+    @if (withheld() > 0) {
+      <aside class="withheld-box">
+        <span class="hatch" aria-hidden="true"></span>
+        <div>
+          <p>
+            <strong class="num">{{ withheld() }}</strong>
+            passage{{ withheld() === 1 ? '' : 's' }} withheld from this view.
+          </p>
+          <p class="why">Notes written for the Dungeon Master are not published to the party.</p>
+        </div>
+      </aside>
+    }
+
+    <p class="source">
+      Source of record: <span class="mono">NPC/npc-detailed.md</span> › {{ tier().full }} › {{ npc.name }}
+    </p>
+  } @else {
+    <div class="empty">
+      <h2 class="d-missing" tabindex="-1" #heading>No such entry</h2>
+      <p>Nobody by that name is in this build of the Codex.</p>
+      <p class="hint">
+        A record the party has not met is not published to the player build, so a link that works for the
+        Dungeon Master can fail here.
+      </p>
+      <a class="btn" routerLink="/">Back to the roster</a>
+    </div>
+  }
+</div>
+
+@if (openPicture(); as picture) {
+  <div class="lightbox" role="dialog" aria-modal="true" [attr.aria-label]="'Picture of ' + record()?.name" (click)="closePicture()">
+    <img [src]="picture.full" [alt]="record()?.name ?? ''" (click)="$event.stopPropagation()" />
+    <button type="button" class="icon-btn lb-close" (click)="closePicture()" aria-label="Close the picture">
+      <svg codexIcon="close" class="icon"></svg>
+    </button>
+    @if (pictures().length > 1) {
+      <button type="button" class="icon-btn prev" (click)="step(-1); $event.stopPropagation()" aria-label="Previous picture">
+        <svg codexIcon="left" class="icon"></svg>
+      </button>
+      <button type="button" class="icon-btn next" (click)="step(1); $event.stopPropagation()" aria-label="Next picture">
+        <svg codexIcon="right" class="icon"></svg>
+      </button>
+      <p class="count num" aria-hidden="true">{{ (lightbox() ?? 0) + 1 }} / {{ pictures().length }}</p>
+    }
+  </div>
+}
