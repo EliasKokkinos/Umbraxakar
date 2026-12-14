@@ -121,3 +121,58 @@ export function applyEffects(state: GameState, effects: Effect[], rules: Rules, 
   }
   return ok({ state: s, notes });
 }
+
+// ---------------------------------------------------------------- in plain words, for the DM
+
+const gp = (n: number) => `${Math.abs(n).toLocaleString('en-GB')} gp`;
+const minus = (n: number) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
+const turnsWord = (n: number) => `${n} turn${n === 1 ? '' : 's'}`;
+
+/** What an effect will do, named as the DM knows things. */
+export function describeEffect(effect: Effect, state: GameState, rules: Rules): string {
+  const nameOf = (id: string) => resourceById(state, id)?.name ?? id;
+  switch (effect.kind) {
+    case 'gold':
+      return effect.amount >= 0 ? `${gp(effect.amount)} into the coffers` : `${gp(effect.amount)} out of the coffers`;
+    case 'ledgerLine': {
+      const l = effect.line;
+      const range = l.low !== undefined || l.high !== undefined ? ` (${(l.low ?? l.amount).toLocaleString('en-GB')} to ${(l.high ?? l.amount).toLocaleString('en-GB')})` : '';
+      const span = l.turnsLeft === null ? 'for good' : `for ${turnsWord(l.turnsLeft)}`;
+      return `On the books: ${l.name}, ${l.kind === 'income' ? '+' : '−'}${l.amount.toLocaleString('en-GB')} a turn${range}, ${span}${l.private ? ', kept from the table' : ''}`;
+    }
+    case 'morale': {
+      const t = effect.target;
+      const who = 'resourceId' in t ? nameOf(t.resourceId) : 'tag' in t ? `everyone tagged ${t.tag}` : `the ${t.faction}`;
+      return `Morale ${minus(effect.delta)} for ${who}`;
+    }
+    case 'unlock':
+      return `${nameOf(effect.resourceId)} joins the Company`;
+    case 'lock':
+      return `${nameOf(effect.resourceId)} leaves play: ${effect.reason}`;
+    case 'portals': {
+      const region = effect.regionId ? (rules.map.map.regions.find((r) => r.id === effect.regionId)?.name ?? effect.regionId) : null;
+      const changes = [
+        effect.close && 'closed',
+        effect.impact && `Impact ${minus(effect.impact)}`,
+        effect.difficulty && `Difficulty ${minus(effect.difficulty)}`,
+      ].filter(Boolean);
+      return `Every open portal${region ? ` in ${region}` : ''}: ${changes.join(', ')}`;
+    }
+    case 'temple': {
+      const t = state.events.temples.find((x) => x.id === effect.templeId);
+      const parts = [effect.discover && 'found', effect.difficulty && `activation ${minus(effect.difficulty)}`].filter(Boolean);
+      return `${t?.name ?? effect.templeId}: ${parts.join(', ') || 'unchanged'}`;
+    }
+    case 'civilians':
+      return effect.amount >= 0 ? `${effect.amount.toLocaleString('en-GB')} civilians lost` : `${Math.abs(effect.amount).toLocaleString('en-GB')} fewer counted among the lost`;
+    case 'followUp': {
+      const m = rules.council.matters.find((x) => x.id === effect.matterId);
+      const when = effect.inTurns === 0 ? 'at once' : (effect.inTurns ?? 1) === 1 ? 'next turn' : `in ${turnsWord(effect.inTurns!)}`;
+      return `Brings ${m?.title ?? effect.matterId}, ${when}`;
+    }
+    case 'facility': {
+      const f = rules.castle.facilities.find((x) => x.id === effect.facilityId);
+      return `${f?.name ?? effect.facilityId}: ${effect.key} ${minus(effect.delta)} for ${turnsWord(effect.turns)}`;
+    }
+  }
+}

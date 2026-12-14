@@ -1,0 +1,210 @@
+<header class="head">
+  <h2>The Round Table</h2>
+  <span class="muted">Turn {{ turn() }}: {{ seated() }} of {{ perTurn }} matter{{ perTurn === 1 ? '' : 's' }} at the table</span>
+  @if (timerMinutes) {
+    <div class="timer" [class.out]="remaining() === 0" role="timer" aria-label="Time at the table">
+      <span class="clock num">{{ clock() }}</span>
+      <button type="button" (click)="toggleTimer()">{{ running() ? 'Pause' : remaining() === 0 ? 'Again' : 'Start' }}</button>
+      <button type="button" class="quiet" (click)="resetTimer()">Reset</button>
+    </div>
+  }
+</header>
+
+<aside class="lists" aria-label="Matters">
+  <section class="panel" aria-label="At the table">
+    <h3>At the table</h3>
+    @for (d of docket(); track d.matter.id) {
+      <button type="button" class="item" [class.on]="selected()?.matter?.id === d.matter.id" [class.aside]="d.aside" (click)="select(d.matter.id)">
+        <strong>{{ d.matter.title }}</strong>
+        <span class="meta">{{ d.aside ? 'Set aside this turn' : deadlineText(d.entry) }} · {{ d.matter.from }}</span>
+      </button>
+    } @empty {
+      <p class="muted">No matter at the table. Bring one from the deck, or go on to the field.</p>
+    }
+  </section>
+
+  <section class="panel" aria-label="Ready to bring">
+    <h3>Ready to bring</h3>
+    @for (r of ready(); track r.matter.id) {
+      <div class="item-row">
+        <button type="button" class="item" [class.on]="selected()?.matter?.id === r.matter.id" (click)="select(r.matter.id)">
+          <strong>{{ r.matter.title }}</strong>
+          <span class="meta">{{ r.why }}</span>
+        </button>
+        <button type="button" [disabled]="!!refusalToBring(r.matter)" [title]="refusalToBring(r.matter) ?? 'Bring it to the table this turn'" (click)="bring(r.matter)">
+          Bring
+        </button>
+      </div>
+    } @empty {
+      <p class="muted">Nothing in the deck is ready.</p>
+    }
+  </section>
+
+  <section class="panel" aria-label="Underway">
+    <h3>Underway</h3>
+    @for (w of underway(); track w.u.matterId) {
+      <div class="underway">
+        <strong>{{ w.u.title }}</strong>
+        <span class="meta">{{ w.matter }}</span>
+        <span class="meta">
+          {{ w.returns }}
+          @if (w.chance !== null) {
+            · <span class="num">{{ pct(w.chance) }}</span> to succeed
+          }
+          @if (w.names.length) {
+            · {{ w.names.join(', ') }} away
+          }
+        </span>
+        <button type="button" class="quiet danger" (click)="recall(w.u.matterId, w.u.title)">Call back</button>
+      </div>
+    } @empty {
+      <p class="muted">No course is out.</p>
+    }
+  </section>
+
+  @if (results().length) {
+    <section class="panel" aria-label="Settled">
+      <h3>Settled</h3>
+      @for (r of results(); track $index) {
+        <div class="result" [class.lapsed]="r.how === 'lapsed'" [class.failed]="r.roll && !r.roll.success">
+          <span class="meta">Turn {{ r.turn }} · {{ matterTitle(r.matterId) }}</span>
+          <strong>{{ resultLine(r) }}</strong>
+          <span>{{ r.text }}</span>
+          @if (r.applied.length) {
+            <span class="meta">{{ r.applied.join(' · ') }}</span>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @if (rest().length) {
+    <details class="panel deck">
+      <summary>The rest of the deck <span class="num muted">{{ rest().length }}</span></summary>
+      @for (r of rest(); track r.matter.id) {
+        <button type="button" class="item" [class.on]="selected()?.matter?.id === r.matter.id" (click)="select(r.matter.id)">
+          <strong>{{ r.matter.title }}</strong>
+          <span class="meta">{{ r.why }}</span>
+        </button>
+      }
+    </details>
+  }
+</aside>
+
+<main class="matter panel" aria-label="The matter">
+  @if (selected(); as sel) {
+    @let m = sel.matter;
+    <header class="matter-head">
+      <div>
+        <h2>{{ m.title }}</h2>
+        <span class="muted">Brought by {{ m.from }}</span>
+      </div>
+      <div class="actions">
+        @if (sel.entry) {
+          <button type="button" (click)="aside(m, !sel.aside)">{{ sel.aside ? 'Take it up again' : 'Set aside this turn' }}</button>
+          <button type="button" class="quiet" (click)="withdraw(m)">Back to the deck</button>
+        } @else {
+          <button type="button" class="primary" [disabled]="!!refusalToBring(m)" [title]="refusalToBring(m) ?? ''" (click)="bring(m)">Bring to the table</button>
+        }
+      </div>
+    </header>
+
+    @if (!sel.entry && refusalToBring(m); as why) {
+      <p class="muted">{{ why }}</p>
+    }
+    <p class="text">{{ m.text }}</p>
+    @if (m.dmNotes) {
+      <p class="dm-notes"><span class="tag">Your notes</span> {{ m.dmNotes }}</p>
+    }
+
+    <div class="lapse">
+      <span class="tag">If it lapses</span>
+      <span class="muted">{{ lapseTurn(sel.entry, m) }}</span>
+      <p>{{ m.lapse.text || 'Nothing is said.' }}</p>
+      @for (e of effects(m.lapse.effects); track $index) {
+        <p class="effect">{{ e }}</p>
+      }
+    </div>
+
+    <div class="courses">
+      @for (v of sel.courses; track v.course.id) {
+        <article class="course">
+          <header>
+            <span class="voice">{{ v.voice }}@if (v.speaker) {<span class="muted">, {{ v.speaker }}</span>}</span>
+            <h3>{{ v.course.title }}</h3>
+          </header>
+          <p class="pitch">{{ v.course.pitch }}</p>
+          <dl>
+            <dt>Costs</dt>
+            <dd class="num">{{ v.gold ? fmt(v.gold) + ' gp' : 'No gold' }}</dd>
+            @for (x of v.sends; track x.slot) {
+              <dt>Sends</dt>
+              <dd>
+                <select [attr.aria-label]="'Who goes, ' + (x.slot + 1)" (change)="send(v.course.id, x.slot, $any($event.target).value)">
+                  <option [value]="x.id" selected>{{ x.name }}</option>
+                  @for (r of free(); track r.id) {
+                    @if (r.id !== x.id) {
+                      <option [value]="r.id">{{ r.name }}</option>
+                    }
+                  }
+                </select>
+                @if (x.refusal) {
+                  <span class="warn">{{ x.refusal }}</span>
+                }
+              </dd>
+            }
+            <dt>Returns</dt>
+            <dd>{{ v.returns }}</dd>
+            <dt>They expect</dt>
+            <dd>{{ v.course.expect }}</dd>
+          </dl>
+
+          <div class="truth">
+            @if (v.roll; as r) {
+              <p class="roll">
+                d20{{ r.bonus > 0 ? ' + ' + r.bonus : r.bonus < 0 ? ' − ' + -r.bonus : '' }} against DC {{ r.dc }}:
+                <strong class="num">{{ pct(r.chance) }}</strong>
+              </p>
+            }
+            @for (o of v.outcomes; track o.label) {
+              <div class="outcome">
+                <span class="tag">{{ o.label }}</span>
+                <p>{{ o.text }}</p>
+                @for (e of o.effects; track $index) {
+                  <p class="effect">{{ e }}</p>
+                }
+              </div>
+            }
+          </div>
+
+          @if (sel.entry) {
+            <div class="settle">
+              <button type="button" class="primary" [disabled]="!!v.refusal" (click)="settle(m, v)">Settle on this course</button>
+              @if (v.refusal) {
+                <span class="warn">{{ v.refusal }}</span>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+
+    @if (sel.entry && !sel.aside) {
+      <details class="own">
+        <summary>Settle on a course of your own</summary>
+        <form #ownForm (submit)="$event.preventDefault(); settleOwn(m, ownForm)">
+          <label>The course <input name="title" type="text" required placeholder="What the table chose" /></label>
+          <label>What the players hear when it returns <input name="text" type="text" placeholder="Optional" /></label>
+          <label>Returns in <input class="num" name="turns" type="number" min="0" step="1" value="0" /> turns</label>
+          <p class="muted">It costs nothing and changes nothing by itself: make its effects your own edits.</p>
+          <button type="submit" class="primary">Settle on it</button>
+        </form>
+      </details>
+    }
+  } @else {
+    <div class="empty">
+      <h2>No matter in hand</h2>
+      <p class="muted">Bring a matter from the deck, or choose one to read it. When the table has spoken, settle on a course here.</p>
+    </div>
+  }
+</main>

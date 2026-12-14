@@ -1,4 +1,4 @@
-import { applyEffect, applyEffects } from './effects';
+import { applyEffect, applyEffects, describeEffect } from './effects';
 import { facilityValue } from './castle';
 import { GameState, newGame, resourceById } from './game-state';
 import { Effect } from './seed-types';
@@ -82,5 +82,21 @@ describe('effects', () => {
     expect(both.ok && both.state.notes).toEqual(['Gold +100', 'Civilians lost +1']);
     const bad = applyEffects(s, [{ kind: 'gold', amount: 100 }, { kind: 'ledgerLine', line: { kind: 'income', name: '', amount: 1, turnsLeft: null } }], R, ctx);
     expect(bad.ok).toBe(false);
+  });
+});
+
+describe('effects in plain words', () => {
+  const s = newGame(SEED, R, 3);
+  const say = (e: Effect) => describeEffect(e, s, R);
+
+  it('names what the DM knows', () => {
+    expect(say({ kind: 'gold', amount: -5000 })).toBe('5,000 gp out of the coffers');
+    expect(say({ kind: 'ledgerLine', line: { kind: 'contract', name: 'Moranth loan', amount: 2500, turnsLeft: 10 } })).toBe('On the books: Moranth loan, −2,500 a turn, for 10 turns');
+    expect(say({ kind: 'morale', target: { resourceId: 'korlat' }, delta: -1 })).toBe('Morale −1 for Korlat');
+    expect(say({ kind: 'morale', target: { faction: 'Malazan Empire' }, delta: 2 })).toBe('Morale +2 for the Malazan Empire');
+    expect(say({ kind: 'portals', regionId: 'lether', close: true })).toBe('Every open portal in Lether: closed');
+    expect(say({ kind: 'followUp', matterId: 'truth' })).toBe('Brings The truth of the envoy, next turn');
+    expect(say({ kind: 'facility', facilityId: 'healers-hall', key: 'healSlots', delta: 1, turns: 3 })).toBe("Healers' Hall: healSlots +1 for 3 turns");
+    expect(say({ kind: 'civilians', amount: 25 })).toBe('25 civilians lost');
   });
 });

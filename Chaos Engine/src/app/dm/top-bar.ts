@@ -11,7 +11,7 @@ import { dayOfTurn } from '../engine/views';
 import { fmt } from '../shared/format';
 import { TurnHistory } from './turn-history';
 
-export type DmPage = 'field' | 'treasury';
+export type DmPage = 'council' | 'field' | 'treasury';
 
 @Component({
   selector: 'ce-top-bar',

@@ -73,6 +73,16 @@
   grid-area: treasury;
 }
 
+:host.on-council {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'top' 'council';
+}
+
+.council {
+  grid-area: council;
+}
+
 .error {
   position: fixed;
   left: 50%;

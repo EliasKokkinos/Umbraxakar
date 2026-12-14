@@ -6,6 +6,7 @@
   </div>
 
   <nav class="pages" aria-label="Page">
+    <button type="button" [class.on]="page() === 'council'" [attr.aria-pressed]="page() === 'council'" (click)="pageChange.emit('council')">Round table</button>
     <button type="button" [class.on]="page() === 'field'" [attr.aria-pressed]="page() === 'field'" (click)="pageChange.emit('field')">The field</button>
     <button type="button" [class.on]="page() === 'treasury'" [attr.aria-pressed]="page() === 'treasury'" (click)="pageChange.emit('treasury')">Treasury</button>
   </nav>

@@ -48,6 +48,15 @@ export class Reckoning implements OnInit {
 
   protected readonly report = computed(() => lastTurnReport(this.store.state()!, this.store.rules));
 
+  /** What came of the Round Table's matters this turn, for the DM: rolls and what was applied. */
+  protected readonly matters = computed(() =>
+    (this.store.state()!.log.at(-1)?.matters ?? []).map((m) => {
+      const title = this.store.rules.council.matters.find((x) => x.id === m.matterId)?.title ?? m.matterId;
+      const how = m.how === 'lapsed' ? 'lapsed' : m.roll ? `${m.title}, ${m.roll.d20} + ${m.roll.bonus} against ${m.roll.dc}: ${m.roll.success ? 'success' : 'failure'}` : m.title;
+      return `${title}: ${how}. ${m.text}${m.applied.length ? ` (${m.applied.join('; ')})` : ''}`;
+    }),
+  );
+
   private name(id: string): string {
     return resourceById(this.store.state()!, id)?.name ?? id;
   }

@@ -109,6 +109,16 @@
         </ul>
       </dd>
     }
+    @if (matters().length) {
+      <dt>At the Round Table</dt>
+      <dd>
+        <ul class="plain-list">
+          @for (m of matters(); track $index) {
+            <li>{{ m }}</li>
+          }
+        </ul>
+      </dd>
+    }
     <dt>New portals</dt>
     <dd>{{ r.newPortals }} opened{{ r.unplaced ? ', ' + r.unplaced + ' found no room on the map' : '' }}</dd>
   </dl>

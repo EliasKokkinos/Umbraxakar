@@ -10,6 +10,8 @@
 
   @if (page() === 'treasury') {
     <ce-treasury-page class="treasury" />
+  } @else if (page() === 'council') {
+    <ce-round-table-page class="council" />
   } @else {
 
   <ce-resource-ledger class="ledger" [selectedId]="selectedResourceId()" (select)="selectResource($event)" (create)="selection.set({ kind: 'new' })" />
