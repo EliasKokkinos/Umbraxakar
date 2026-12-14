@@ -88,7 +88,12 @@ import { OverlayModel, OverlayView } from '../shared/overlay-view';
 import { CastPanel, SpotlightRequest } from './cast-panel';
 import { HandoutPanel } from './handout-panel';
 import { RunningOrder } from './running-order';
-import { Command, SHORTCUT_BAR, commandFor, isControlTarget, isTypingTarget } from './shortcuts';
+import { COMBAT_BAR, Command, SHORTCUT_BAR, commandFor, isControlTarget, isTypingTarget } from './shortcuts';
+import { FightStore } from '../data/fight-store';
+import { CreatureCard } from '../combat/creature-card';
+import { DicePanel } from '../combat/dice-panel';
+import { FightPanel } from '../combat/fight-panel';
+import { Roller } from '../combat/roller';
 
 /** What the TV is showing, as the control screen remembers it. */
 interface OnAir {
@@ -139,7 +144,7 @@ const NO_GRID: GridSpec = { ...DEFAULT_GRID, visible: false };
  */
 @Component({
   selector: 'app-control-screen',
-  imports: [MapStage, HoldCard, Icon, KeyPrompt, OverlayView, RunningOrder, HandoutPanel, CastPanel, RouterLink],
+  imports: [MapStage, HoldCard, Icon, KeyPrompt, OverlayView, RunningOrder, HandoutPanel, CastPanel, RouterLink, FightPanel, DicePanel, CreatureCard],
   templateUrl: './control-screen.html',
   styleUrl: './control-screen.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -151,6 +156,10 @@ export class ControlScreen implements OnDestroy {
   readonly store = inject(DataStore);
   readonly sessions = inject(SessionStore);
   readonly presets = inject(PresetStore);
+  readonly fights = inject(FightStore);
+  readonly roller = inject(Roller);
+  /** Combat mode: the turn order, the dice and the creature's card take the three columns. */
+  readonly combat = this.fights.combat;
 
   // ---- the prepared scene ----
   readonly source = signal<MapSource | null>(null);
@@ -186,7 +195,7 @@ export class ControlScreen implements OnDestroy {
 
   readonly limits = GRID_LIMITS;
   readonly turns = TURNS;
-  readonly shortcuts = SHORTCUT_BAR;
+  readonly shortcuts = computed(() => (this.combat() ? COMBAT_BAR : SHORTCUT_BAR));
   readonly noGrid = NO_GRID;
   readonly shapes: ReadonlyArray<{ value: GridShape; label: string }> = [
     { value: 'square', label: 'Square' },
@@ -348,6 +357,7 @@ export class ControlScreen implements OnDestroy {
 
   constructor() {
     this.theme.start();
+    this.roller.connect((message) => this.sync.post(message));
     effect(() => this.sync.post({ type: 'hold', mode: this.hold(), line: this.holdLine() }));
 
     // The prepared scene's turn and framing belong to the scene: keep it up to date.
@@ -825,6 +835,7 @@ export class ControlScreen implements OnDestroy {
       altKey: event.altKey,
       typing: !!target && isTypingTarget(tag, (target as HTMLInputElement).type ?? '', editable),
       onControl: !!target && isControlTarget(tag, editable),
+      combat: this.combat(),
     });
     if (!command || event.repeat) return;
     if (this.store.needsKey() && !this.keyDismissed() && command !== 'escape') return;
@@ -834,7 +845,8 @@ export class ControlScreen implements OnDestroy {
 
   private run(command: Command, target: HTMLElement | null): void {
     if (typeof command === 'object') {
-      void this.prepareScene(command.scene);
+      if ('action' in command) this.roller.actionAt(command.action);
+      else void this.prepareScene(command.scene);
       return;
     }
     switch (command) {
@@ -862,13 +874,34 @@ export class ControlScreen implements OnDestroy {
         this.tab.set('maps');
         queueMicrotask(() => this.search()?.nativeElement.focus());
         return;
+      case 'combat':
+        return this.toggleCombat();
+      case 'next-turn':
+        return this.fights.next();
+      case 'previous-turn':
+        return this.fights.previous();
+      case 'advantage':
+        this.fights.mode.update((m) => (m === 'advantage' ? 'normal' : 'advantage'));
+        return;
+      case 'disadvantage':
+        this.fights.mode.update((m) => (m === 'disadvantage' ? 'normal' : 'disadvantage'));
+        return;
+      case 'show-roll':
+        return this.roller.toTv();
       case 'escape':
-        if (this.pendingDrag()) this.cancelCalibration();
+        if (this.roller.onTv()) this.roller.clearTv();
+        else if (this.pendingDrag()) this.cancelCalibration();
         else if (this.calibrating()) this.calibrating.set(false);
         else if (this.overlay()) this.clearOverlay();
         else target?.blur?.();
         return;
     }
+  }
+
+  toggleCombat(): void {
+    this.calibrating.set(false);
+    this.pendingDrag.set(null);
+    this.combat.update((on) => !on);
   }
 
   async unlocked(): Promise<void> {

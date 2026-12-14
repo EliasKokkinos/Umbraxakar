@@ -11,7 +11,7 @@
 //
 //   GET  /api/health              open; says whether the server stores data
 //   GET  /api/auth                204 if the DM key is right, else 401
-//   GET  /api/data/:doc           sessions | presets | cast | handouts  (null if never written)
+//   GET  /api/data/:doc           sessions | presets | cast | handouts | bestiary  (null if never written)
 //   PUT  /api/data/:doc           replace the document (JSON, at most 5 MB)
 //   POST /api/media               an image body (png, jpeg, webp, gif, avif; at most 25 MB)
 //   GET  /api/media/:id           the image back
@@ -81,7 +81,7 @@ export function looksLikeAsset(urlPath) {
 // ---- the data API ----
 
 export const KEY_HEADER = 'x-chaos-maps-key';
-export const DOCS = new Set(['sessions', 'presets', 'cast', 'handouts']);
+export const DOCS = new Set(['sessions', 'presets', 'cast', 'handouts', 'bestiary']);
 export const LIMITS = { json: 5 * 1024 * 1024, image: 25 * 1024 * 1024 };
 
 /** A media id: the SHA-256 of the bytes plus the extension. The shape alone rules out traversal. */

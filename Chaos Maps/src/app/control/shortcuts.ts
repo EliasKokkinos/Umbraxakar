@@ -24,7 +24,14 @@ export type Command =
   | 'search'
   | 'next-scene'
   | 'previous-scene'
-  | { scene: number };
+  | 'combat'
+  | 'next-turn'
+  | 'previous-turn'
+  | 'advantage'
+  | 'disadvantage'
+  | 'show-roll'
+  | { scene: number }
+  | { action: number };
 
 export interface KeyPress {
   key: string;
@@ -36,6 +43,8 @@ export interface KeyPress {
   typing: boolean;
   /** Focus is on a control with its own Enter or arrow behaviour: a button, link, input. */
   onControl: boolean;
+  /** Combat mode is on: the number keys roll, and the scene keys that act on a hidden monitor rest. */
+  combat?: boolean;
 }
 
 /** Input types that take keystrokes as text. A slider or a colour well does not. */
@@ -59,6 +68,8 @@ export function commandFor(press: KeyPress): Command | null {
   if (press.key === 'Escape') return 'escape';
   if (press.typing || press.ctrlKey || press.metaKey || press.altKey) return null;
   if (press.key === 'Enter') return press.onControl ? null : 'send';
+  if (press.key.toLowerCase() === 'c') return 'combat';
+  if (press.combat) return combatCommand(press);
   if (press.key === 'ArrowRight') return press.onControl ? null : 'next-scene';
   if (press.key === 'ArrowLeft') return press.onControl ? null : 'previous-scene';
   if (/^[1-9]$/.test(press.key)) return { scene: Number(press.key) - 1 };
@@ -82,6 +93,30 @@ export function commandFor(press: KeyPress): Command | null {
   }
 }
 
+/**
+ * In combat the prepared monitor is out of sight, so turning, framing, the grid and the scene
+ * keys rest; send, hold and black still work. The number keys roll the open card's actions.
+ */
+function combatCommand(press: KeyPress): Command | null {
+  if (/^[1-9]$/.test(press.key)) return { action: Number(press.key) - 1 };
+  switch (press.key.toLowerCase()) {
+    case 'h':
+      return 'hold';
+    case 'b':
+      return 'black';
+    case 'n':
+      return press.shiftKey ? 'previous-turn' : 'next-turn';
+    case 'a':
+      return 'advantage';
+    case 'd':
+      return 'disadvantage';
+    case 't':
+      return 'show-roll';
+    default:
+      return null;
+  }
+}
+
 /** The bottom bar: every shortcut the screen answers to, in the order a DM reaches for them. */
 export const SHORTCUT_BAR: ReadonlyArray<{ keys: readonly string[]; label: string }> = [
   { keys: ['Enter'], label: 'send' },
@@ -96,4 +131,20 @@ export const SHORTCUT_BAR: ReadonlyArray<{ keys: readonly string[]; label: strin
   { keys: ['M'], label: 'measure' },
   { keys: ['Esc'], label: 'clear overlay' },
   { keys: ['/'], label: 'search' },
+  { keys: ['C'], label: 'combat' },
+];
+
+/** The bottom bar in combat. */
+export const COMBAT_BAR: ReadonlyArray<{ keys: readonly string[]; label: string }> = [
+  { keys: ['1', '9'], label: 'roll action' },
+  { keys: ['N'], label: 'next turn' },
+  { keys: ['Shift', 'N'], label: 'previous turn' },
+  { keys: ['A'], label: 'advantage' },
+  { keys: ['D'], label: 'disadvantage' },
+  { keys: ['T'], label: 'last roll to TV' },
+  { keys: ['Esc'], label: 'clear the TV' },
+  { keys: ['Enter'], label: 'send' },
+  { keys: ['B'], label: 'black' },
+  { keys: ['H'], label: 'hold' },
+  { keys: ['C'], label: 'back to scenes' },
 ];

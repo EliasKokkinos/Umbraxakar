@@ -105,9 +105,33 @@ the tick clears after every send. **Esc** clears a handout or a portrait from th
 grid (including this browser's own), the cast, the handouts and their images. *Restore an
 export* brings it back, and also copies in this browser's grids without overwriting any.
 
+**The bestiary.** On `/bestiary`, *From a stat block* takes a pasted stat block (the archive's
+markdown, a 2014 or a 2024 book) and shows what it read before you add it: AC, HP, the scores
+and saves, skills, initiative, and every action with its dice. What it could not read is listed.
+Everything is editable afterwards; *Try* rolls an action there to check its dice. Name the party
+there too, one name per line. *Export* writes a `.chaosbestiary.json` file.
+
+**Combat.** **C** turns the table into the fight: the turn order on the left, the dice in the
+middle, the open creature's card on the right. Add monsters from the bestiary, any number, as one
+group taking one turn or each on its own, before or during the fight, and *Add the party*. Roll
+initiative for the monsters and type the party's as the players call it; **N** starts the fight
+and passes the turn (**Shift N** goes back). A monster's turn opens its card, where every action,
+save and skill is a button and **1**–**9** roll the first nine actions. A group can roll for all
+its standing members at once. **A** and **D** give the next roll advantage or disadvantage; type
+a target's AC to see hits and misses. The free dice and the typed line (`2d6 + 3`, `4d6kh3`;
+Shift-click a die to add it to the line) cover everything else. The fight survives a reload.
+
+**Dice on the TV.** Every roll stays on the laptop until you send it: **T** or *This roll to the
+TV*, or the TV button on any line of the log, or *Every roll to the TV too*. The table sees the
+dice tumble and the totals, numbered, never named. Tick *Show who and what* to put the monster,
+the attack and the save's DC up for that one send. **Esc** takes the dice away; they leave by
+themselves after a few seconds. The numbers are rolled with the browser's cryptographic random
+numbers before the throw; the 3D dice only show them.
+
 **Keyboard.** Enter send · B black · H hold · ← → scenes · 1–9 prepare a scene · R / Shift R
 turn · F whole map · G grid · M measure · Esc clear the overlay (or cancel measuring) · /
-search the library. The bar along the bottom lists them. None of them fire while you are typing
+search the library · C combat. In combat: 1–9 roll · N / Shift N turns · A advantage · D
+disadvantage · T to the TV · Esc clear the TV. The bar along the bottom lists them. None of them fire while you are typing
 in a field, and on a focused button or field Enter and the arrows do that control's own job.
 
 **Light or dark.** The sun and moon button switches the control screen's theme, and this browser

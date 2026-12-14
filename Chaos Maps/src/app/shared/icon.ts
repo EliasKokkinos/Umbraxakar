@@ -32,7 +32,15 @@ export type IconName =
   | 'pause'
   | 'square'
   | 'external'
-  | 'key';
+  | 'key'
+  | 'dice'
+  | 'swords'
+  | 'skull'
+  | 'trash'
+  | 'edit'
+  | 'next'
+  | 'prev'
+  | 'eye';
 
 /**
  * Small line icons, drawn here so nothing is fetched: the app must work with no internet.
@@ -140,6 +148,30 @@ export type IconName =
         }
         @case ('key') {
           <circle cx="5.5" cy="10.5" r="3" /><path d="m7.6 8.4 6-6M11.5 4.5l2 2M9.8 6.2l1.4 1.4" />
+        }
+        @case ('dice') {
+          <path d="M8 1.5 14 5v6l-6 3.5L2 11V5z" /><path d="M8 1.5 4.5 10h7zM2 5l2.5 5M14 5l-2.5 5M8 14.5V10" />
+        }
+        @case ('swords') {
+          <path d="M2.5 2.5 10 10M13.5 2.5 6 10M2.5 2.5h2.5v2.5M13.5 2.5H11v2.5" /><path d="m8.5 11.5 2 2M7.5 11.5l-2 2M11.5 8.5l2 2M4.5 8.5l-2 2" />
+        }
+        @case ('skull') {
+          <path d="M3 7.5a5 5 0 1 1 10 0c0 1.6-.8 2.6-2 3.2v2.8H5v-2.8C3.8 10.1 3 9.1 3 7.5z" /><circle cx="6" cy="7.5" r="1" /><circle cx="10" cy="7.5" r="1" /><path d="M7 13.5v-1.5M9 13.5v-1.5" />
+        }
+        @case ('trash') {
+          <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" /><path d="M6.8 6.5v4.5M9.2 6.5v4.5" />
+        }
+        @case ('edit') {
+          <path d="M10.5 2.5l3 3-8 8H2.5v-3z" /><path d="m9 4 3 3" />
+        }
+        @case ('next') {
+          <path d="m6 3 5 5-5 5" />
+        }
+        @case ('prev') {
+          <path d="m10 3-5 5 5 5" />
+        }
+        @case ('eye') {
+          <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" /><circle cx="8" cy="8" r="2" />
         }
       }
     </svg>

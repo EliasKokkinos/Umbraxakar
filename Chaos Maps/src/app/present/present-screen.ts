@@ -1,12 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, signal } from '@angular/core';
 import { DEFAULT_GRID, GridSpec } from '../grid/grid';
 import { Size, Turn, ViewFrame, WHOLE_MAP } from '../grid/view';
-import { ALIVE_EVERY_MS, ControlMessage, PresentSync, readHoldLine, readOverlay, readScene } from '../data/sync';
+import { ALIVE_EVERY_MS, ControlMessage, PresentDice, PresentSync, readDice, readHoldLine, readOverlay, readScene } from '../data/sync';
 import { HoldMode, readHold } from '../data/scene';
 import { applyTheme } from '../data/theme';
 import { MapStage, StageMedia } from '../shared/map-stage';
 import { HoldCard } from '../shared/hold-card';
 import { OverlayModel, OverlayView } from '../shared/overlay-view';
+import { DiceStage, DiceThrow } from '../shared/dice-stage';
+
+/** How long the totals stay up after the dice land, unless the DM clears them first. */
+const DICE_LINGER_MS = 12_000;
 
 /**
  * The TV.
@@ -26,7 +30,7 @@ import { OverlayModel, OverlayView } from '../shared/overlay-view';
  */
 @Component({
   selector: 'app-present-screen',
-  imports: [MapStage, HoldCard, OverlayView],
+  imports: [MapStage, HoldCard, OverlayView, DiceStage],
   templateUrl: './present-screen.html',
   styleUrl: './present-screen.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +48,14 @@ export class PresentScreen implements OnDestroy {
   /** Bumped for each new map, so the stage is rebuilt and fades in. */
   readonly arrival = signal(0);
   readonly fade = signal(true);
+  /** Dice the DM threw on the TV, and whether they have landed (the totals show then). */
+  readonly dice = signal<PresentDice | null>(null);
+  readonly diceLanded = signal(false);
+  readonly diceThrow = computed<DiceThrow | null>(() => {
+    const d = this.dice();
+    return d ? { id: d.id, dice: d.dice } : null;
+  });
+  private diceTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** The opening the current media came from; the same id means keep the media. */
   private mapId: number | null = null;
@@ -107,10 +119,22 @@ export class PresentScreen implements OnDestroy {
         this.overlayArrival.update((n) => n + 1);
         break;
       }
+      case 'dice':
+        clearTimeout(this.diceTimer);
+        this.diceLanded.set(false);
+        this.dice.set(readDice(message.dice));
+        break;
       case 'ping':
         this.sync.hello(this.size());
         break;
     }
+  }
+
+  onDiceLanded(id: number): void {
+    if (this.dice()?.id !== id) return;
+    this.diceLanded.set(true);
+    clearTimeout(this.diceTimer);
+    this.diceTimer = setTimeout(() => this.dice.set(null), DICE_LINGER_MS);
   }
 
   private release(): void {
@@ -128,6 +152,7 @@ export class PresentScreen implements OnDestroy {
 
   ngOnDestroy(): void {
     this.releaseOverlay();
+    clearTimeout(this.diceTimer);
     if (this.timer) clearInterval(this.timer);
     if (typeof window !== 'undefined') {
       window.removeEventListener('resize', this.onResize);

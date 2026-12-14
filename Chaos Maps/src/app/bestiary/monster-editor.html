@@ -1,0 +1,223 @@
+@let m = monster();
+
+<header class="head">
+  <div class="head__title">
+    <input class="name" aria-label="Name" [value]="m.name" (change)="text('name', $event)" />
+    <input class="meta" aria-label="Size, type and alignment" placeholder="Size, type and alignment" [value]="m.meta" (change)="text('meta', $event)" />
+  </div>
+  <div class="row">
+    <button type="button" class="mini with-icon" (click)="duplicate.emit()"><app-icon name="copy" /> Duplicate</button>
+    @if (!confirmDelete()) {
+      <button type="button" class="mini ghost with-icon" (click)="confirmDelete.set(true)"><app-icon name="trash" /> Delete</button>
+    } @else {
+      <button type="button" class="mini danger" (click)="deleted.emit(); confirmDelete.set(false)">Delete {{ m.name }}</button>
+      <button type="button" class="mini ghost" (click)="confirmDelete.set(false)">Keep</button>
+    }
+  </div>
+</header>
+
+<section class="block">
+  <div class="numbers">
+    <label class="field">
+      <span class="lab">Armor Class</span>
+      <input [value]="m.ac" placeholder="15 (natural armor)" (change)="text('ac', $event)" />
+    </label>
+    <label class="field">
+      <span class="lab">Hit Points</span>
+      <input [value]="m.hp" placeholder="52 (8d8 + 16)" (change)="text('hp', $event)" />
+    </label>
+    <label class="field">
+      <span class="lab">Speed</span>
+      <input [value]="m.speed" placeholder="30 ft." (change)="text('speed', $event)" />
+    </label>
+    <label class="field field--short">
+      <span class="lab">Initiative</span>
+      <input class="num" inputmode="numeric" [value]="signed(m.initiative)" (change)="setInitiative($event)" />
+    </label>
+    <label class="field field--short">
+      <span class="lab">CR</span>
+      <input [value]="m.cr" placeholder="3" (change)="text('cr', $event)" />
+    </label>
+  </div>
+
+  <div class="scores" role="group" aria-label="Ability scores and saving throws">
+    @for (ab of abilities; track ab) {
+      <div class="score">
+        <span class="score__name">{{ abilityNames[ab] }}</span>
+        <input class="num" inputmode="numeric" [attr.aria-label]="abilityNames[ab] + ' score'" [value]="m.abilities[ab]" (change)="setScore(ab, $event)" />
+        <span class="score__mod num">{{ signed(modifier(m.abilities[ab])) }}</span>
+        <input
+          class="num score__save"
+          inputmode="numeric"
+          [attr.aria-label]="abilityNames[ab] + ' save bonus, if it differs from the modifier'"
+          [placeholder]="'save ' + signed(modifier(m.abilities[ab]))"
+          [value]="m.saves[ab] !== undefined ? signed(m.saves[ab]!) : ''"
+          (change)="setSave(ab, $event)"
+        />
+      </div>
+    }
+  </div>
+
+  <label class="field">
+    <span class="lab">Skills</span>
+    <input [value]="skillsText(m.skills)" placeholder="Perception +7, Stealth +5" (change)="setSkills($event)" />
+  </label>
+</section>
+
+<section class="block">
+  <h2 class="panel-title">
+    Actions and traits
+    <span class="aside">{{ m.actions.length }}</span>
+  </h2>
+
+  @for (g of sections(); track g.section) {
+    <h3 class="group">{{ sectionTitles[g.section] }}</h3>
+    <ul class="actions">
+      @for (a of g.actions; track a.id) {
+        <li class="act" [class.act--open]="open() === a.id">
+          <div class="act__row">
+            <button type="button" class="act__name" [attr.aria-expanded]="open() === a.id" (click)="toggle(a.id)">
+              <app-icon [name]="open() === a.id ? 'down' : 'next'" />
+              <span>{{ a.name || 'Unnamed' }}</span>
+            </button>
+            <span class="chips">
+              @for (c of chips(a); track $index) {
+                <span class="chip num">{{ c }}</span>
+              }
+            </span>
+            @if (rollable(a)) {
+              <button type="button" class="mini ghost with-icon" (click)="tryAction(a)" title="Roll it here to check the dice"><app-icon name="dice" /> Try</button>
+            }
+          </div>
+          @if (tried()[a.id]; as t) {
+            <p class="tried num">{{ t }}</p>
+          }
+
+          @if (open() === a.id) {
+            <div class="act__edit">
+              <div class="grid2">
+                <label class="field">
+                  <span class="lab">Name</span>
+                  <input [value]="a.name" (change)="actionText(a.id, 'name', $event)" />
+                </label>
+                <label class="field">
+                  <span class="lab">Section</span>
+                  <select [value]="a.section" (change)="actionSection(a.id, $event)">
+                    @for (s of sectionOrder; track s) {
+                      <option [value]="s" [selected]="s === a.section">{{ sectionTitles[s] }}</option>
+                    }
+                  </select>
+                </label>
+              </div>
+
+              @if (a.multi.length) {
+                <div class="field">
+                  <span class="lab">Makes these attacks</span>
+                  @for (r of a.multi; track $index; let i = $index) {
+                    <div class="row">
+                      <input class="num count" inputmode="numeric" aria-label="How many times" [value]="r.count" (change)="multiCount(a.id, i, $event)" />
+                      <span class="faint">×</span>
+                      <select aria-label="Which attack" (change)="multiTarget(a.id, i, $event)">
+                        @for (t of attacks(); track t.id) {
+                          @if (t.id !== a.id) {
+                            <option [value]="t.id" [selected]="t.id === r.action">{{ t.name }}</option>
+                          }
+                        }
+                      </select>
+                      <button type="button" class="icon-btn" aria-label="Remove" (click)="removeMulti(a.id, i)"><app-icon name="close" /></button>
+                    </div>
+                  }
+                  <button type="button" class="mini ghost with-icon add" (click)="addMulti(a.id)"><app-icon name="plus" /> Add an attack</button>
+                </div>
+              } @else {
+                <div class="grid3">
+                  <label class="field">
+                    <span class="lab">To hit</span>
+                    <input class="num" inputmode="numeric" placeholder="none" [value]="a.attack === null ? '' : signed(a.attack)" (change)="actionAttack(a.id, $event)" />
+                  </label>
+                  <label class="field">
+                    <span class="lab">Recharge</span>
+                    <input [value]="a.recharge" placeholder="5–6" (change)="actionText(a.id, 'recharge', $event)" />
+                  </label>
+                  <label class="field">
+                    <span class="lab">Uses</span>
+                    <input [value]="a.uses" placeholder="3/Day" (change)="actionText(a.id, 'uses', $event)" />
+                  </label>
+                </div>
+
+                <div class="field">
+                  <span class="lab">Damage</span>
+                  @for (d of a.damage; track $index; let i = $index) {
+                    <div class="row">
+                      <input class="num formula" aria-label="Dice" [value]="d.formula" (change)="damageFormula(a.id, i, $event)" />
+                      <input class="type" aria-label="Damage type" placeholder="type" [value]="d.type" (change)="damageType(a.id, i, $event)" />
+                      <button type="button" class="icon-btn" aria-label="Remove this damage" (click)="removeDamage(a.id, i)"><app-icon name="close" /></button>
+                    </div>
+                    @if (errors()[a.id + ':' + i]; as e) {
+                      <p class="hint hint--bad">{{ e }}</p>
+                    }
+                  }
+                  <button type="button" class="mini ghost with-icon add" (click)="addDamage(a.id)"><app-icon name="plus" /> Add damage</button>
+                </div>
+
+                <div class="row save">
+                  <label class="field">
+                    <span class="lab">Saving throw</span>
+                    <select (change)="saveAbility(a.id, $event)">
+                      <option value="" [selected]="!a.save">None</option>
+                      @for (ab of abilities; track ab) {
+                        <option [value]="ab" [selected]="a.save?.ability === ab">{{ abilityNames[ab] }}</option>
+                      }
+                    </select>
+                  </label>
+                  @if (a.save; as s) {
+                    <label class="field">
+                      <span class="lab">DC</span>
+                      <input class="num dc" inputmode="numeric" [value]="s.dc" (change)="saveDc(a.id, $event)" />
+                    </label>
+                    <label class="check">
+                      <input type="checkbox" [checked]="s.half" (change)="saveHalf(a.id, $event)" /> Half damage on a success
+                    </label>
+                  }
+                </div>
+              }
+
+              @if (!a.multi.length && hasOtherAttack(a.id)) {
+                <button type="button" class="mini ghost with-icon add" (click)="addMulti(a.id)"><app-icon name="swords" /> Make it a multiattack</button>
+              }
+
+              <label class="field">
+                <span class="lab">The stat block's words</span>
+                <textarea rows="3" [value]="a.text" (change)="actionText(a.id, 'text', $event)"></textarea>
+              </label>
+
+              <div class="row act__foot">
+                <button type="button" class="mini ghost" (click)="moveAction(a.id, -1)" aria-label="Move up"><app-icon name="up" /></button>
+                <button type="button" class="mini ghost" (click)="moveAction(a.id, 1)" aria-label="Move down"><app-icon name="down" /></button>
+                <span class="spacer"></span>
+                <button type="button" class="mini ghost with-icon" (click)="removeAction(a.id)"><app-icon name="trash" /> Remove</button>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="row adds">
+    <button type="button" class="mini with-icon" (click)="addAction('action')"><app-icon name="plus" /> Action</button>
+    <button type="button" class="mini ghost" (click)="addAction('bonus')">Bonus action</button>
+    <button type="button" class="mini ghost" (click)="addAction('reaction')">Reaction</button>
+    <button type="button" class="mini ghost" (click)="addAction('legendary')">Legendary</button>
+    <button type="button" class="mini ghost" (click)="addAction('lair')">Lair</button>
+    <button type="button" class="mini ghost" (click)="addAction('spell')">Spell</button>
+    <button type="button" class="mini ghost" (click)="addAction('trait')">Trait</button>
+  </div>
+</section>
+
+<section class="block">
+  <label class="field">
+    <span class="lab">Notes on running it</span>
+    <textarea rows="6" [value]="m.notes" placeholder="Tactics, what it wants, when it flees." (change)="text('notes', $event)"></textarea>
+  </label>
+</section>

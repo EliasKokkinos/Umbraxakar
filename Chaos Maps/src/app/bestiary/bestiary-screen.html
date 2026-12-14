@@ -1,0 +1,106 @@
+@let m = selected();
+@let dark = theme.theme() === 'dark';
+
+<header class="bar">
+  <h1 class="brand"><span class="brand-mark"><app-icon name="compass" /></span>Chaos Maps</h1>
+  <span class="vr"></span>
+  <a routerLink="/control"><app-icon name="back" /> The table</a>
+  <span class="faint">/</span>
+  <b class="crumb">Bestiary</b>
+  <span class="spacer"></span>
+  <span class="saved" [class.saved--bad]="!!store.error()">
+    @if (!store.error()) {
+      <app-icon name="check" />
+    }
+    {{ savedLine() }}
+  </span>
+  <span class="vr"></span>
+  <button
+    type="button"
+    class="icon-btn"
+    (click)="theme.toggle()"
+    [attr.aria-label]="dark ? 'Switch to the light theme' : 'Switch to the dark theme'"
+  >
+    <app-icon [name]="dark ? 'sun' : 'moon'" />
+  </button>
+</header>
+
+@if (message(); as msg) {
+  <p class="notice notice--info" role="status">
+    {{ msg }} <button type="button" (click)="message.set(null)">Dismiss</button>
+  </p>
+}
+
+@if (store.needsKey() && !keyDismissed()) {
+  <app-key-prompt (unlocked)="unlocked()" (later)="keyDismissed.set(true)" />
+}
+
+<div class="work">
+  <aside class="list">
+    <div class="list__top">
+      <div class="row">
+        <button type="button" class="btn-primary with-icon" (click)="importing.set(true)"><app-icon name="plus" /> From a stat block</button>
+        <button type="button" class="with-icon" (click)="newBlank()">Blank</button>
+      </div>
+      <label class="search">
+        <app-icon name="search" />
+        <span class="visually-hidden">Search monsters</span>
+        <input type="search" placeholder="Search monsters" [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+    </div>
+
+    <div class="list__body">
+      <h2 class="group">Monsters and bosses <span class="num">{{ bestiary.monsters().length }}</span></h2>
+      @for (x of listed(); track x.id) {
+        <button type="button" class="card" [class.card--on]="x.id === m?.id" (click)="choose(x)">
+          <span class="card__name">{{ x.name }}</span>
+          <span class="card__meta">
+            @if (x.cr) {
+              CR {{ x.cr }} ·
+            }
+            {{ x.actions.length }} actions
+          </span>
+        </button>
+      } @empty {
+        <p class="hint empty">
+          @if (query()) {
+            Nothing matches.
+          } @else {
+            No monsters yet. Paste a stat block to start.
+          }
+        </p>
+      }
+    </div>
+
+    <div class="list__foot">
+      <label class="field">
+        <span class="lab">The party <span class="faint">one name per line</span></span>
+        <textarea rows="5" placeholder="For the initiative order. You roll for them with your own dice." [value]="partyText()" (change)="setParty($event)"></textarea>
+      </label>
+      <div class="row">
+        <button type="button" class="mini ghost with-icon" (click)="exportAll()" [disabled]="!bestiary.monsters().length"><app-icon name="upload" /> Export</button>
+        <label class="file-btn mini ghost">
+          <app-icon name="download" /> Import
+          <input type="file" accept=".json,application/json" (change)="importFile($event)" />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    @if (m) {
+      <app-monster-editor [monster]="m" (changed)="edit($event)" (duplicate)="duplicate(m)" (deleted)="remove(m)" />
+    } @else if (bestiary.loaded()) {
+      <div class="blank">
+        <app-icon name="dice" />
+        <h2>The bestiary is empty</h2>
+        <p class="dim">Paste a stat block from the archive, a 2014 or a 2024 book. Each attack, damage and saving throw becomes a button to roll in a fight.</p>
+        <button type="button" class="btn-primary with-icon" (click)="importing.set(true)"><app-icon name="plus" /> From a stat block</button>
+      </div>
+    }
+  </main>
+</div>
+
+@if (importing()) {
+  <app-statblock-import (added)="fromText($event)" (cancelled)="importing.set(false)" />
+}

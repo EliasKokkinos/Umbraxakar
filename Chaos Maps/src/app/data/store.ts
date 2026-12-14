@@ -15,7 +15,7 @@ import { isMediaId } from './session';
  */
 
 export type StoreMode = 'pending' | 'server' | 'browser';
-export type DocName = 'sessions' | 'presets' | 'cast' | 'handouts';
+export type DocName = 'sessions' | 'presets' | 'cast' | 'handouts' | 'bestiary';
 
 export const KEY_HEADER = 'x-chaos-maps-key';
 export const KEY_STORAGE = 'chaos-maps.dm-key';

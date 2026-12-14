@@ -1,0 +1,123 @@
+// A column, not grid rows: the result is there only after the first roll.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  gap: 10px;
+}
+
+.tray { flex: 1 1 200px; }
+.result, .roller { flex: none; }
+.log { flex: 0.8 1 110px; }
+
+// The tray is over the night, as anything drawn on the stage is: it looks the same in both themes.
+.tray {
+  position: relative;
+  min-height: 160px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #1d1f24 0%, #111215 60%, var(--night-stage) 100%);
+  border: 1px solid var(--border);
+  color: var(--night-text);
+}
+
+.empty {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--night-text-2);
+}
+
+.result {
+  max-height: 34vh;
+  overflow-y: auto;
+  padding: 10px 14px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--night-stage);
+  color: var(--night-text);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__title { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--night-text-2); }
+}
+
+.pill { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--night-line); }
+
+.rows { display: flex; flex-direction: column; gap: 4px; }
+
+.rrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+
+  &--miss { opacity: 0.55; }
+  &__who { font-size: 12.5px; color: var(--night-text-2); min-width: 7rem; }
+}
+
+.part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+
+  &__label { font-size: 12.5px; color: var(--night-text-2); }
+  &__total { font-size: 24px; line-height: 1.1; }
+  &__half { font-size: 12px; color: var(--night-text-2); }
+  &__dice { font-size: 11.5px; color: var(--night-mark); }
+  &--crit .part__total { color: #f5c451; }
+  &--fumble .part__total { color: #f47067; }
+}
+
+.mark {
+  font-size: 12px;
+  font-weight: 600;
+
+  &--crit { color: #f5c451; }
+  &--fumble { color: #f47067; }
+}
+
+.sum { margin: 2px 0 0; font-size: 13px; color: var(--night-text-2); b { color: var(--night-text); font-size: 16px; } }
+.note { margin: 0; font-size: 13px; }
+
+.roller { display: flex; flex-direction: column; gap: 8px; }
+.row { flex-wrap: wrap; }
+.quick .die { min-width: 3rem; }
+.typed { flex: 1; min-width: 9rem; }
+.spacer { flex: 1; }
+.ac { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); input { width: 3.5rem; } }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+.tv { color: var(--text-3); }
+.seg kbd { margin-left: 2px; }
+
+.log {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+  li { display: flex; align-items: center; gap: 4px; border-radius: var(--radius); }
+  li.on { background: var(--bg-active); }
+  .icon-btn { width: 28px; height: 28px; }
+}
+
+.entry {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font-weight: 400;
+
+  .t { font-size: 11.5px; }
+  .what { overflow: hidden; text-overflow: ellipsis; }
+  .totals { margin-left: auto; color: var(--text-2); font-size: 12.5px; }
+}

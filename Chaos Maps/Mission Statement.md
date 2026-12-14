@@ -11,7 +11,8 @@ A presentation console for the *Book of the Fallen* table. It shows battlemaps (
 animated map video, with a grid the DM can shape and align to the artwork) and the other things a DM
 puts in front of the players mid-session: a handout, a portrait of someone they have just met, a
 hold screen between scenes. Sessions are prepared in advance as a running order of scenes and
-resumed at the table.
+resumed at the table. In a fight it keeps the turn order and rolls the monsters' dice, so battles
+move faster.
 
 The campaign's map library is mostly commercial VTT assets. A good share of them are `_gridless`
 (there is no grid in the art at all), and the rest carry a grid baked in at a known pitch —
@@ -21,9 +22,14 @@ group and to let the DM match the second group instead of fighting it.
 
 ## What it is not
 
-- **Not a VTT.** No tokens, no fog of war, no initiative, no character sheets, no dice. A ping is a
-  pointer, not a token: it fades and is never stored. There are no player devices; one TV is driven
-  from one laptop.
+- **Not a VTT.** No tokens, no fog of war, no character sheets. A ping is a pointer, not a token: it
+  fades and is never stored. There are no player devices; one TV is driven from one laptop. The
+  fight tools (below) are the DM's: the players roll their own dice at the table.
+- **Not a hit-point or resource tracker.** A creature's HP, recharges and uses per day are shown as
+  the stat block prints them, never counted down. A creature is marked down by hand.
+- **No player characters' sheets or attacks.** The party is a list of names in the turn order, with
+  initiative typed in as the players call it. A fully online table, with the players' own rolls on
+  the TV, is a possible later decision, not a gap.
 - **Not a map editor.** It never modifies the source file. Every grid lives as a small preset
   beside the map, never baked into the art. Turning a map for the TV is a view setting stored
   beside the map, like its grid.
@@ -107,6 +113,31 @@ video costs nothing extra to overlay and the lines stay crisp at any zoom.
 - **The DM key.** Stored on the Umbrel, sessions and portraits sit behind a key the DM enters once
   per browser, because the box has no login and players share its network. The TV never needs it.
 
+## Combat: the bestiary, the fight and the dice
+
+The dice speed up fights; they do not replace the table's own.
+
+- **The bestiary** (`/bestiary`) holds the monsters and bosses, prepared before game night. A stat
+  block is pasted in (the archive's markdown, a 2014 or a 2024 book) and read: AC, HP, speed, the
+  abilities and saves, skills, initiative, and every action with its dice set, attack bonus, damage
+  and type, saving throw and DC, half on a success, recharge, uses, multiattack. What could not be
+  read is listed, and everything is editable. The party's names are kept here too.
+- **Combat mode** (C) turns the table's three columns into the fight: the turn order on the left,
+  the dice in the middle, the open creature's card on the right. Send, Hold and Black still work.
+- **The fight**: the DM chooses which monsters and how many, before or during the fight, with one
+  shared turn for a group or one each. Initiative is rolled for the monsters and typed for the
+  party; the order, the round and whose turn it is survive a reload. A monster's turn opens its card.
+- **The dice**: every action, save and skill on the card is a button, and the first nine answer the
+  number keys. A multiattack rolls each attack it names; a group can roll for every standing member
+  at once. Advantage and disadvantage, a target's AC (hits and misses marked), criticals with doubled
+  dice, half damage, a recharge roll, free dice and typed notation. Every roll is kept in a log.
+- **Fair dice.** The result is rolled first with the browser's cryptographic random numbers; the 3D
+  throw is then played to land on it. The animation never decides anything.
+- **Hidden by default.** A roll is the DM's until the DM sends it. On the TV the dice tumble over the
+  map or the hold screen (never over Black) and the totals follow. Who rolled and what (a monster's
+  name, the attack, the save DC) appear only when the DM ticks "Show who and what" for that send; the
+  tick clears after every send. Esc takes the dice away, and they leave by themselves soon after.
+
 ## Requirements
 
 - Readable and operable at the table: `/present` is read across a room, `/control` is a dense
@@ -121,4 +152,4 @@ video costs nothing extra to overlay and the lines stay crisp at any zoom.
 - Works without the internet. Fonts are bundled; the only network traffic is to the Umbrel the app
   is served from.
 - `/control` has a light and a dark theme, the DM's choice per browser. `/present` is always dark.
-- `/present` must never display anything the DM has not put there.
+- `/present` must never display anything the DM has not put there. That includes a monster's name.

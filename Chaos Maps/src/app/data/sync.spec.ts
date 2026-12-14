@@ -11,7 +11,12 @@ import {
   readOverlay,
   readScene,
   readTvSize,
+  presentDice,
+  readDice,
 } from './sync';
+import { rollAction } from '../dice/rolls';
+import { parseStatBlock } from '../dice/statblock';
+import { PLAIN_2014, scripted } from '../dice/testing';
 import { DEFAULT_GRID } from '../grid/grid';
 import { WHOLE_MAP, customFrame } from '../grid/view';
 import { MapMeta } from './map-source';
@@ -229,5 +234,75 @@ describe('readHoldLine', () => {
     expect(readHoldLine('  We resume shortly  ')).toBe('We resume shortly');
     expect(readHoldLine('x'.repeat(500))).toHaveLength(140);
     expect(readHoldLine(42)).toBe('');
+  });
+});
+
+describe('presentDice — a roll for the TV', () => {
+  const raider = { ...parseStatBlock(PLAIN_2014).monster, id: 'm', updatedAt: '' };
+  const knife = raider.actions.find((a) => a.name === 'Hook Knife')!;
+  const group = () =>
+    rollAction(raider, knife, [{ label: 'Bog Raider 1' }, { label: 'Bog Raider 2' }], { rng: scripted([20, 3, 3, 1, 1]), id: 'r', at: 0 });
+
+  it('hides who rolled and what, unless the DM chose to show it for this send', () => {
+    const tv = presentDice(group(), 1);
+    expect(tv.title).toBeNull();
+    expect(tv.note).toBeNull();
+    expect(textOf(tv)).not.toMatch(/Bog|Raider|Hook|Knife/);
+    expect(tv.rows.map((r) => r.label)).toEqual(['1', '2']);
+    expect(tv.rows[0].parts.map((p) => p.label)).toEqual(['To hit', 'Slashing']);
+  });
+
+  it('shows the names only when asked', () => {
+    const tv = presentDice(group(), 1, { title: true });
+    expect(tv.title).toBe('Bog Raider ×2 · Hook Knife');
+    expect(tv.rows[0].label).toBe('Bog Raider 1');
+  });
+
+  it('carries the dice with the d20 marked, damage in ink, and the totals', () => {
+    const tv = presentDice(group(), 7);
+    expect(tv.id).toBe(7);
+    expect(tv.dice.map((d) => [d.sides, d.value, d.tone, d.mark])).toEqual([
+      [20, 20, 'bone', 'crit'],
+      [6, 3, 'ink', null],
+      [6, 3, 'ink', null],
+      [20, 1, 'bone', 'fumble'],
+      [6, 1, 'ink', null],
+    ]);
+    expect(tv.rows.map((r) => [r.parts.map((p) => p.total), r.mark])).toEqual([
+      [[24, 8], 'crit'],
+      [[5, 3], 'fumble'],
+    ]);
+  });
+
+  it('has no field beyond the five the TV needs', () => {
+    expect(Object.keys(presentDice(group(), 1)).sort()).toEqual(['dice', 'id', 'note', 'rows', 'title']);
+  });
+});
+
+describe('readDice — what the TV accepts', () => {
+  it('reads back what presentDice builds', () => {
+    const tv = presentDice(rollAction({ ...parseStatBlock(PLAIN_2014).monster, id: 'm', updatedAt: '' }, parseStatBlock(PLAIN_2014).monster.actions[2], [], { rng: scripted([9, 4]), id: 'r', at: 0 }), 3);
+    expect(readDice(JSON.parse(JSON.stringify(tv)))).toEqual(tv);
+  });
+
+  it('drops dice that are not dice and rejects what is not a roll', () => {
+    expect(readDice(null)).toBeNull();
+    expect(readDice({ id: 1, dice: [], rows: [] })).toBeNull();
+    const r = readDice({
+      id: 2,
+      dice: [{ sides: 6, value: 9 }, { sides: 1, value: 1 }, { sides: 20, value: 20, tone: 'x', mark: 'boom' }],
+      rows: [
+        { label: 7, parts: [{ label: 'To hit', total: 'lots' }, { label: '  ', total: 3 }, { label: 'Fire', total: 5, half: -1 }], mark: 'boom' },
+        { label: 'Empty', parts: [] },
+      ],
+      title: 42,
+    });
+    expect(r).toEqual({
+      id: 2,
+      dice: [{ sides: 20, value: 20, kept: true, tone: 'bone', mark: null }],
+      rows: [{ label: null, parts: [{ label: 'Fire', total: 5, half: null }], mark: null }],
+      title: null,
+      note: null,
+    });
   });
 });

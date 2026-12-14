@@ -49,6 +49,43 @@ describe('commandFor', () => {
   });
 });
 
+describe('commandFor in combat', () => {
+  const fight = (key: string, extra: Partial<KeyPress> = {}) => commandFor(press(key, { combat: true, ...extra }));
+
+  it('toggles combat from either mode', () => {
+    expect(commandFor(press('c'))).toBe('combat');
+    expect(fight('C')).toBe('combat');
+    expect(fight('c', { typing: true })).toBeNull();
+  });
+
+  it('rolls with the number keys instead of preparing scenes', () => {
+    expect(fight('1')).toEqual({ action: 0 });
+    expect(fight('9')).toEqual({ action: 8 });
+    expect(fight('0')).toBeNull();
+  });
+
+  it('runs the turn, advantage and the TV', () => {
+    expect(fight('n')).toBe('next-turn');
+    expect(fight('N', { shiftKey: true })).toBe('previous-turn');
+    expect(fight('a')).toBe('advantage');
+    expect(fight('d')).toBe('disadvantage');
+    expect(fight('t')).toBe('show-roll');
+  });
+
+  it('keeps send, hold, black and escape, and rests the keys for the hidden monitor', () => {
+    expect(fight('Enter')).toBe('send');
+    expect(fight('h')).toBe('hold');
+    expect(fight('b')).toBe('black');
+    expect(fight('Escape')).toBe('escape');
+    for (const key of ['r', 'f', 'g', 'm', '/', 'ArrowRight', 'ArrowLeft']) expect(fight(key)).toBeNull();
+  });
+
+  it('never rolls while the DM is typing a number', () => {
+    expect(fight('3', { typing: true })).toBeNull();
+    expect(fight('n', { typing: true })).toBeNull();
+  });
+});
+
 describe('isControlTarget', () => {
   it('knows which elements answer Enter themselves', () => {
     for (const tag of ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA']) {

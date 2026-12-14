@@ -20,6 +20,7 @@
     }
   </select>
   <a routerLink="/sessions" class="with-icon"><app-icon name="list" /> Sessions</a>
+  <a routerLink="/bestiary" class="with-icon"><app-icon name="edit" /> Bestiary</a>
   <span class="saved" [class.saved--bad]="!!store.error()">
     @if (!store.error()) {
       <app-icon name="check" />
@@ -27,6 +28,11 @@
     {{ savedLine() }}
   </span>
   <span class="spacer"></span>
+
+  <div class="seg" role="group" aria-label="Mode">
+    <button type="button" [attr.aria-pressed]="!combat()" (click)="combat() && toggleCombat()"><app-icon name="map" /> Scenes</button>
+    <button type="button" [attr.aria-pressed]="combat()" (click)="!combat() && toggleCombat()"><app-icon name="swords" /> Combat <kbd>C</kbd></button>
+  </div>
 
   @if (connected()) {
     <span class="tv-status" role="status" title="A TV window is listening on this address">
@@ -71,6 +77,11 @@
 }
 
 <div class="work">
+  @if (combat()) {
+    <aside class="col left" aria-label="The fight">
+      <app-fight-panel />
+    </aside>
+  } @else {
   <aside class="col left" aria-label="Session and library">
     @if (current) {
       <app-running-order
@@ -221,9 +232,13 @@
       }
     </div>
   </aside>
+  }
 
   <!-- The prepared monitor and the send bar -->
   <main class="centre">
+    @if (combat()) {
+      <app-dice-panel />
+    } @else {
     <div class="mon-head">
       <h2>Prepared</h2>
       <span class="what">
@@ -324,6 +339,7 @@
       }
       <span class="num">{{ sizeLine() ?? '' }}{{ sizeLine() && !h ? ' · cell ' + s.size.toFixed(2) + ' px' : '' }}</span>
     </div>
+    }
 
     <div class="sendbar">
       <div class="program">
@@ -388,8 +404,10 @@
   </main>
 
   <!-- The inspector -->
-  <aside class="col inspector" aria-label="Inspector">
-    @if (!prepared) {
+  <aside class="col inspector" [attr.aria-label]="combat() ? 'The creature' : 'Inspector'">
+    @if (combat()) {
+      <app-creature-card />
+    } @else if (!prepared) {
       <section class="sec">
         <p class="hint">Prepare a map or a handout to turn it, frame it and set its grid.</p>
       </section>
@@ -538,7 +556,7 @@
 </div>
 
 <footer class="keys" aria-label="Keyboard shortcuts">
-  @for (k of shortcuts; track k.label) {
+  @for (k of shortcuts(); track k.label) {
     <span>
       @for (key of k.keys; track key; let last = $last) {
         <kbd>{{ key }}</kbd>

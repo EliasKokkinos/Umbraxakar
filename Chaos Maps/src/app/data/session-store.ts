@@ -300,7 +300,8 @@ async function dataUrlToBlob(url: string): Promise<Blob | null> {
 }
 
 /** Offer a bundle as a download. The DM chooses where it goes. */
-export function downloadBundle(bundle: ExportBundle, name: string): void {
+/** Save a JSON export file: a session bundle or a bestiary. */
+export function downloadBundle(bundle: object, name: string): void {
   const blob = new Blob([JSON.stringify(bundle)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

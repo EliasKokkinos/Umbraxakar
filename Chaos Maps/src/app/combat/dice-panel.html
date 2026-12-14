@@ -1,0 +1,135 @@
+@let r = record();
+@let prefs = fights.prefs();
+
+<div class="tray">
+  <app-dice-stage [throwing]="roller.laptop()" [speed]="prefs.speed" (unavailable)="no3d.set(true)" />
+  @if (!r) {
+    <p class="empty">Roll from a creature's card, a die below, or type a roll.{{ no3d() ? ' This browser cannot draw the 3D dice; the numbers still come.' : '' }}</p>
+  }
+</div>
+
+  @if (r) {
+    <div class="result" aria-live="polite">
+      <p class="result__title">
+        {{ r.title }}
+        @if (r.mode !== 'normal') {
+          <span class="pill">{{ r.mode === 'advantage' ? 'Advantage' : 'Disadvantage' }}</span>
+        }
+        @if (r.vsAc !== null) {
+          <span class="pill num">vs AC {{ r.vsAc }}</span>
+        }
+      </p>
+      <div class="rows">
+        @for (row of r.rows; track $index) {
+          <div class="rrow" [class.rrow--miss]="row.hit === false">
+            @if (row.who) {
+              <span class="rrow__who">{{ row.who }}</span>
+            }
+            @for (p of row.parts; track $index) {
+              <span class="part" [class.part--crit]="p.natural === 20" [class.part--fumble]="p.natural === 1">
+                <span class="part__label">{{ p.label }}</span>
+                <b class="part__total num">{{ p.roll.total }}</b>
+                @if (p.half !== null) {
+                  <span class="part__half num">half {{ p.half }}</span>
+                }
+                <span class="part__dice num" [title]="p.formula">{{ dice(p) }}</span>
+              </span>
+            }
+            @if (row.crit) {
+              <span class="mark mark--crit">Critical</span>
+            } @else if (row.fumble) {
+              <span class="mark mark--fumble">Natural 1</span>
+            } @else if (row.hit !== null) {
+              <span class="mark">{{ row.hit ? 'Hit' : 'Miss' }}</span>
+            }
+          </div>
+        }
+      </div>
+      @if (totals(); as t) {
+        <p class="sum num">
+          @if (t.hits) {
+            {{ t.hits.hit }} of {{ t.hits.of }} hit ·
+          }
+          <b>{{ t.damage.total }}</b> damage{{ t.hits ? ' on hits' : '' }}
+          @if (t.breakdown) {
+            ({{ t.breakdown }})
+          }
+        </p>
+      }
+      @if (r.note) {
+        <p class="note">{{ r.note }}</p>
+      }
+    </div>
+  }
+
+<div class="roller">
+  <div class="row quick" role="group" aria-label="Roll one die (Shift-click adds it to the line)">
+    @for (d of quick; track d) {
+      <button type="button" class="mini die num" (click)="quickRoll(d, $event)">d{{ d }}</button>
+    }
+    <input
+      #box
+      class="num typed"
+      aria-label="Type a roll, such as 2d6 + 3"
+      placeholder="2d6 + 3, then Enter"
+      [value]="typed()"
+      (input)="typed.set(box.value); roller.error.set(null)"
+      (keydown.enter)="rollTyped()"
+    />
+  </div>
+  @if (roller.error(); as e) {
+    <p class="hint hint--bad">{{ e }}</p>
+  }
+  <div class="row">
+    <div class="seg" role="group" aria-label="Advantage, for the next roll">
+      <button type="button" [attr.aria-pressed]="fights.mode() === 'advantage'" (click)="setMode('advantage')">Advantage <kbd>A</kbd></button>
+      <button type="button" [attr.aria-pressed]="fights.mode() === 'disadvantage'" (click)="setMode('disadvantage')">Disadvantage <kbd>D</kbd></button>
+    </div>
+    <label class="ac">
+      vs AC
+      <input class="num" inputmode="numeric" aria-label="Target's Armor Class, to mark hits" placeholder="—" [value]="fights.vsAc() ?? ''" (change)="setAc($event)" />
+    </label>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Dice speed on the laptop">
+      @for (s of speeds; track s.value) {
+        <button type="button" [attr.aria-pressed]="prefs.speed === s.value" (click)="fights.setPrefs({ speed: s.value })">{{ s.label }}</button>
+      }
+    </div>
+  </div>
+  <div class="row tv">
+    <app-icon name="tv" />
+    <label class="check">
+      <input type="checkbox" [checked]="prefs.open" (change)="fights.setPrefs({ open: $any($event.target).checked })" /> Every roll to the TV too
+    </label>
+    <label class="check" title="For the next send only">
+      <input #showBox type="checkbox" (change)="roller.showTitle.set(showBox.checked)" /> Show who and what
+    </label>
+    <span class="spacer"></span>
+    @if (roller.onTv()) {
+      <button type="button" class="mini ghost" (click)="roller.clearTv()">Clear the TV <kbd>Esc</kbd></button>
+    }
+    <button type="button" class="mini with-icon" [disabled]="!r" (click)="roller.toTv()">This roll to the TV <kbd>T</kbd></button>
+  </div>
+</div>
+
+<div class="log">
+  <h3 class="panel-title">Rolls <span class="aside num">{{ fights.log().length || '' }}</span></h3>
+  <ol>
+    @for (x of fights.log(); track x.id) {
+      <li [class.on]="x.id === r?.id">
+        <button type="button" class="entry" (click)="roller.shownId.set(x.id)">
+          <span class="faint num t">{{ time(x) }}</span>
+          <span class="what">{{ x.title }}</span>
+          <span class="num totals">{{ line(x) }}</span>
+        </button>
+        @if (roller.onTv() === x.id) {
+          <span class="tag tag--air">On the TV</span>
+        } @else {
+          <button type="button" class="icon-btn" [attr.aria-label]="'Send ' + x.title + ' to the TV'" title="To the TV" (click)="roller.toTv(x)"><app-icon name="tv" /></button>
+        }
+      </li>
+    } @empty {
+      <li class="hint">Nothing rolled yet.</li>
+    }
+  </ol>
+</div>

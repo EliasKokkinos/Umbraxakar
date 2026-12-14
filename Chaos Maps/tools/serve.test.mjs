@@ -179,7 +179,7 @@ test('keys compare exactly', () => {
   assert.equal(keyMatches('', ''), false);
 });
 
-test('documents round-trip, start as null, and only the four exist', async (t) => {
+test('documents round-trip, start as null, and only the five exist', async (t) => {
   const { call, dir } = await dataServer(t);
   assert.equal(await (await call('/api/data/sessions')).json(), null);
 
@@ -190,6 +190,11 @@ test('documents round-trip, start as null, and only the four exist', async (t) =
   assert.deepEqual(JSON.parse(await readFile(join(dir, 'sessions.json'), 'utf8')), sessions);
   // No temporary files are left behind by the atomic write.
   assert.deepEqual((await readdir(dir)).filter((f) => f.endsWith('.tmp')), []);
+
+  // The bestiary (monsters and the party) is the fifth document.
+  const bestiary = { monsters: [], party: [{ id: 'p1', name: 'Morrow' }] };
+  assert.equal((await call('/api/data/bestiary', { method: 'PUT', body: JSON.stringify(bestiary) })).status, 200);
+  assert.deepEqual(await (await call('/api/data/bestiary')).json(), bestiary);
 
   assert.equal((await call('/api/data/secrets')).status, 404);
   assert.equal((await call('/api/data/sessions', { method: 'PUT', body: 'not json' })).status, 400);

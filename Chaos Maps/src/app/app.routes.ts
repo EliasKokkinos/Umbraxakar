@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./sessions/sessions-screen').then((m) => m.SessionsScreen),
   },
   {
+    path: 'bestiary',
+    title: 'Chaos Maps: bestiary',
+    loadComponent: () => import('./bestiary/bestiary-screen').then((m) => m.BestiaryScreen),
+  },
+  {
     path: 'present',
     title: 'Chaos Maps',
     loadComponent: () => import('./present/present-screen').then((m) => m.PresentScreen),

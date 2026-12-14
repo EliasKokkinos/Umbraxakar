@@ -1,0 +1,119 @@
+@let fight = f();
+@let order = fights.order();
+
+<section class="head">
+  <div class="round">
+    @if (fight.round > 0) {
+      <b class="num">Round {{ fight.round }}</b>
+    } @else {
+      <b>Not started</b>
+    }
+    <span class="spacer"></span>
+    <button type="button" class="icon-btn" aria-label="Previous turn" title="Previous turn (Shift+N)" [disabled]="fight.round === 0" (click)="fights.previous()">
+      <app-icon name="prev" />
+    </button>
+    <button type="button" class="btn-primary with-icon next" [disabled]="!fight.combatants.length" (click)="fights.next()">
+      {{ fight.round === 0 ? 'Start' : 'Next turn' }} <kbd>N</kbd>
+    </button>
+  </div>
+  @if (waiting() && fight.combatants.length) {
+    <p class="hint">
+      {{ waiting() }} still to roll.
+      <button type="button" class="mini linkish" (click)="fights.rollInitiative()">Roll initiative for the monsters</button>
+      The party's numbers go in by hand.
+    </p>
+  }
+</section>
+
+<ol class="order" aria-label="Turn order">
+  @for (row of order; track row.key) {
+    @let turn = row.key === fight.turn;
+    <li class="row" [class.row--turn]="turn" [class.row--down]="row.down" [attr.aria-current]="turn ? 'step' : null">
+      <input
+        class="init num"
+        inputmode="numeric"
+        [attr.aria-label]="'Initiative for ' + row.label"
+        placeholder="—"
+        [value]="row.initiative ?? ''"
+        (change)="setInitiative(row, $event)"
+      />
+      @if (row.members.length === 1) {
+        @let c = row.members[0];
+        <button type="button" class="who" [class.who--on]="fights.picked() === c.id" (click)="pick(c)" [disabled]="c.kind === 'pc'">
+          <span class="name">{{ c.name }}</span>
+          @if (c.kind === 'pc') {
+            <span class="faint pc">party</span>
+          }
+        </button>
+        <button type="button" class="icon-btn" [attr.aria-pressed]="c.down" [attr.aria-label]="c.down ? c.name + ' is down; mark standing' : 'Mark ' + c.name + ' down'" (click)="fights.setDown(c.id, !c.down)">
+          <app-icon name="skull" />
+        </button>
+        <button type="button" class="icon-btn" [attr.aria-label]="'Take ' + c.name + ' out of the fight'" (click)="fights.remove(c.id)">
+          <app-icon name="close" />
+        </button>
+      } @else {
+        <button type="button" class="who" (click)="toggleGroup(row)" [attr.aria-expanded]="isOpen(row)">
+          <span class="name">{{ row.label }}</span>
+          <span class="faint num">{{ standing(row) }} of {{ row.members.length }} standing</span>
+          <app-icon [name]="isOpen(row) ? 'up' : 'down'" />
+        </button>
+      }
+      @if (row.members.length > 1 && (isOpen(row) || turn)) {
+        <ul class="members">
+          @for (c of row.members; track c.id) {
+            <li [class.row--down]="c.down">
+              <button type="button" class="who who--member" [class.who--on]="fights.picked() === c.id" (click)="pick(c)">
+                <span class="name">{{ c.name }}</span>
+              </button>
+              <button type="button" class="icon-btn" [attr.aria-pressed]="c.down" [attr.aria-label]="c.down ? c.name + ' is down; mark standing' : 'Mark ' + c.name + ' down'" (click)="fights.setDown(c.id, !c.down)">
+                <app-icon name="skull" />
+              </button>
+              <button type="button" class="icon-btn" [attr.aria-label]="'Take ' + c.name + ' out of the fight'" (click)="fights.remove(c.id)">
+                <app-icon name="close" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </li>
+  } @empty {
+    <li class="hint empty">No one is fighting yet. Add monsters below, and the party.</li>
+  }
+</ol>
+
+<section class="add" aria-label="Add to the fight">
+  @if (bestiary.monsters().length) {
+    <label class="field">
+      <span class="lab">Add monsters <a routerLink="/bestiary" class="faint">bestiary</a></span>
+      <select (change)="chosen.set($any($event.target).value)">
+        @for (m of bestiary.sorted(); track m.id) {
+          <option [value]="m.id" [selected]="m.id === monster()?.id">{{ m.name }}{{ m.cr ? ' · CR ' + m.cr : '' }}</option>
+        }
+      </select>
+    </label>
+    <div class="row-add">
+      <input #howMany class="num count" type="number" min="1" [max]="perAdd" aria-label="How many" value="1" (input)="setCount(howMany)" (keydown.enter)="add(howMany)" />
+      <label class="check" title="They take one turn together, on one initiative roll">
+        <input type="checkbox" [checked]="shared()" (change)="shared.set($any($event.target).checked)" [disabled]="count() < 2" /> One turn
+      </label>
+      <button type="button" class="with-icon" (click)="add(howMany)"><app-icon name="plus" /> Add</button>
+    </div>
+  } @else {
+    <p class="hint">The bestiary is empty. <a routerLink="/bestiary">Add a monster from a stat block</a> first.</p>
+  }
+
+  <div class="row-add">
+    <button type="button" class="mini ghost with-icon" (click)="fights.addParty()" [disabled]="partyIn() || !bestiary.party().length" [title]="bestiary.party().length ? '' : 'Name the party on the bestiary page'">
+      <app-icon name="user" /> Add the party
+    </button>
+    <span class="spacer"></span>
+    @if (fight.combatants.length) {
+      @if (!confirmEnd()) {
+        <button type="button" class="mini ghost" (click)="confirmEnd.set(true)">End the fight</button>
+      } @else {
+        <button type="button" class="mini danger" (click)="end()">End it and clear</button>
+        <button type="button" class="mini ghost" (click)="confirmEnd.set(false)">Keep</button>
+      }
+    }
+  </div>
+</section>

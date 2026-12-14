@@ -1,0 +1,103 @@
+@if (shown(); as s) {
+  @let c = s.combatant;
+  @let m = s.monster;
+  <section class="top">
+    <div class="title">
+      <h2>{{ c.name }}</h2>
+      @if (c.down) {
+        <span class="tag tag--bad">Down</span>
+      }
+    </div>
+    @if (m) {
+      <p class="faint meta">{{ m.meta }}{{ m.cr ? (m.meta ? ' · ' : '') + 'CR ' + m.cr : '' }}</p>
+      <dl class="stats">
+        <div><dt>AC</dt><dd>{{ m.ac || '—' }}</dd></div>
+        <div><dt>HP</dt><dd>{{ m.hp || '—' }}</dd></div>
+        <div><dt>Speed</dt><dd>{{ m.speed || '—' }}</dd></div>
+      </dl>
+    } @else {
+      <p class="hint">This monster is no longer in the bestiary, so its actions are gone. Its place in the order stays.</p>
+    }
+    @if (groupSize() > 1) {
+      <div class="seg seg--full" role="group" aria-label="Who rolls">
+        <button type="button" [attr.aria-pressed]="!roller.forAll()" (click)="roller.forAll.set(false)">{{ c.name }}</button>
+        <button type="button" [attr.aria-pressed]="roller.forAll()" (click)="roller.forAll.set(true)">All {{ groupSize() }} standing</button>
+      </div>
+    }
+  </section>
+
+  @if (m) {
+    <section class="sec">
+      <h3 class="panel-title">Saving throws <span class="aside">press to roll</span></h3>
+      <div class="saves">
+        @for (ab of abilities; track ab) {
+          <button type="button" class="mini save" [title]="abilityNames[ab] + ' save'" (click)="roller.save(ab)">
+            <span>{{ abilityNames[ab].slice(0, 3) }}</span>
+            <b class="num">{{ signed(saveBonus(m, ab)) }}</b>
+          </button>
+        }
+      </div>
+      @if (m.skills.length) {
+        <div class="skills">
+          @for (k of m.skills; track k.name) {
+            <button type="button" class="mini" (click)="roller.check(k.name, k.bonus)">
+              {{ k.name }} <b class="num">{{ signed(k.bonus) }}</b>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    @for (g of sections(); track g.section) {
+      <section class="sec">
+        <h3 class="panel-title">{{ titles[g.section] }}</h3>
+        <ul class="acts">
+          @for (x of g.actions; track x.action.id) {
+            @let a = x.action;
+            <li>
+              @if (x.rolls) {
+                <button type="button" class="act" (click)="roll(a)" [title]="a.text">
+                  <span class="act__name">
+                    @if (x.key) {
+                      <kbd>{{ x.key }}</kbd>
+                    }
+                    {{ a.name }}
+                  </span>
+                  <span class="act__chips num">{{ chips(a).join(' · ') }}</span>
+                </button>
+                @if (hasRecharge(a)) {
+                  <button type="button" class="mini ghost recharge" (click)="roller.recharge(a)">Roll recharge {{ a.recharge }}</button>
+                }
+              } @else {
+                <details class="trait">
+                  <summary>
+                    {{ a.name }}
+                    @if (chips(a).length) {
+                      <span class="faint num">{{ chips(a).join(' · ') }}</span>
+                    }
+                  </summary>
+                  <p>{{ a.text }}</p>
+                </details>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (m.notes) {
+      <section class="sec">
+        <details class="trait">
+          <summary>Notes on running it</summary>
+          <p class="notes">{{ m.notes }}</p>
+        </details>
+      </section>
+    }
+  }
+} @else {
+  <section class="sec">
+    <p class="hint">Choose a monster in the turn order to open its card. Its attacks and saves roll from here, and the first nine answer the number keys.</p>
+    <p class="hint">The party rolls their own dice, so they have no card.</p>
+    <a routerLink="/bestiary" class="with-icon edit"><app-icon name="edit" /> The bestiary</a>
+  </section>
+}

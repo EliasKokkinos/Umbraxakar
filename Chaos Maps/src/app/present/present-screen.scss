@@ -52,3 +52,110 @@
     background: var(--night-stage);
   }
 }
+
+// ---- dice thrown in the open ----
+// Night tokens only: the TV never shows the accent. A critical is gold and a natural 1 red,
+// colours of the dice, not of the interface.
+.dice {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  // The dice land above the totals, never under them.
+  app-dice-stage { bottom: 24vh; }
+}
+
+.plate {
+  position: absolute;
+  left: 50%;
+  bottom: 5vh;
+  transform: translateX(-50%);
+  min-width: min(28rem, 80vw);
+  max-width: 88vw;
+  padding: 1.1rem 1.6rem 1.2rem;
+  border-radius: 14px;
+  background: var(--night-plate);
+  border: 1px solid var(--night-line);
+  color: var(--night-text);
+  font-variant-numeric: tabular-nums;
+  animation: arrive 260ms ease-out;
+
+  text-align: center;
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1rem, 1.6vw, 1.6rem);
+    font-weight: 500;
+    color: var(--night-text-2);
+  }
+
+  &__rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    li {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.3rem 1.8rem;
+    }
+
+    // Many rows: a table, left to right, and smaller numbers so a group fits on the screen.
+    &--many li { justify-content: flex-start; }
+    &--many .plate__total { font-size: clamp(1.4rem, 2.6vw, 2.6rem); }
+  }
+
+  &__who {
+    min-width: 2.5ch;
+    font-size: clamp(0.9rem, 1.3vw, 1.3rem);
+    color: var(--night-text-2);
+  }
+
+  &__part {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    white-space: nowrap;
+  }
+
+  &__label {
+    font-size: clamp(0.95rem, 1.4vw, 1.4rem);
+    color: var(--night-text-2);
+  }
+
+  &__total {
+    font-size: clamp(2rem, 4.2vw, 4.2rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  &__half {
+    font-size: clamp(0.95rem, 1.4vw, 1.4rem);
+    color: var(--night-text-2);
+  }
+
+  &__tag {
+    font-size: clamp(0.85rem, 1.2vw, 1.2rem);
+    font-weight: 600;
+  }
+
+  &__note {
+    margin: 0.7rem 0 0;
+    font-size: clamp(1rem, 1.5vw, 1.5rem);
+    color: var(--night-text);
+  }
+
+  // The d20 that decided it carries the colour; damage keeps its own.
+  .mark-crit {
+    .plate__part--first .plate__total, .plate__tag { color: #f5c451; }
+  }
+
+  .mark-fumble {
+    .plate__part--first .plate__total, .plate__tag { color: #f47067; }
+  }
+}

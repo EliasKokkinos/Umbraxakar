@@ -21,5 +21,46 @@
   <app-hold-card [line]="holdLine()" />
 </div>
 
+<!-- Dice the DM chose to throw in the open: they tumble over everything but black, and the
+     totals follow once they land. Who rolled and what, only if the DM showed it. -->
+@if (dice(); as d) {
+  <div class="dice">
+    <app-dice-stage [throwing]="diceThrow()" [speed]="1.5" (landed)="onDiceLanded($event)" />
+    @if (diceLanded()) {
+      <div class="plate" role="status">
+        @if (d.title) {
+          <p class="plate__title">{{ d.title }}</p>
+        }
+        <ul class="plate__rows" [class.plate__rows--many]="d.rows.length > 1">
+          @for (row of d.rows; track $index) {
+            <li [class]="row.mark ? 'mark-' + row.mark : ''">
+              @if (row.label) {
+                <span class="plate__who">{{ row.label }}</span>
+              }
+              @for (p of row.parts; track $index; let first = $first) {
+                <span class="plate__part" [class.plate__part--first]="first">
+                  <span class="plate__label">{{ p.label }}</span>
+                  <b class="plate__total num">{{ p.total }}</b>
+                  @if (p.half !== null) {
+                    <span class="plate__half num">half {{ p.half }}</span>
+                  }
+                </span>
+              }
+              @if (row.mark === 'crit') {
+                <span class="plate__tag">Critical</span>
+              } @else if (row.mark === 'fumble') {
+                <span class="plate__tag">Natural 1</span>
+              }
+            </li>
+          }
+        </ul>
+        @if (d.note) {
+          <p class="plate__note">{{ d.note }}</p>
+        }
+      </div>
+    }
+  </div>
+}
+
 <!-- The DM is setting up the next scene. The table sees nothing at all. -->
 <div class="layer layer--black" [class.layer--on]="hold() === 'black'"></div>

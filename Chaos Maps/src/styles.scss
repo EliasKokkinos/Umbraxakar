@@ -97,6 +97,7 @@
   --cm-warn: var(--k-active); --cm-warn-bg: var(--k-active-bg); // Needs a grid: small pills only
   --cm-bad: var(--danger); --cm-bad-bg: var(--danger-bg); // Not in the library
   --cm-ok: var(--k-done); // the dot or check on a neutral pill, never a fill
+  --cm-turn: var(--k-other); --cm-turn-bg: var(--k-other-bg); // Whose turn it is in a fight: violet, never Prepared or On the TV
 }
 
 // ------------------------------------------------------------------ base
