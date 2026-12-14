@@ -1,8 +1,12 @@
+// Sized and turned from the component (ScreenService.frame): a quarter turn swaps width and height.
 :host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
   display: grid;
   grid-template-columns: 31rem minmax(0, 1fr);
   gap: 0.8rem;
-  height: 100vh;
   padding: 0.8rem;
   overflow: hidden;
 }
@@ -571,4 +575,59 @@
   flex-basis: 100%;
   color: var(--ce-ash);
   font-size: 0.9rem;
+}
+
+// ---------------------------------------------------------------- the Screen control
+
+.screen-panel {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 6;
+}
+
+// ---------------------------------------------------------------- portrait
+
+// The TV on its side (or set to portrait): the counters on top, the map across the full width,
+// the castle strip, then the two card columns. Cards are dragged up onto the map or the castle.
+:host(.portrait) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas: 'tally' 'board' 'castle' 'slider';
+
+  .side,
+  .field {
+    display: contents;
+  }
+
+  .tally {
+    grid-area: tally;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+  }
+
+  .board {
+    grid-area: board;
+  }
+
+  .castle {
+    grid-area: castle;
+  }
+
+  .slider {
+    grid-area: slider;
+    min-height: 0;
+  }
+
+  // The board is only as tall as the map: panels over it scroll rather than spill.
+  ce-event-detail {
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+  }
+
+  .report,
+  .reckoning {
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+  }
 }

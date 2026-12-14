@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { PortraitStore } from '../data/portrait-store';
+import { ScreenService } from '../data/screen.service';
 import { ResourceView } from '../engine/views';
 import { HERO_DRAG_TYPE, RESOURCE_DRAG_TYPE } from '../shared/map-board';
 import { MoraleMarks } from '../shared/morale-marks';
+import { setTurnedDragImage } from './drag-chip';
 
 /** Banner colours with meaning in the story; any other faction gets a stable hashed hue. */
 const FACTION_HUES: Record<string, number> = {
@@ -58,6 +60,7 @@ export class ResourceCard {
   readonly heroOver = output<string | null>();
 
   private readonly portraits = inject(PortraitStore);
+  private readonly screen = inject(ScreenService);
   protected readonly portrait = computed(() => this.portraits.urlFor(this.resource().id, this.resource().image));
 
   protected readonly dropping = signal(false);
@@ -92,6 +95,8 @@ export class ResourceCard {
     // Groups go to events; heroes go to groups. The drag type says which, so drop zones can tell.
     ev.dataTransfer?.setData(this.resource().kind === 'group' ? RESOURCE_DRAG_TYPE : HERO_DRAG_TYPE, this.resource().id);
     if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'move';
+    const r = this.resource();
+    setTurnedDragImage(ev, r.name, `Power ${r.power.total}`, this.screen.turn());
     this.dragging.set(true);
     this.held.emit(this.resource().id);
   }

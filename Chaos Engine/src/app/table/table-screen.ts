@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ScreenService, TvView } from '../data/screen.service';
 import { TableClient } from '../data/table-sync';
 import { TableBattle, TableBond } from '../engine/table-view';
 import { BondEffectText, ResourceView, bondEffects } from '../engine/views';
@@ -8,10 +9,11 @@ import { EventDetail } from './event-detail';
 import { ResourceDetail } from './resource-detail';
 import { ResourceCard } from './resource-card';
 import { RevealStage } from './reveal-stage';
+import { ScreenControl } from './screen-control';
 import { TableSound } from './table-sound';
 
-/** Readable from across the room: the whole screen scales from the root size. */
-const TV_ROOT_FONT = '20px';
+/** Readable from across the room: the whole screen scales from the root size. Portrait is narrower but read from as far. */
+const TV_ROOT_FONT = { landscape: '20px', portrait: '22px' } as const;
 /** Markers drawn this much larger than on the DM screen. */
 const TV_MARKER_SCALE = 1.35;
 const BANNER_MS = 5000;
@@ -26,13 +28,26 @@ interface HeldHero {
 
 @Component({
   selector: 'ce-table-screen',
-  imports: [MapBoard, ResourceCard, RevealStage, EventDetail, ResourceDetail],
+  imports: [MapBoard, ResourceCard, RevealStage, EventDetail, ResourceDetail, ScreenControl],
   templateUrl: './table-screen.html',
   styleUrl: './table-screen.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The whole picture is turned and laid out here, so every panel and overlay turns with it.
+  host: {
+    '[style.width.px]': 'frame().width',
+    '[style.height.px]': 'frame().height',
+    '[style.transform]': 'frame().transform',
+    '[class.portrait]': "frame().orientation === 'portrait'",
+  },
 })
 export class TableScreen {
   private readonly client = inject(TableClient);
+  protected readonly screen = inject(ScreenService);
+  /** The field's picture on the window: turned, and in its landscape or portrait layout. */
+  protected readonly frame = computed(() => this.screen.frame('field'));
+  protected readonly screenOpen = signal(false);
+  /** The TV views the Screen control lays out. The Round Table and the Treasury join them when they reach the TV. */
+  protected readonly tvViews: { view: TvView; name: string }[] = [{ view: 'field', name: 'The field' }];
   protected readonly sound = inject(TableSound);
   protected readonly markerScale = TV_MARKER_SCALE;
 
@@ -100,7 +115,7 @@ export class TableScreen {
   constructor() {
     const root = document.documentElement;
     const before = root.style.fontSize;
-    root.style.fontSize = TV_ROOT_FONT;
+    effect(() => (root.style.fontSize = TV_ROOT_FONT[this.frame().orientation]));
     inject(DestroyRef).onDestroy(() => {
       root.style.fontSize = before;
       clearTimeout(this.bannerTimer);

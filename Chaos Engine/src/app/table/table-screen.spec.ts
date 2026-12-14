@@ -8,6 +8,7 @@ import { NO_REVEAL, TableView, tableView } from '../engine/table-view';
 import { resolveAll } from '../engine/turn';
 import { RULES, SEED } from '../engine/testing';
 import { TableClient } from '../data/table-sync';
+import { ScreenService } from '../data/screen.service';
 import { TableScreen } from './table-screen';
 import { TableSound } from './table-sound';
 
@@ -49,6 +50,40 @@ describe('TableScreen', () => {
     expect(document.documentElement.style.fontSize).toBe('20px');
     f.destroy();
     expect(document.documentElement.style.fontSize).toBe('');
+  });
+
+  it('turns and lays out the whole picture from the Screen control, and remembers it here', () => {
+    localStorage.clear();
+    view.set(tableView(newGame(SEED, RULES, 8), RULES, SEED.commanders));
+    const f = mount();
+    const screen = TestBed.inject(ScreenService);
+    screen.viewport.set({ width: 1920, height: 1080 });
+    f.detectChanges();
+    const host = el(f);
+    expect(host.style.width).toBe('1920px');
+    expect(host.classList.contains('portrait')).toBe(false);
+
+    const open = [...host.querySelectorAll<HTMLButtonElement>('.tally button')].find((b) => b.textContent!.trim() === 'Screen')!;
+    open.click();
+    f.detectChanges();
+    const quarter = [...host.querySelectorAll<HTMLButtonElement>('ce-screen-control .turns button')].find((b) => b.textContent!.includes('A quarter right'))!;
+    quarter.click();
+    f.detectChanges();
+    expect(host.style.width).toBe('1080px');
+    expect(host.style.height).toBe('1920px');
+    expect(host.style.transform).toContain('rotate(90deg)');
+    // Auto follows the turned shape: the field takes its portrait layout, in larger type.
+    expect(host.classList.contains('portrait')).toBe(true);
+    expect(document.documentElement.style.fontSize).toBe('22px');
+    expect(localStorage.getItem('chaos-engine.table.turn')).toBe('90');
+
+    const landscape = [...host.querySelectorAll<HTMLButtonElement>('ce-screen-control .segmented button')].find((b) => b.textContent!.trim() === 'Landscape')!;
+    landscape.click();
+    f.detectChanges();
+    expect(host.classList.contains('portrait')).toBe(false);
+    expect(host.style.height).toBe('607.5px');
+    screen.setTurn(0);
+    screen.setLayout('field', 'auto');
   });
 
   it('puts each newly revealed battle on the stage once', async () => {

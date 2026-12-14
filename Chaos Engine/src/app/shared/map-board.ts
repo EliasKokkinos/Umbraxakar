@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { PortalState, TempleState } from '../engine/event-state';
 import { MapDef, MapStyle, Point } from '../engine/seed-types';
+import { Turn, localFraction } from './turn';
 
 const VIEW_W = 1000;
 
@@ -93,6 +94,9 @@ export class MapBoard {
   /** Let the map be zoomed (wheel, pinch, buttons) and panned (drag). */
   readonly zoomable = input(false);
 
+  /** How far the picture around the map is turned (the TV); pointer positions are mapped back through it. */
+  readonly turn = input<Turn>(0);
+
   /**
    * Shows the icon-size control and remembers the choice under this name, in this browser.
    * A display preference only: it is not part of the game, its saves or its undo.
@@ -131,7 +135,8 @@ export class MapBoard {
     return `translate(${x * 100}%, ${y * 100}%) scale(${this.zoom()})`;
   });
 
-  private press: { id: number; x: number; y: number; pan: { x: number; y: number } } | null = null;
+  /** A press on the map: where on the screen, where on the board, and the pan then. */
+  private press: { id: number; x: number; y: number; at: { x: number; y: number }; pan: { x: number; y: number } } | null = null;
   private suppressClick = false;
 
   constructor() {
@@ -239,9 +244,9 @@ export class MapBoard {
     this.pan.set({ x: clamp(p.x, lo, 0), y: clamp(p.y, lo, 0) });
   }
 
+  /** Where the pointer is on the board, as shares of its width and height, whichever way the picture is turned. */
   private boardPoint(ev: { clientX: number; clientY: number }): { x: number; y: number } {
-    const box = this.host.getBoundingClientRect();
-    return { x: (ev.clientX - box.left) / (box.width || 1), y: (ev.clientY - box.top) / (box.height || 1) };
+    return localFraction(this.host.getBoundingClientRect(), ev.clientX, ev.clientY, this.turn());
   }
 
   protected onWheel(ev: WheelEvent): void {
@@ -255,7 +260,7 @@ export class MapBoard {
   protected onPointerDown(ev: PointerEvent): void {
     if (!this.zoomable() || this.zoom() === 1 || ev.button !== 0) return;
     if ((ev.target as Element).closest?.('.tools')) return;
-    this.press = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, pan: this.pan() };
+    this.press = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: this.boardPoint(ev), pan: this.pan() };
   }
 
   protected onPointerMove(ev: PointerEvent): void {
@@ -266,10 +271,11 @@ export class MapBoard {
     if (!this.panning()) {
       if (Math.hypot(dx, dy) < PAN_THRESHOLD) return;
       this.panning.set(true);
-      this.host.setPointerCapture?.(ev.pointerId);
+      this.capture(ev.pointerId, true);
     }
-    const box = this.host.getBoundingClientRect();
-    this.setPan({ x: p.pan.x + dx / (box.width || 1), y: p.pan.y + dy / (box.height || 1) });
+    // The map follows the pointer across the board, measured on the board itself so a turned picture pans true.
+    const now = this.boardPoint(ev);
+    this.setPan({ x: p.pan.x + now.x - p.at.x, y: p.pan.y + now.y - p.at.y });
   }
 
   protected onPointerUp(ev: PointerEvent): void {
@@ -278,7 +284,17 @@ export class MapBoard {
     if (this.panning()) {
       this.panning.set(false);
       this.suppressClick = true;
-      this.host.releasePointerCapture?.(ev.pointerId);
+      this.capture(ev.pointerId, false);
+    }
+  }
+
+  /** Keeps the pan on the map while the pointer strays. A pointer the browser no longer holds is no reason to stop panning. */
+  private capture(pointerId: number, on: boolean): void {
+    try {
+      if (on) this.host.setPointerCapture?.(pointerId);
+      else this.host.releasePointerCapture?.(pointerId);
+    } catch {
+      // NotFoundError: the pointer is gone; the pan carries on without capture.
     }
   }
 
@@ -296,7 +312,7 @@ export class MapBoard {
   protected onBoardClick(ev: MouseEvent): void {
     if (!this.placing()) return;
     const box = (ev.currentTarget as SVGSVGElement).getBoundingClientRect();
-    this.place.emit({ x: (ev.clientX - box.left) / box.width, y: (ev.clientY - box.top) / box.height });
+    this.place.emit(localFraction(box, ev.clientX, ev.clientY, this.turn()));
   }
 
   protected onMarker(ev: Event, id: string): void {

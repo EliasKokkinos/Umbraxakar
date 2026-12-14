@@ -88,6 +88,9 @@
       <button type="button" class="sound" [class.on]="sound.enabled()" [attr.aria-pressed]="sound.enabled()" (click)="sound.toggle()">
         {{ sound.enabled() ? 'Sound on' : 'Sound off' }}
       </button>
+      <button type="button" class="sound" [class.on]="screenOpen()" [attr.aria-expanded]="screenOpen()" (click)="screenOpen.set(!screenOpen())">
+        Screen
+      </button>
       <dl>
         <div>
           <dt>Civilians lost</dt>
@@ -109,6 +112,7 @@
         [selectedId]="selectedEventId()"
         [droppable]="true"
         [zoomable]="true"
+        [turn]="screen.turn()"
         iconSizeKey="table"
         [markerScale]="markerScale"
         (select)="selectEvent($event)"
@@ -244,6 +248,10 @@
           }
           <p class="sub">{{ r.newPortals }} new portal{{ r.newPortals === 1 ? '' : 's' }} tore open.</p>
         </section>
+      }
+
+      @if (screenOpen()) {
+        <ce-screen-control class="screen-panel" [views]="tvViews" (close)="screenOpen.set(false)" />
       }
 
       @if (error(); as e) {

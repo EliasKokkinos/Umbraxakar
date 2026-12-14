@@ -165,7 +165,7 @@ Each step is testable on its own and leaves the app playable.
 
 1. **Ledger engine** (done): lines, wages, projection, runway, settling; turn log records the treasury. Migration.
 2. **Treasury page on the DM screen** (done; retainers' and works' effects wait for `engine/effects.ts` in step 5, so for now a line moves gold only): the phase switch, the chart, the line-by-line, the three columns; move entertainers, militia and the treasury inputs out of the castle strip.
-3. **Screen control**: turning the picture and the per-view layout switch, with the pointer and drag tests at every turn; the field view in portrait.
+3. **Screen control** (done: the field view; the Round Table and the Treasury join the control when they reach the TV. The dragged card's ghost is replaced while turned by a chip drawn already turned): turning the picture and the per-view layout switch, with the pointer and drag tests at every turn; the field view in portrait.
 4. **Treasury on the TV**: opened from the castle header; proposals; portrait and landscape layouts.
 5. **Council engine**: matters, settling, lapsing, outcomes, effects; the deck and its validation.
 6. **Round Table on the DM screen**: docket, deck, matter, settle.

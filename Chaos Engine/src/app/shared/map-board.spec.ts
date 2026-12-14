@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MAP, portal } from '../engine/testing';
 import { MAX_ZOOM, MapBoard } from './map-board';
+import { TURNS, Turn } from './turn';
 
 describe('MapBoard zoom', () => {
   const mount = async (zoomable = true) => {
@@ -87,6 +88,47 @@ describe('MapBoard zoom', () => {
     marker.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await f.whenStable();
     expect(selected).toEqual(['p']);
+  });
+
+  describe('on a turned TV picture', () => {
+    /** The 1000 × 500 board as the screen sees it once turned, and where its own point (fx, fy) lands. */
+    const turned = async (turn: Turn) => {
+      const m = await mount();
+      m.f.componentRef.setInput('turn', turn);
+      const quarter = turn === 90 || turn === 270;
+      const w = quarter ? 500 : 1000;
+      const h = quarter ? 1000 : 500;
+      m.host.getBoundingClientRect = () => ({ left: 0, top: 0, width: w, height: h, right: w, bottom: h, x: 0, y: 0, toJSON: () => ({}) });
+      const at = (fx: number, fy: number) =>
+        ({
+          0: { clientX: fx * w, clientY: fy * h },
+          90: { clientX: w - fy * w, clientY: fx * h },
+          180: { clientX: w - fx * w, clientY: h - fy * h },
+          270: { clientX: fy * w, clientY: h - fx * h },
+        })[turn];
+      await m.f.whenStable();
+      return { ...m, at };
+    };
+
+    for (const turn of TURNS) {
+      it(`zooms about the pointer and pans true at ${turn}°`, async () => {
+        const { host, board, at } = await turned(turn);
+        // Zooming at the map's own top left keeps that corner in place.
+        fire(host, 'wheel', { deltaY: -100, ctrlKey: false, ...at(0, 0) });
+        expect(board.zoom()).toBeGreaterThan(1);
+        expect(board.pan()).toEqual({ x: 0, y: 0 });
+
+        // Zoom about the map's centre, then drag a tenth of the board along the map's own x axis.
+        board.resetZoom();
+        board.zoomTo(2);
+        const marker = host.querySelector('g.portal')!;
+        fire(marker, 'pointerdown', { pointerId: 1, button: 0, ...at(0.5, 0.5) });
+        fire(marker, 'pointermove', { pointerId: 1, ...at(0.6, 0.5) });
+        expect(board.pan().x).toBeCloseTo(-0.4, 9);
+        expect(board.pan().y).toBeCloseTo(-0.5, 9);
+        fire(marker, 'pointerup', { pointerId: 1 });
+      });
+    }
   });
 
   it('sizes the icons from half to double, remembered per screen in this browser', async () => {
