@@ -20,7 +20,7 @@ and the **Portal's API token**, are never written in this repo.
 | Tunnel `umbrel` | Connected, running in the Umbrel's Cloudflare Tunnel app |
 | Routes | `maps`, `engine`, `codex`, `olympus` |
 | Portal on `umbraxakar.com` | Access app exists; the Portal is not deployed and has no route yet |
-| Apps checking the token themselves | Not yet: the AUD tags below are not wired in |
+| Apps checking the token themselves | Olympus only (store version 1.0.1); the other AUD tags are not wired in yet |
 | Players | None yet |
 
 **Checked on 13 December 2026.**
@@ -79,7 +79,7 @@ their own, so that one added later and forgotten is never open.
 | `maps.umbraxakar.com`    | `http://10.21.0.1:7401` |
 | `engine.umbraxakar.com`  | `http://10.21.0.1:7400` |
 | `codex.umbraxakar.com`   | `http://10.21.0.1:7402` |
-| `olympus.umbraxakar.com` | `http://10.21.0.1:7403` |
+| `olympus.umbraxakar.com` | `http://umbraxakar-olympus_server_1:7403` |
 | `umbraxakar.com`         | *to add:* `http://10.21.0.1:7404`, once the Portal is deployed |
 
 **Why `10.21.0.1` and not the Umbrel's home-network address.**
@@ -190,9 +190,12 @@ Still open, and the DM's call:
 - **The home network.** `umbrel.local:740x` and the Tailscale addresses still
   open every app without a Cloudflare sign-in. Each app can be told to refuse
   those too with `ALLOW_LAN=false`. That only takes effect once step 1 is done.
-- **Olympus's Umbrel password.** Its Umbrel app keeps umbrelOS's login proxy,
-  so it asks for the Umbrel password after Access. That is fine while only the
-  DM uses it.
+- **Olympus's Umbrel password** guards it on the LAN and the tailnet only. It
+  cannot work through the tunnel: Umbrel's login redirects to
+  `<host>:2000`, and `olympus.umbraxakar.com:2000` does not exist. So the
+  `olympus` route goes straight to the container, past Umbrel's login, and
+  Cloudflare Access is the only login on the public hostname. Olympus checks
+  the token itself.
 - **A smart TV with its own browser** would have to sign in by itself. Chaos
   Maps' TV window, as a second window of the laptop's browser, shares the
   laptop's sign-in.

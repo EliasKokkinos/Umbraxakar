@@ -100,7 +100,7 @@ Leave the Portal out until it is deployed. Leave the additional settings at thei
 | `maps` | `umbraxakar.com` | `http://10.21.0.1:7401` |
 | `engine` | `umbraxakar.com` | `http://10.21.0.1:7400` |
 | `codex` | `umbraxakar.com` | `http://10.21.0.1:7402` |
-| `olympus` | `umbraxakar.com` | `http://10.21.0.1:7403` |
+| `olympus` | `umbraxakar.com` | `http://umbraxakar-olympus_server_1:7403` (see below) |
 | *(empty)* | `umbraxakar.com` | `http://10.21.0.1:7404`, once the Portal is deployed |
 
 `10.21.0.1` is the Umbrel itself, as seen from `umbrel_main_network` (subnet `10.21.0.0/16`),
@@ -111,6 +111,15 @@ reservation is needed and the router's admin login never comes into it. Checked 
 both `10.21.0.1` and the LAN address `192.168.0.9`. The tunnel runs in a container, where
 `umbrel.local` does not resolve. If an umbrelOS update ever renumbers that network, check it
 with `docker network inspect umbrel_main_network` and the gateway it reports.
+
+**Olympus is the exception: its route skips port 7403.** Olympus keeps Umbrel's own login in
+front of it, and that login answers a visitor who is not signed in with a redirect to
+`<the host they typed>:2000/app-auth`. On the LAN that is `umbrel.local:2000`, Umbrel's sign-in
+page. Through the tunnel it is `olympus.umbraxakar.com:2000`, which does not exist, so the site
+fails to load right after the Cloudflare sign-in. The route goes straight to the Olympus
+container instead, which the connector reaches by name on `umbrel_main_network`: Cloudflare
+Access is the login there, and Olympus checks the token itself. On the LAN and the tailnet,
+`:7403` still goes through Umbrel's login. Found and changed on 14 December 2026.
 
 ## 7. Check it
 
@@ -159,9 +168,9 @@ nothing else appears in its HTML. There is no second list to keep in step.
 - **The home network.** `umbrel.local:7401` and the other addresses keep working without a
   sign-in on the LAN and over Tailscale. Each app can be told to refuse those too
   (`ALLOW_LAN=false`), once its `CF_ACCESS_*` values are wired in.
-- **Olympus asks for the Umbrel password** on top of Access, because its Umbrel app keeps
-  umbrelOS's own login proxy (`PROXY_AUTH_ADD` is not set to `false` the way it is for the other
-  three apps). That is fine while only the DM uses it. Turning it off would make Access the only
-  gate.
+- **Olympus has two logins, one per way in.** Its Umbrel app keeps umbrelOS's own login proxy
+  (`PROXY_AUTH_ADD` is not set to `false` the way it is for the other three apps), so the LAN and
+  the tailnet need the Umbrel password. That login cannot work through the tunnel (section 6), so
+  the public hostname skips it and uses Cloudflare Access alone, with Olympus checking the token.
 - **A TV with its own browser.** Chaos Maps' TV window is a second window of the laptop's browser,
   so it shares the sign-in. A smart TV running its own browser would have to sign in by itself.

@@ -84,10 +84,11 @@ Olympus has no `environment` today:
       - CF_ACCESS_AUD=<AUD tag of the olympus.umbraxakar.com Access application>
 ```
 
-**Olympus keeps Umbrel's login in its `app_proxy`.** Through the tunnel that means a second
-sign-in, Umbrel's, after Cloudflare's. Either accept it, or add `PROXY_AUTH_ADD: "false"` to its
-`app_proxy` once Access is live and trusted. That would also open Olympus without a login on the
-LAN, unless `ALLOW_LAN=false` is set as well. That decision is the DM's.
+**Done for Olympus on 14 December 2026 (store version 1.0.1).** Olympus keeps Umbrel's login
+in its `app_proxy` for the LAN and the tailnet. That login cannot sit behind the tunnel: it
+redirects to `<host>:2000`, which does not exist on `olympus.umbraxakar.com`. So the tunnel's
+`olympus` route points at `http://umbraxakar-olympus_server_1:7403`, the container itself, and
+Access is the only login on the public hostname (`deploy/cloudflare/RUNBOOK.md`, section 6).
 
 ### Optional, per app
 
