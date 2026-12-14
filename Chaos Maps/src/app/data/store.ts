@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { STORE_DOCS, STORE_MEDIA, idbDelete, idbGet, idbSet } from './storage';
 import { isMediaId } from './session';
+import { mergeDocs, same } from './merge';
 
 /**
  * Where sessions, presets and images are kept.
@@ -12,12 +13,31 @@ import { isMediaId } from './session';
  * `/api/health`, and the rest of the app does not care which it got.
  *
  * Map files are never stored either way.
+ *
+ * On the server every document has a revision. Writes carry the revision they were made from
+ * (`If-Match`), and a store that `watch`es a document hears about changes made elsewhere —
+ * the bridge in `tools/bridge`, or another laptop — within a few seconds. A write that
+ * crosses one is three-way merged (`merge.ts`) and written again, so neither side loses.
  */
 
 export type StoreMode = 'pending' | 'server' | 'browser';
 export type DocName = 'sessions' | 'presets' | 'cast' | 'handouts' | 'bestiary';
 
 export const KEY_HEADER = 'x-chaos-maps-key';
+
+/** How often the server is asked whether a document changed elsewhere. */
+export const WATCH_MS = 4000;
+
+/** A store's side of a watched document: what it holds now, and how to take a new value. */
+export interface DocWatcher {
+  current(): unknown;
+  apply(value: unknown): void;
+}
+
+interface Base {
+  rev: string | null;
+  value: unknown;
+}
 export const KEY_STORAGE = 'chaos-maps.dm-key';
 
 const IMAGE_EXT: Record<string, string> = {
@@ -55,7 +75,17 @@ export class DataStore {
   readonly lastSaved = signal<Date | null>(null);
   readonly error = signal<string | null>(null);
 
+  /** The last document changed by someone else, for a quiet note on screen. */
+  readonly outside = signal<{ name: DocName; at: Date } | null>(null);
+
   private key = readStoredKey();
+  /** What the server last held, per document: the base of the next write and merge. */
+  private readonly bases = new Map<DocName, Base>();
+  private readonly watchers = new Map<DocName, DocWatcher>();
+  private readonly queues = new Map<DocName, Promise<unknown>>();
+  private readonly pending = new Map<DocName, number>();
+  private watching = false;
+  private polling = false;
   private readonly media = new Map<string, Promise<Blob | null>>();
   private readonly started: Promise<StoreMode>;
 
@@ -106,7 +136,7 @@ export class DataStore {
     }
   }
 
-  private async api(path: string, init: RequestInit = {}): Promise<Response | null> {
+  private async api(path: string, init: RequestInit = {}, quiet = false): Promise<Response | null> {
     try {
       const res = await fetch(path, {
         ...init,
@@ -119,20 +149,73 @@ export class DataStore {
       }
       return res;
     } catch {
-      this.error.set('The Umbrel did not answer. Changes are not being saved.');
+      if (!quiet) this.error.set('The Umbrel did not answer. Changes are not being saved.');
       return null;
     }
   }
 
   async getDoc(name: DocName): Promise<unknown> {
     if ((await this.ready()) === 'browser') return idbGet<unknown>(STORE_DOCS, name);
-    const res = await this.api(`/api/data/${name}`);
-    if (!res?.ok) return null;
+    return (await this.fetchDoc(name))?.value ?? null;
+  }
+
+  /** Read a document from the server and remember it as the base. Undefined if it failed. */
+  private async fetchDoc(name: DocName, quiet = false): Promise<Base | undefined> {
+    const res = await this.api(`/api/data/${name}`, {}, quiet);
+    if (!res?.ok) return undefined;
     try {
-      return await res.json();
+      const base: Base = { rev: readEtag(res.headers.get('etag')), value: await res.json() };
+      this.bases.set(name, base);
+      return base;
     } catch {
-      return null;
+      return undefined;
     }
+  }
+
+  /**
+   * Hear about a document changing elsewhere. The watcher's `apply` gets the merge of its own
+   * unsaved state with the change, never a bare overwrite. Server mode only.
+   */
+  watch(name: DocName, watcher: DocWatcher): void {
+    this.watchers.set(name, watcher);
+    if (this.watching) return;
+    this.watching = true;
+    void this.ready().then((mode) => {
+      if (mode !== 'server' || typeof window === 'undefined') return;
+      setInterval(() => void this.poll(), WATCH_MS);
+      document.addEventListener('visibilitychange', () => void this.poll());
+      window.addEventListener('focus', () => void this.poll());
+    });
+  }
+
+  private async poll(): Promise<void> {
+    if (this.polling || document.hidden || this.needsKey() || !this.key) return;
+    this.polling = true;
+    try {
+      const res = await this.api('/api/revisions', {}, true);
+      if (!res?.ok) return;
+      const { revisions } = (await res.json()) as { revisions?: Record<string, unknown> };
+      for (const [name, watcher] of this.watchers) {
+        const old = this.bases.get(name);
+        const rev = revisions?.[name];
+        if (!old || typeof rev !== 'string' || rev === (old.rev ?? 'none') || this.busy(name)) continue;
+        const theirs = await this.fetchDoc(name, true);
+        // A write of ours that started meanwhile merges against the new base itself.
+        if (!theirs || this.busy(name)) continue;
+        const next = mergeDocs(old.value, watcher.current(), theirs.value);
+        watcher.apply(next);
+        this.outside.set({ name, at: new Date() });
+        if (!same(next, theirs.value)) void this.putDoc(name, next);
+      }
+    } catch {
+      // A missed look; the next one comes in a few seconds.
+    } finally {
+      this.polling = false;
+    }
+  }
+
+  private busy(name: DocName): boolean {
+    return (this.pending.get(name) ?? 0) > 0;
   }
 
   async putDoc(name: DocName, value: unknown): Promise<boolean> {
@@ -140,12 +223,16 @@ export class DataStore {
     if ((await this.ready()) === 'browser') {
       ok = await idbSet(STORE_DOCS, name, value);
     } else {
-      const res = await this.api(`/api/data/${name}`, {
-        method: 'PUT',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(value),
-      });
-      ok = !!res?.ok;
+      // Writes to one document go one at a time, each from the base it was made against.
+      const base = this.bases.get(name);
+      this.pending.set(name, (this.pending.get(name) ?? 0) + 1);
+      const run = (this.queues.get(name) ?? Promise.resolve()).then(() => this.write(name, value, base));
+      this.queues.set(name, run.catch(() => false));
+      try {
+        ok = await run;
+      } finally {
+        this.pending.set(name, (this.pending.get(name) ?? 1) - 1);
+      }
     }
     if (ok) {
       this.lastSaved.set(new Date());
@@ -154,6 +241,37 @@ export class DataStore {
       this.error.set('That change could not be saved.');
     }
     return ok;
+  }
+
+  private async write(name: DocName, value: unknown, made: Base | undefined): Promise<boolean> {
+    let mine = value;
+    const now = this.bases.get(name);
+    if (made && now && now !== made) mine = mergeDocs(made.value, mine, now.value);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const base = this.bases.get(name);
+      const headers: Record<string, string> = { 'content-type': 'application/json' };
+      if (base) headers['if-match'] = `"${base.rev ?? 'none'}"`;
+      const res = await this.api(`/api/data/${name}`, { method: 'PUT', headers, body: JSON.stringify(mine) });
+      if (!res) return false;
+      if (res.status === 412) {
+        const theirs = await this.fetchDoc(name);
+        if (!theirs) return false;
+        mine = mergeDocs(base?.value ?? null, mine, theirs.value);
+        continue;
+      }
+      if (!res.ok) return false;
+      const body = (await res.json().catch(() => ({}))) as { revision?: unknown };
+      const rev = typeof body.revision === 'string' ? body.revision : readEtag(res.headers.get('etag'));
+      this.bases.set(name, { rev, value: JSON.parse(JSON.stringify(mine)) as unknown });
+      if (mine !== value) {
+        // Someone else's change came in: the store takes it, keeping what it typed since.
+        const watcher = this.watchers.get(name);
+        if (watcher) watcher.apply(mergeDocs(value, watcher.current(), mine));
+        this.outside.set({ name, at: new Date() });
+      }
+      return true;
+    }
+    return false;
   }
 
   /** Keep an image, returning its media id. The image's file name is not kept. */
@@ -207,6 +325,12 @@ export class DataStore {
     if ((await this.ready()) === 'browser') await idbDelete(STORE_MEDIA, id);
     else await this.api(`/api/media/${id}`, { method: 'DELETE' });
   }
+}
+
+/** `"abc"` (an ETag) to `abc`. */
+function readEtag(value: string | null): string | null {
+  const rev = value?.replace(/^W\//, '').replace(/^"(.*)"$/, '$1') ?? null;
+  return rev && rev !== 'none' ? rev : null;
 }
 
 /**

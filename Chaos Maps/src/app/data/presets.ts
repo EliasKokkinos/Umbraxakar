@@ -67,6 +67,13 @@ export class PresetStore {
 
   constructor() {
     void this.refresh();
+    this.store.watch('presets', {
+      current: () => this.doc ?? {},
+      apply: (value) => {
+        this.doc = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+        void this.refresh();
+      },
+    });
   }
 
   /** Re-read every key, for the running order's marks. */

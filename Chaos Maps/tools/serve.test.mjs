@@ -11,6 +11,8 @@ import {
   LIMITS,
   keyMatches,
   looksLikeAsset,
+  matchHeader,
+  revisionOf,
   resolveDmKey,
   resolvePath,
   sniffImage,
@@ -157,6 +159,7 @@ test('every data route needs the DM key', async (t) => {
     ['/api/auth', 'GET'],
     ['/api/data/sessions', 'GET'],
     ['/api/data/sessions', 'PUT'],
+    ['/api/revisions', 'GET'],
     ['/api/media', 'POST'],
     [`/api/media/${'a'.repeat(64)}.png`, 'GET'],
   ]) {
@@ -200,6 +203,66 @@ test('documents round-trip, start as null, and only the five exist', async (t) =
   assert.equal((await call('/api/data/sessions', { method: 'PUT', body: 'not json' })).status, 400);
   assert.equal((await call('/api/data/sessions', { method: 'PUT', body: '"a string"' })).status, 400);
   assert.equal((await call('/api/data/sessions', { method: 'DELETE' })).status, 405);
+});
+
+test('a document carries its revision, and If-Match refuses a stale write', async (t) => {
+  const { call } = await dataServer(t);
+  const first = await call('/api/data/bestiary');
+  assert.equal(first.headers.get('etag'), '"none"');
+
+  // Written blind, as the app always did: still accepted.
+  const v1 = { monsters: [], party: [] };
+  const put1 = await call('/api/data/bestiary', { method: 'PUT', body: JSON.stringify(v1) });
+  const rev1 = (await put1.json()).revision;
+  assert.equal(rev1, revisionOf(JSON.stringify(v1)));
+  assert.equal(put1.headers.get('etag'), `"${rev1}"`);
+  assert.equal((await call('/api/data/bestiary')).headers.get('etag'), `"${rev1}"`);
+
+  // The bridge writes at rev1.
+  const v2 = { monsters: [], party: [{ id: 'p1', name: 'Morrow' }] };
+  const put2 = await call('/api/data/bestiary', { method: 'PUT', headers: { 'if-match': `"${rev1}"` }, body: JSON.stringify(v2) });
+  assert.equal(put2.status, 200);
+  const rev2 = (await put2.json()).revision;
+
+  // The app, still at rev1, is refused and told the current revision; nothing is lost.
+  const stale = await call('/api/data/bestiary', { method: 'PUT', headers: { 'if-match': `"${rev1}"` }, body: JSON.stringify(v1) });
+  assert.equal(stale.status, 412);
+  assert.equal((await stale.json()).revision, rev2);
+  assert.deepEqual(await (await call('/api/data/bestiary')).json(), v2);
+
+  // * means "whatever is there".
+  assert.equal((await call('/api/data/bestiary', { method: 'PUT', headers: { 'if-match': '*' }, body: JSON.stringify(v1) })).status, 200);
+});
+
+test('concurrent writes at one revision: exactly one wins', async (t) => {
+  const { call } = await dataServer(t);
+  const rev = (await (await call('/api/data/cast', { method: 'PUT', body: '[]' })).json()).revision;
+  const results = await Promise.all(
+    [1, 2, 3, 4].map((n) =>
+      call('/api/data/cast', { method: 'PUT', headers: { 'if-match': `"${rev}"` }, body: JSON.stringify([{ id: `c${n}`, name: `N${n}` }]) }),
+    ),
+  );
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 412, 412, 412]);
+});
+
+test('revisions lists every document and follows writes', async (t) => {
+  const { call } = await dataServer(t);
+  const before = (await (await call('/api/revisions')).json()).revisions;
+  assert.deepEqual(Object.keys(before).sort(), ['bestiary', 'cast', 'handouts', 'presets', 'sessions']);
+  assert.equal(before.sessions, 'none');
+  await call('/api/data/sessions', { method: 'PUT', body: '[]' });
+  const after = (await (await call('/api/revisions')).json()).revisions;
+  assert.equal(after.sessions, revisionOf('[]'));
+  assert.equal(after.cast, 'none');
+  assert.equal((await call('/api/revisions', { method: 'POST' })).status, 405);
+});
+
+test('matchHeader reads ETag forms', () => {
+  assert.equal(matchHeader('"abc"'), 'abc');
+  assert.equal(matchHeader('W/"abc"'), 'abc');
+  assert.equal(matchHeader('*'), '*');
+  assert.equal(matchHeader(''), null);
+  assert.equal(matchHeader(undefined), null);
 });
 
 test('document and media paths cannot escape the data folder', async (t) => {

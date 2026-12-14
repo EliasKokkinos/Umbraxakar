@@ -112,6 +112,10 @@ video costs nothing extra to overlay and the lines stay crisp at any zoom.
   clears a handout or a portrait.
 - **The DM key.** Stored on the Umbrel, sessions and portraits sit behind a key the DM enters once
   per browser, because the box has no login and players share its network. The TV never needs it.
+- **The bridge.** Monsters, the party, sessions, notes, scenes, cast and handouts can also be added
+  from the DM's PC with a command (`tools/bridge.mjs`), without rebuilding or redeploying the app. An
+  open screen shows the addition within seconds and loses nothing the DM was typing. The bridge
+  fills the DM's preparation only; it never sends anything to the TV.
 
 ## Combat: the bestiary, the fight and the dice
 

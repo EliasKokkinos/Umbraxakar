@@ -89,7 +89,10 @@
 
   <main class="main">
     @if (m) {
-      <app-monster-editor [monster]="m" (changed)="edit($event)" (duplicate)="duplicate(m)" (deleted)="remove(m)" />
+      <!-- One editor per monster: a text typed and not yet saved never carries over to another. -->
+      @for (one of [m]; track one.id) {
+        <app-monster-editor [monster]="one" (changed)="edit($event)" (duplicate)="duplicate(one)" (deleted)="remove(one)" />
+      }
     } @else if (bestiary.loaded()) {
       <div class="blank">
         <app-icon name="dice" />

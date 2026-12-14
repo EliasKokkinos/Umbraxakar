@@ -42,13 +42,19 @@ export class BestiaryStore {
 
   constructor() {
     void this.load();
+    // A monster added by the bridge, or on another laptop, shows up here within seconds.
+    this.store.watch('bestiary', { current: () => this.snapshot(), apply: (value) => this.take(value) });
   }
 
   async load(): Promise<void> {
-    const doc = readBestiary(await this.store.getDoc('bestiary'));
+    this.take(await this.store.getDoc('bestiary'));
+    this.loaded.set(true);
+  }
+
+  private take(value: unknown): void {
+    const doc = readBestiary(value);
     this.monsters.set(doc.monsters);
     this.party.set(doc.party);
-    this.loaded.set(true);
   }
 
   byId(id: string | null): Monster | null {

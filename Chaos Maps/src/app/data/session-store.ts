@@ -57,6 +57,10 @@ export class SessionStore {
 
   constructor() {
     void this.load();
+    // Changes made by the bridge, or on another laptop, arrive within seconds.
+    this.store.watch('sessions', { current: () => this.sessions(), apply: (v) => this.sessions.set(readSessions(v)) });
+    this.store.watch('cast', { current: () => this.cast(), apply: (v) => this.cast.set(readCast(v)) });
+    this.store.watch('handouts', { current: () => this.handouts(), apply: (v) => this.handouts.set(readHandouts(v)) });
   }
 
   async load(): Promise<void> {

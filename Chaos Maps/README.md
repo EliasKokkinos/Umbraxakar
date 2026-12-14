@@ -128,6 +128,29 @@ the attack and the save's DC up for that one send. **Esc** takes the dice away; 
 themselves after a few seconds. The numbers are rolled with the browser's cryptographic random
 numbers before the throw; the 3D dice only show them.
 
+**The bridge.** `tools/bridge.mjs` adds to the Chaos Maps on the Umbrel from this PC's command
+line, with no rebuild or redeploy; an open control or bestiary screen shows the change within a
+few seconds, and nothing you are typing there is lost. It reads the DM key over the same SSH login
+the deploy uses, and never prints it.
+
+```
+npm run bridge -- status
+npm run bridge -- monster add "Bog Raider.md" "Rime Warden.md"
+npm run bridge -- monster add "Bog Raider.md" --replace      (an updated stat block, same monster)
+npm run bridge -- party set Morrow Iskra Vell
+npm run bridge -- session add "The Drowned Bell" --date 2026-12-20
+npm run bridge -- session notes 2026-12-20 notes.md --append
+npm run bridge -- session scene 2026-12-20 "D:\Maps\Coast\BELL_TOWER_50grid.m4v" --path Coast
+npm run bridge -- cast add "Old Tesk" --picture tesk.png --line "Keeper of the bell" --session 2026-12-20
+npm run bridge -- handout add "The letter" --image letter.jpg --session 2026-12-20
+```
+
+`npm run bridge -- help` lists everything. A stat block may be the archive's markdown, a 2014 or
+2024 book's text, a monster as JSON, or a `.chaosbestiary.json` export; `--dry-run` shows what it
+read without adding it, and anything it could not read is listed to check. `--json` gives
+machine-readable output. For another server, `--url`, and `--key-file` or `CHAOS_MAPS_KEY`.
+The bridge never touches the TV.
+
 **Keyboard.** Enter send · B black · H hold · ← → scenes · 1–9 prepare a scene · R / Shift R
 turn · F whole map · G grid · M measure · Esc clear the overlay (or cancel measuring) · /
 search the library · C combat. In combat: 1–9 roll · N / Shift N turns · A advantage · D

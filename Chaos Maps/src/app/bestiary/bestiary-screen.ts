@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BESTIARY_EXTENSION, BestiaryStore, readBestiaryFile } from '../data/bestiary-store';
 import { newId } from '../data/session';
@@ -52,6 +52,12 @@ export class BestiaryScreen {
   constructor() {
     // Opened directly (a bookmark, a reload), the page still carries index.html's dark default.
     this.theme.start();
+    // The monster on screen stays on screen. Without this, a monster added by the bridge or
+    // another laptop that sorts first would take the editor over in the middle of an edit.
+    effect(() => {
+      const shown = this.selected();
+      if (shown && untracked(this.chosenId) !== shown.id) this.chosenId.set(shown.id);
+    });
   }
 
   choose(m: Monster): void {

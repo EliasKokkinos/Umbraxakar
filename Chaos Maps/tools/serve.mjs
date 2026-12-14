@@ -13,6 +13,14 @@
 //   GET  /api/auth                204 if the DM key is right, else 401
 //   GET  /api/data/:doc           sessions | presets | cast | handouts | bestiary  (null if never written)
 //   PUT  /api/data/:doc           replace the document (JSON, at most 5 MB)
+//   GET  /api/revisions           every document's current revision, for noticing outside changes
+//
+// Revisions: a document's revision is a hash of its bytes, sent as its ETag. A PUT that carries
+// `If-Match` is written only if the document is still at that revision, else it gets 412 and
+// the current revision, so the writer can read again and merge. The app and the bridge
+// (tools/bridge) both write this way, which is what lets the bridge add a monster while the
+// app is open without either one losing the other's change. A PUT without `If-Match` replaces
+// the document as before.
 //   POST /api/media               an image body (png, jpeg, webp, gif, avif; at most 25 MB)
 //   GET  /api/media/:id           the image back
 //   DELETE /api/media/:id
@@ -168,6 +176,30 @@ async function writeAtomic(file, data) {
   await rename(temp, file);
 }
 
+/** A document's revision: a short hash of its bytes. `none` before it is first written. */
+export function revisionOf(text) {
+  return text === null ? 'none' : createHash('sha256').update(text).digest('hex').slice(0, 20);
+}
+
+/** `If-Match: "abc"` (or `W/"abc"`) to `abc`; `*` stays `*`; absent is null. */
+export function matchHeader(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const v = value.trim();
+  if (v === '*') return '*';
+  return v.replace(/^W\//, '').replace(/^"(.*)"$/, '$1');
+}
+
+/** One write at a time per document, so a revision check and its write cannot interleave. */
+function serially(locks, name, task) {
+  const run = (locks.get(name) ?? Promise.resolve()).then(task, task);
+  locks.set(name, run.catch(() => {}));
+  return run;
+}
+
+async function readDoc(file) {
+  return readFile(file, 'utf8').catch(() => null);
+}
+
 function json(res, status, body) {
   res.writeHead(status, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
   res.end(body === undefined ? undefined : JSON.stringify(body));
@@ -195,15 +227,22 @@ async function handleApi(req, res, path, data) {
     return;
   }
 
+  if (path === '/api/revisions') {
+    if (method !== 'GET') return json(res, 405, { error: 'GET only.' });
+    const revisions = {};
+    for (const name of DOCS) revisions[name] = await data.revision(name);
+    return json(res, 200, { revisions });
+  }
+
   const doc = /^\/api\/data\/([a-z]+)$/.exec(path);
   if (doc) {
     const name = doc[1];
     if (!DOCS.has(name)) return json(res, 404, { error: 'No such document.' });
     const file = join(data.dir, `${name}.json`);
     if (method === 'GET') {
-      const text = await readFile(file, 'utf8').catch(() => 'null');
-      res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
-      res.end(text);
+      const text = await readDoc(file);
+      res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store', etag: `"${revisionOf(text)}"` });
+      res.end(text ?? 'null');
       return;
     }
     if (method === 'PUT') {
@@ -215,8 +254,23 @@ async function handleApi(req, res, path, data) {
         return json(res, 400, { error: 'Not JSON.' });
       }
       if (parsed === null || typeof parsed !== 'object') return json(res, 400, { error: 'Expected an object or a list.' });
-      await writeAtomic(file, JSON.stringify(parsed));
-      json(res, 200, { ok: true, savedAt: new Date().toISOString() });
+      const expected = matchHeader(req.headers['if-match']);
+      const text = JSON.stringify(parsed);
+      const outcome = await serially(data.locks, name, async () => {
+        if (expected !== null && expected !== '*') {
+          const current = revisionOf(await readDoc(file));
+          if (current !== expected) return { conflict: current };
+        }
+        await writeAtomic(file, text);
+        data.forget(name);
+        return { revision: revisionOf(text) };
+      });
+      if (outcome.conflict) {
+        res.setHeader('etag', `"${outcome.conflict}"`);
+        return json(res, 412, { error: 'The document changed since it was read.', revision: outcome.conflict });
+      }
+      res.setHeader('etag', `"${outcome.revision}"`);
+      json(res, 200, { ok: true, savedAt: new Date().toISOString(), revision: outcome.revision });
       return;
     }
     res.writeHead(405, { allow: 'GET, PUT' }).end();
@@ -271,6 +325,30 @@ async function handleApi(req, res, path, data) {
 }
 
 /**
+ * The data folder, its key, the per-document write locks, and a revision cache keyed by each
+ * file's size and modification time, so polling `/api/revisions` does not hash every document.
+ */
+function dataStore(dir, key) {
+  const cache = new Map();
+  return {
+    dir,
+    key,
+    locks: new Map(),
+    forget: (name) => cache.delete(name),
+    async revision(name) {
+      const file = join(dir, `${name}.json`);
+      const info = await stat(file).catch(() => null);
+      if (!info) return 'none';
+      const seen = cache.get(name);
+      if (seen && seen.size === info.size && seen.mtime === info.mtimeMs) return seen.revision;
+      const revision = revisionOf(await readDoc(file));
+      cache.set(name, { size: info.size, mtime: info.mtimeMs, revision });
+      return revision;
+    },
+  };
+}
+
+/**
  * `options.data`, when given, is `{ dir, key }` and turns on the data API. Without it the
  * server is static and every data route answers 404.
  *
@@ -279,7 +357,7 @@ async function handleApi(req, res, path, data) {
  */
 export function createApp(appDir, options = {}) {
   const indexPath = join(resolve(appDir), 'index.html');
-  const data = options.data ? { dir: resolve(options.data.dir), key: options.data.key } : null;
+  const data = options.data ? dataStore(resolve(options.data.dir), options.data.key) : null;
   const access = options.access ?? null;
 
   return async function handle(req, res) {
