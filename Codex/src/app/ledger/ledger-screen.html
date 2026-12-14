@@ -91,6 +91,7 @@
                 [routerLink]="card.route"
                 [class.sel]="card.id === openId()"
                 [class.with-art]="!!card.art"
+                [class.dead]="!!card.dead"
                 [attr.aria-current]="card.id === openId() ? 'true' : null"
               >
                 @if (card.art; as art) {

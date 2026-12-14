@@ -50,6 +50,8 @@
   --c-teal: #0f8a83;
   --danger: #dc2626;
   --danger-bg: rgba(220, 38, 38, 0.08);
+  --dead-bg: #fdeeee; // the card of someone dead: a light red ground, the words stay ink
+  --dead-border: #f1c9c9;
 
   // The Codex's own.
   --accent: #2c6a1c; // Fern: 6.3:1 on the page
@@ -83,6 +85,8 @@
   --c-teal: #5cc8c0;
   --danger: #f87171;
   --danger-bg: rgba(248, 113, 113, 0.12);
+  --dead-bg: #2a1719;
+  --dead-border: #4d2a2d;
 
   --accent: #7fd36a; // Fern: 10.6:1 on the page
   --accent-soft: rgba(127, 211, 106, 0.13);
@@ -311,6 +315,13 @@ p {
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+
+  // The DM's ruling (14 December 2026): the dead are seen at a glance. Only the ground is red;
+  // the open card's green edge and the hover still win, and the status keeps its own dot.
+  &.dead {
+    background: var(--dead-bg);
+    border-color: var(--dead-border);
+  }
 }
 
 .tag {

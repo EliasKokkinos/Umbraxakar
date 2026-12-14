@@ -136,6 +136,14 @@ describe('cards and panels', () => {
     expect(d.sections[0].blocks[0]).toMatchObject({ kind: 'p', html: 'possibly the hand of the Drowned Saint; unconfirmed' });
   });
 
+  it('mark the dead, and only the dead, for a red card', () => {
+    const hask = dm.players.records.find((p) => p.id === 'hask')!;
+    expect(playerCard(hask).dead).toBe(true);
+    for (const id of ['tessaly', 'sable', 'orrin-varos']) {
+      expect(playerCard(dm.players.records.find((p) => p.id === id)!).dead).toBeUndefined();
+    }
+  });
+
   it('escape everything before it becomes markup', () => {
     const out = renderBlocks([
       { kind: 'p', text: '<img src=x onerror=alert(1)> **bold**' },

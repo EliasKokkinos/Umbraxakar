@@ -39,6 +39,8 @@ export interface LedgerCard {
   summary: string;
   /** The Company only: a portrait or a monogram. */
   art?: { src?: string; full?: string; monogram: string };
+  /** The Company only: the character is dead, by the same reading as the roster's status. */
+  dead?: boolean;
   /** Plain words: the kind, a rarity. Never a control, never coloured. */
   caption?: string;
   foot: FootItem[];
@@ -163,6 +165,7 @@ export function playerCard(p: PlayerEntry): LedgerCard {
   const current = p.sections.find((s) => /current status/i.test(s.heading));
   const summary = firstProse(current?.blocks ?? []) || firstProse(p.sections.flatMap((s) => s.blocks)) || plainText(p.rosterNotes[0] ?? p.note ?? '');
   const titles = titleLine(p);
+  const status = playerStatus(p);
   return {
     id: p.id,
     route: ['/company', p.id],
@@ -170,7 +173,8 @@ export function playerCard(p: PlayerEntry): LedgerCard {
     subtitle: p.fullName ?? p.raceClass,
     summary,
     art: { ...(p.portrait ? { src: p.portrait.thumb } : {}), monogram: monogram(p.name) },
-    foot: [playerStatus(p), ...(titles ? [{ text: titles }] : []), { text: p.runBy === 'dm' ? 'Run by the Dungeon Master' : `Played by ${p.player}` }],
+    ...(status.tone === 'bad' ? { dead: true } : {}),
+    foot: [status, ...(titles ? [{ text: titles }] : []), { text: p.runBy === 'dm' ? 'Run by the Dungeon Master' : `Played by ${p.player}` }],
   };
 }
 

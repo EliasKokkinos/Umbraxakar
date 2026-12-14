@@ -96,6 +96,7 @@
                 [id]="cardDomId(card.record.id)"
                 [routerLink]="['/npc', card.record.id]"
                 [class.sel]="card.record.id === openId()"
+                [class.dead]="card.tone === 'bad'"
                 [attr.aria-current]="card.record.id === openId() ? 'true' : null"
               >
                 @if (card.record.portrait; as portrait) {
