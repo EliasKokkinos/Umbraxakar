@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { STORE_DOCS, STORE_MEDIA, idbDelete, idbGet, idbSet } from './storage';
-import { isMediaId } from './session';
+import { MAP_ID, isMediaId } from './session';
 import { mergeDocs, same } from './merge';
 
 /**
@@ -18,6 +18,12 @@ import { mergeDocs, same } from './merge';
  * (`If-Match`), and a store that `watch`es a document hears about changes made elsewhere —
  * the bridge in `tools/bridge`, or another laptop — within a few seconds. A write that
  * crosses one is three-way merged (`merge.ts`) and written again, so neither side loses.
+ *
+ * A store sees a document through its readers, which drop what this build does not know (a
+ * field added later, or by the bridge). Those fields are not this window's to remove: every
+ * merge is made against the base *as this build reads it*, and every write lays this
+ * window's changes over the document as the server holds it, so what it cannot read it
+ * carries through untouched. A window that changed nothing never writes.
  */
 
 export type StoreMode = 'pending' | 'server' | 'browser';
@@ -28,10 +34,14 @@ export const KEY_HEADER = 'x-chaos-maps-key';
 /** How often the server is asked whether a document changed elsewhere. */
 export const WATCH_MS = 4000;
 
-/** A store's side of a watched document: what it holds now, and how to take a new value. */
+/**
+ * A store's side of a watched document: what it holds now, how to take a new value, and how
+ * it reads a stored one (its readers), so `current()` can be compared like with like.
+ */
 export interface DocWatcher {
   current(): unknown;
   apply(value: unknown): void;
+  read(value: unknown): unknown;
 }
 
 interface Base {
@@ -202,7 +212,7 @@ export class DataStore {
         const theirs = await this.fetchDoc(name, true);
         // A write of ours that started meanwhile merges against the new base itself.
         if (!theirs || this.busy(name)) continue;
-        const next = mergeDocs(old.value, watcher.current(), theirs.value);
+        const next = mergeDocs(watcher.read(old.value), watcher.current(), theirs.value);
         watcher.apply(next);
         this.outside.set({ name, at: new Date() });
         if (!same(next, theirs.value)) void this.putDoc(name, next);
@@ -244,7 +254,7 @@ export class DataStore {
   }
 
   private async write(name: DocName, value: unknown, made: Base | undefined): Promise<boolean> {
-    let mine = value;
+    let mine = this.overStored(name, value, made);
     const now = this.bases.get(name);
     if (made && now && now !== made) mine = mergeDocs(made.value, mine, now.value);
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -272,6 +282,26 @@ export class DataStore {
       return true;
     }
     return false;
+  }
+
+  /**
+   * This window's value laid over the document as it was read, so whatever this build's
+   * readers dropped (fields it does not know) is written back unchanged rather than erased.
+   */
+  private overStored(name: DocName, value: unknown, made: Base | undefined): unknown {
+    const watcher = this.watchers.get(name);
+    if (!watcher || !made) return value;
+    return mergeDocs(watcher.read(made.value), value, made.value);
+  }
+
+  /**
+   * A map the bridge stored for a scene, by its id. Null in browser mode or when it is gone.
+   * Not cached: maps can be large, and a scene changes rarely.
+   */
+  async getMap(id: string): Promise<Blob | null> {
+    if (!MAP_ID.test(id) || (await this.ready()) !== 'server') return null;
+    const res = await this.api(`/api/maps/${id}`);
+    return res?.ok ? res.blob() : null;
   }
 
   /** Keep an image, returning its media id. The image's file name is not kept. */

@@ -205,7 +205,8 @@ export class SessionsScreen {
     this.edit((s) => removeScene(s, sceneId));
   }
 
-  missing(ref: { key: string; path: string }): boolean {
+  missing(ref: { key: string; path: string; stored?: string }): boolean {
+    if (ref.stored) return false;
     const entries = this.library.entries();
     return entries.length > 0 && !findMap({ ...ref, name: '', size: 0, kind: 'image' }, entries);
   }

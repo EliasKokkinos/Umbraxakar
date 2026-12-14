@@ -73,6 +73,8 @@ export class PresetStore {
         this.doc = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
         void this.refresh();
       },
+      // The document is held as stored; each preset is read through `readPreset` on use.
+      read: (value) => value ?? {},
     });
   }
 

@@ -13,6 +13,7 @@ import {
   looksLikeAsset,
   matchHeader,
   revisionOf,
+  sniffMap,
   resolveDmKey,
   resolvePath,
   sniffImage,
@@ -160,6 +161,9 @@ test('every data route needs the DM key', async (t) => {
     ['/api/data/sessions', 'GET'],
     ['/api/data/sessions', 'PUT'],
     ['/api/revisions', 'GET'],
+    ['/api/maps', 'GET'],
+    ['/api/maps', 'POST'],
+    [`/api/maps/${'a'.repeat(64)}.mp4`, 'GET'],
     ['/api/media', 'POST'],
     [`/api/media/${'a'.repeat(64)}.png`, 'GET'],
   ]) {
@@ -255,6 +259,55 @@ test('revisions lists every document and follows writes', async (t) => {
   assert.equal(after.sessions, revisionOf('[]'));
   assert.equal(after.cast, 'none');
   assert.equal((await call('/api/revisions', { method: 'POST' })).status, 405);
+});
+
+test('sniffMap knows images and videos by their bytes', () => {
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from('ftypisom'), Buffer.alloc(20)]);
+  assert.equal(sniffMap(mp4), 'mp4');
+  assert.equal(sniffMap(Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0, 0])), 'webm');
+  assert.equal(sniffMap(PNG), 'png');
+  assert.equal(sniffMap(Buffer.from('<svg></svg>')), null);
+});
+
+test('maps are stored by content, listed, served and deleted', async (t) => {
+  const { call, dir } = await dataServer(t);
+  const video = Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from('ftypM4V '), Buffer.alloc(5000, 7)]);
+  const up = await call('/api/maps', { method: 'POST', body: video });
+  assert.equal(up.status, 201);
+  const { id, size, type } = await up.json();
+  assert.match(id, /^[a-f0-9]{64}\.mp4$/);
+  assert.equal(size, video.length);
+  assert.equal(type, 'video/mp4');
+  assert.equal((await call('/api/maps', { method: 'POST', body: video })).status, 201, 'the same map twice is one file');
+  assert.deepEqual((await (await call('/api/maps')).json()).maps, [{ id, size: video.length }]);
+  assert.deepEqual(await readdir(join(dir, 'maps')), [id], 'no temporary file is left behind');
+
+  const back = await call(`/api/maps/${id}`);
+  assert.equal(back.headers.get('content-type'), 'video/mp4');
+  assert.equal(back.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(Buffer.from(await back.arrayBuffer()), video);
+
+  const image = await (await call('/api/maps', { method: 'POST', body: PNG })).json();
+  assert.match(image.id, /\.png$/);
+
+  const refused = await call('/api/maps', { method: 'POST', body: '<html>not a map</html>' });
+  assert.equal(refused.status, 415);
+  assert.equal((await readdir(join(dir, 'maps'))).length, 2, 'a refused upload leaves nothing');
+
+  assert.equal((await call(`/api/maps/${id}`, { method: 'DELETE' })).status, 204);
+  assert.equal((await call(`/api/maps/${id}`)).status, 404);
+  assert.equal((await call('/api/maps/..%2Fdm-key')).status, 400);
+  assert.equal((await call(`/api/maps/${'a'.repeat(64)}.exe`)).status, 400);
+});
+
+test('a map over the cap is refused and leaves nothing', async (t) => {
+  const { call, dir } = await dataServer(t);
+  const cap = LIMITS.map;
+  LIMITS.map = 1000;
+  t.after(() => (LIMITS.map = cap));
+  const res = await call('/api/maps', { method: 'POST', body: Buffer.concat([PNG, Buffer.alloc(5000)]) });
+  assert.equal(res.status, 413);
+  assert.deepEqual(await readdir(join(dir, 'maps')).catch(() => []), []);
 });
 
 test('matchHeader reads ETag forms', () => {

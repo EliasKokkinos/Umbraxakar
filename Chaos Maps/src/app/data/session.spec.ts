@@ -10,6 +10,7 @@ import {
   gridStatus,
   isMediaId,
   mergeById,
+  readScene,
   mergePresets,
   moveScene,
   newId,
@@ -212,5 +213,22 @@ describe('gridStatus', () => {
     expect(gridStatus(ref, new Set([ref.key]))).toEqual({ tone: 'ok', label: 'Grid set' });
     expect(gridStatus(ref, new Set())).toEqual({ tone: 'warn', label: 'Confirm 50 px' });
     expect(gridStatus({ key: 'u:1', name: 'Undercroft_gridless.jpg' }, new Set()).label).toBe('Needs a grid');
+  });
+});
+
+describe('a scene map stored on the Umbrel', () => {
+  const base = { name: 'Field.jpg', size: 1234, path: 'Field.jpg', kind: 'image' };
+  const id = `${'ab'.repeat(32)}.jpg`;
+
+  it('keeps a stored map id', () => {
+    expect(readScene({ id: 'scene1', title: 'Field', map: { ...base, stored: id }, turn: null, frame: WHOLE_MAP, notes: '' })?.map.stored).toBe(id);
+  });
+
+  it('drops anything that is not a map id, so it can never name a path', () => {
+    for (const stored of ['../dm-key', `${'ab'.repeat(32)}.exe`, 'Field.jpg', 42]) {
+      const scene = readScene({ id: 'scene1', title: 'Field', map: { ...base, stored }, turn: null, frame: WHOLE_MAP, notes: '' });
+      expect(scene?.map.stored).toBeUndefined();
+      expect(scene?.map.name).toBe('Field.jpg');
+    }
   });
 });

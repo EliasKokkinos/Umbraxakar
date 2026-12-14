@@ -38,6 +38,9 @@ group and to let the DM match the second group instead of fighting it.
   converts, copies or deletes a map. Handouts and portraits are the one exception: they are small
   stills, and the app keeps its own copy of the ones the DM adds, so a session can be resumed on any
   screen. That copy belongs to the app; removing it never touches the DM's original.
+  Maps have one exception of their own: a session built with the bridge copies its scenes' maps to
+  the Umbrel, so it is ready at the table with no library folder (the DM asked for this on
+  14 December 2026). The app itself never uploads a map, and the library stays read-only.
 
 ## The two screens
 
@@ -116,6 +119,8 @@ video costs nothing extra to overlay and the lines stay crisp at any zoom.
   from the DM's PC with a command (`tools/bridge.mjs`), without rebuilding or redeploying the app. An
   open screen shows the addition within seconds and loses nothing the DM was typing. The bridge
   fills the DM's preparation only; it never sends anything to the TV.
+  A session it builds is ready to run: each scene's map is copied to the Umbrel and opens from there
+  when the library has no such file, and each map can be given its grid. The DM adjusts from there.
 
 ## Combat: the bestiary, the fight and the dice
 

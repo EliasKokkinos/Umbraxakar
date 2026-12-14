@@ -30,13 +30,14 @@ import {
   toggleId,
   touch,
 } from '../../src/app/data/session';
-import { kindFor } from '../../src/app/data/map-source';
-import { WHOLE_MAP } from '../../src/app/grid/view';
+import { kindFor, mapKey } from '../../src/app/data/map-source';
+import { Turn, WHOLE_MAP, normaliseTurn } from '../../src/app/grid/view';
+import { DEFAULT_GRID, GridShape, GridSpec, normaliseSpec } from '../../src/app/grid/grid';
 import { mergeDocs } from '../../src/app/data/merge';
 import { actionChips, skillsText } from '../../src/app/dice/describe';
 import { SECTION_ORDER, SECTION_TITLES, signed } from '../../src/app/dice/monster';
 
-export { actionChips, mergeDocs, readBestiary, SECTION_ORDER, SECTION_TITLES, signed, skillsText, readCast, readHandouts, readSessions, sortSessions };
+export { actionChips, mapKey, mergeDocs, readBestiary, SECTION_ORDER, SECTION_TITLES, signed, skillsText, readCast, readHandouts, readSessions, sortSessions };
 export type { Bestiary, CastMember, Handout, Monster, PartyMember, Session };
 
 export const KEY_HEADER = 'x-chaos-maps-key';
@@ -139,6 +140,36 @@ export class Client {
 
   async deleteMedia(id: string): Promise<void> {
     if (isMediaId(id)) await this.call(`/api/media/${id}`, { method: 'DELETE' });
+  }
+
+  /** Every map stored on the server. */
+  async maps(): Promise<{ id: string; size: number }[]> {
+    const res = await this.call('/api/maps');
+    if (!res.ok) throw new BridgeError('This server cannot store maps yet. Deploy Chaos Maps again.');
+    return ((await res.json()) as { maps: { id: string; size: number }[] }).maps;
+  }
+
+  /**
+   * Store a map on the server, streamed. `body` may be a stream, so a large video never sits
+   * in memory. The server names it by its content and checks its bytes.
+   */
+  async uploadMap(body: BodyInit, size: number): Promise<string> {
+    const res = await this.call('/api/maps', {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream', 'content-length': String(size) },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+    const answer = (await res.json().catch(() => ({}))) as { id?: unknown; error?: string };
+    if (res.status === 413) throw new BridgeError('That map is over 2 GB.');
+    if (!res.ok || typeof answer.id !== 'string' || !MAP_ID.test(answer.id)) {
+      throw new BridgeError(answer.error ?? `The map was refused (${res.status}).`);
+    }
+    return answer.id;
+  }
+
+  async deleteMap(id: string): Promise<void> {
+    if (MAP_ID.test(id)) await this.call(`/api/maps/${id}`, { method: 'DELETE' });
   }
 }
 
@@ -307,13 +338,71 @@ export function setHoldLine(session: Session, text: string): Session {
  * that folder and the file name, as the app's library builds it, and only the file name for
  * a map at the top. The app finds the map by name and size first, and by that path second.
  */
-export function addScene(session: Session, map: { name: string; size: number; folder: string }, title: string): Session {
+export function addScene(session: Session, map: { name: string; size: number; folder: string; stored?: string }, title: string): Session {
   const kind = kindFor(map.name);
   if (!kind) throw new BridgeError(`${map.name} is not a map Chaos Maps can show (images and videos only).`);
   const folder = map.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
   const path = folder ? `${folder}/${map.name}` : map.name;
-  const scene = sceneFor({ name: map.name, size: map.size, path, kind }, { turn: 0, frame: WHOLE_MAP }, 0);
+  const made = sceneFor({ name: map.name, size: map.size, path, kind }, { turn: 0, frame: WHOLE_MAP }, 0);
+  const scene = { ...made, map: map.stored ? { ...made.map, stored: map.stored } : made.map };
   return { ...session, scenes: [...session.scenes, title ? { ...scene, title: title.slice(0, TEXT_LIMITS.name) } : scene] };
+}
+
+/** Point every scene that shows this map (by name and size) at its copy on the server. */
+export function attachStored(session: Session, key: string, stored: string): { session: Session; count: number } {
+  let count = 0;
+  const scenes = session.scenes.map((scene) => {
+    if (scene.map.key !== key) return scene;
+    count++;
+    return { ...scene, map: { ...scene.map, stored } };
+  });
+  return { session: { ...session, scenes }, count };
+}
+
+/** Every stored map a session still uses. */
+export function storedInUse(sessions: readonly Session[]): Set<string> {
+  return new Set(sessions.flatMap((s) => s.scenes.flatMap((scene) => (scene.map.stored ? [scene.map.stored] : []))));
+}
+
+// ---------------------------------------------------------------- grids
+
+export const MAP_ID = /^[a-f0-9]{64}\.(png|jpg|webp|gif|avif|mp4|webm)$/;
+
+export interface GridChoice {
+  /** Cell pitch in source pixels (across the flats for hex). */
+  size: number;
+  shape?: GridShape;
+  offsetX?: number;
+  offsetY?: number;
+  angle?: number;
+  colour?: string;
+  opacity?: number;
+  turn?: number;
+}
+
+/**
+ * A map's preset, stored against the map's identity as the app stores it (`presets.ts`,
+ * version 2): every value through the grid's own normaliser, so it can never be broken.
+ * Settings not given keep what the map already had, or the app's defaults.
+ */
+export function setGrid(doc: unknown, map: { name: string; size: number }, choice: GridChoice): { value: Record<string, unknown>; result: { key: string; grid: GridSpec; turn: Turn } } {
+  const presets = doc && typeof doc === 'object' && !Array.isArray(doc) ? { ...(doc as Record<string, unknown>) } : {};
+  const key = mapKey(map);
+  const before = presets[key] as { grid?: Partial<GridSpec>; turn?: unknown } | undefined;
+  const old: Partial<GridSpec> = before && typeof before === 'object' ? (before.grid ?? (before as Partial<GridSpec>)) : {};
+  const given = Object.fromEntries(Object.entries(choice).filter(([k, v]) => k !== 'turn' && v !== undefined)) as Partial<GridSpec>;
+  const grid = normaliseSpec({ ...DEFAULT_GRID, ...old, ...given, visible: true });
+  if (Math.abs(grid.size - choice.size) > 1e-9) throw new BridgeError(`A cell must be between 8 and 1000 pixels; ${choice.size} is not.`);
+  const turn = normaliseTurn(choice.turn ?? before?.turn ?? 0);
+  presets[key] = { v: 2, grid, turn };
+  return { value: presets, result: { key, grid, turn } };
+}
+
+export function gridOf(doc: unknown, map: { name: string; size: number }): { grid: GridSpec; turn: Turn } | null {
+  const stored = doc && typeof doc === 'object' ? (doc as Record<string, unknown>)[mapKey(map)] : undefined;
+  if (!stored || typeof stored !== 'object') return null;
+  const v = stored as { grid?: Partial<GridSpec>; turn?: unknown };
+  return { grid: normaliseSpec(v.grid ?? (stored as Partial<GridSpec>)), turn: normaliseTurn(v.turn) };
 }
 
 export function linkTo(session: Session, list: 'cast' | 'handouts', id: string): Session {

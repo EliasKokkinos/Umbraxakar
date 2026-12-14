@@ -23,6 +23,12 @@ export interface MapRef {
   path: string;
   size: number;
   kind: MapKind;
+  /**
+   * A copy of the map kept on the Umbrel, put there by the bridge so the session is ready
+   * without a library folder. Opened only when the library has no such map. Absent for a
+   * scene made in the app.
+   */
+  stored?: string;
 }
 
 export interface SessionScene {
@@ -89,6 +95,8 @@ const ID = /^[A-Za-z0-9_-]{1,64}$/;
  * so the shape alone rules out traversal; the browser store uses the same shape.
  */
 export const MEDIA_ID = /^[a-f0-9]{64}\.(png|jpg|webp|gif|avif)$/;
+/** A stored map's id on the server: a hex digest and the extension its bytes say it has. */
+export const MAP_ID = /^[a-f0-9]{64}\.(png|jpg|webp|gif|avif|mp4|webm)$/;
 
 export function isId(value: unknown): value is string {
   return typeof value === 'string' && ID.test(value);
@@ -145,6 +153,7 @@ export function readMapRef(value: unknown): MapRef | null {
     path: text(v.path, 1000) || name,
     size,
     kind: v.kind === 'video' ? 'video' : 'image',
+    ...(typeof v.stored === 'string' && MAP_ID.test(v.stored) ? { stored: v.stored } : {}),
   };
 }
 

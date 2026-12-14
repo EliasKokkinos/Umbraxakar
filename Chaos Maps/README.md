@@ -140,7 +140,10 @@ npm run bridge -- monster add "Bog Raider.md" --replace      (an updated stat bl
 npm run bridge -- party set Morrow Iskra Vell
 npm run bridge -- session add "The Drowned Bell" --date 2026-12-20
 npm run bridge -- session notes 2026-12-20 notes.md --append
-npm run bridge -- session scene 2026-12-20 "D:\Maps\Coast\BELL_TOWER_50grid.m4v" --path Coast
+npm run bridge -- session scene 2026-12-20 "D:\Maps\Coast\BELL_TOWER_50grid.m4v" --path Coast --grid 50
+npm run bridge -- session maps 2026-12-20 "D:\Maps\Coast\HARBOUR.jpg"   (copy a map for scenes that exist)
+npm run bridge -- map grid "D:\Maps\Coast\HARBOUR.jpg" --grid 70 --grid-offset 12,4
+npm run bridge -- maps prune                                          (delete copies no scene uses)
 npm run bridge -- cast add "Old Tesk" --picture tesk.png --line "Keeper of the bell" --session 2026-12-20
 npm run bridge -- handout add "The letter" --image letter.jpg --session 2026-12-20
 ```
@@ -150,6 +153,12 @@ npm run bridge -- handout add "The letter" --image letter.jpg --session 2026-12-
 read without adding it, and anything it could not read is listed to check. `--json` gives
 machine-readable output. For another server, `--url`, and `--key-file` or `CHAOS_MAPS_KEY`.
 The bridge never touches the TV.
+
+A scene added by the bridge is ready to run. Its map is copied to the Umbrel (`--no-upload` skips
+that), so `/control` opens it even in a browser with no library folder; if the library has the same
+file, the library's copy is used. `--grid <px>` (with `--grid-offset x,y`, `--hex pointy|flat`,
+`--grid-angle`, `--turn`) saves the map's grid exactly as Measure the grid would, so there is no
+"Needs a grid". Everything stays adjustable in the app.
 
 **Keyboard.** Enter send · B black · H hold · ← → scenes · 1–9 prepare a scene · R / Shift R
 turn · F whole map · G grid · M measure · Esc clear the overlay (or cancel measuring) · /

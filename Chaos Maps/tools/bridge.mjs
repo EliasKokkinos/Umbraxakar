@@ -13,7 +13,10 @@
 // The DM key: CHAOS_MAPS_KEY, or --key-file / CHAOS_MAPS_KEY_FILE, or (for the Umbrel) read
 // over this PC's SSH login from the app's data folder, into memory only. It is never printed.
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,7 +50,21 @@ Sessions
   session add <name> [--date yyyy-mm-dd]
   session notes <session> <file|-> [--append]
   session hold-line <session> <text>
-  session scene <session> <map file> [--title <title>] [--path <folder below the library>]
+  session scene <session> <map file> [--title <title>] [--path <folder below the library>] [grid]
+                                          copies the map to the Umbrel, so the scene opens
+                                          without a library folder (--no-upload to skip)
+  session maps <session> <map file>...    copy maps to the Umbrel for scenes that already
+                                          show them (matched by name and size)
+
+Maps and grids
+  map grid <map file> --grid <px> [grid]  save a map's grid, as Measure the grid would
+  map show <map file>                     the grid saved for a map
+  maps list                               the maps stored on the Umbrel
+  maps prune                              delete stored maps no scene uses any more
+
+  [grid] options: --grid <cell size in the map's pixels>  --grid-offset <x>,<y>
+                  --hex pointy|flat  --grid-angle <deg>  --grid-colour #rrggbb
+                  --grid-opacity <0-1>  --turn 0|90|180|270
 
 Cast and handouts
   cast list
@@ -89,7 +106,7 @@ async function loadCore() {
 function parseArgs(argv) {
   const flags = {};
   const args = [];
-  const booleans = new Set(['json', 'replace', 'dry-run', 'append', 'help']);
+  const booleans = new Set(['json', 'replace', 'dry-run', 'append', 'help', 'no-upload']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith('--')) {
@@ -145,6 +162,66 @@ async function readImage(path) {
   if (!path) fail('Give the image with --picture or --image.');
   return new Uint8Array(await readFile(path).catch(() => fail(`Cannot read ${path}.`)));
 }
+
+async function hashFile(path) {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest('hex');
+}
+
+/** Copy a map to the Umbrel, streamed, unless the same bytes are already there. */
+async function storeMap(client, path, size) {
+  const hash = await hashFile(path);
+  const existing = (await client.maps()).find((m) => m.id.startsWith(`${hash}.`));
+  if (existing) return existing.id;
+  return client.uploadMap(Readable.toWeb(createReadStream(path)), size);
+}
+
+async function mapFile(path) {
+  const info = await stat(path).catch(() => null);
+  if (!info?.isFile()) fail(`Cannot read ${path}.`);
+  return { name: basename(path), size: info.size };
+}
+
+/** The grid options, or null when none were given. */
+function gridChoice(flags) {
+  const keys = ['grid', 'grid-offset', 'hex', 'grid-angle', 'grid-colour', 'grid-opacity', 'turn'];
+  if (!keys.some((k) => flags[k] !== undefined)) return null;
+  if (flags.grid === undefined) fail('Give the cell size with --grid <pixels>.');
+  const number = (value, what) => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) fail(`${what} must be a number.`);
+    return n;
+  };
+  const choice = { size: number(flags.grid, '--grid') };
+  if (flags['grid-offset'] !== undefined) {
+    const [x, y] = String(flags['grid-offset']).split(',');
+    choice.offsetX = number(x, '--grid-offset x');
+    choice.offsetY = number(y ?? '0', '--grid-offset y');
+  }
+  if (flags.hex !== undefined) {
+    if (!['pointy', 'flat'].includes(flags.hex)) fail('--hex is pointy or flat.');
+    choice.shape = `hex-${flags.hex}`;
+  }
+  if (flags['grid-angle'] !== undefined) choice.angle = number(flags['grid-angle'], '--grid-angle');
+  if (flags['grid-colour'] !== undefined) {
+    if (!/^#[0-9a-f]{6}$/i.test(flags['grid-colour'])) fail('--grid-colour is #rrggbb.');
+    choice.colour = flags['grid-colour'];
+  }
+  if (flags['grid-opacity'] !== undefined) choice.opacity = number(flags['grid-opacity'], '--grid-opacity');
+  if (flags.turn !== undefined) {
+    if (!['0', '90', '180', '270'].includes(String(flags.turn))) fail('--turn is 0, 90, 180 or 270.');
+    choice.turn = Number(flags.turn);
+  }
+  return choice;
+}
+
+function gridLine(g) {
+  const shape = g.grid.shape === 'square' ? 'square' : g.grid.shape.replace('hex-', 'hex, ') + ' top';
+  return `${shape} grid, ${+g.grid.size.toFixed(3)} px cells, offset ${+g.grid.offsetX.toFixed(2)},${+g.grid.offsetY.toFixed(2)}${g.grid.angle ? `, ${g.grid.angle}°` : ''}${g.turn ? `, turned ${g.turn}°` : ''}`;
+}
+
+const megabytes = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 class Exit extends Error {}
 function fail(message) {
@@ -212,7 +289,9 @@ async function main(argv) {
         const read = async (n) => (await c.read(n)).value;
         const bestiary = core.readBestiary(await read('bestiary'));
         const sessions = core.readSessions(await read('sessions'));
+        const maps = await c.maps().catch(() => []);
         const counts = {
+          maps: maps.length,
           monsters: bestiary.monsters.length,
           party: bestiary.party.length,
           sessions: sessions.length,
@@ -221,7 +300,8 @@ async function main(argv) {
         };
         say(
           `Chaos Maps at ${url}: the key works.\n` +
-            `  ${counts.monsters} monsters, ${counts.party} in the party, ${counts.sessions} sessions, ${counts.cast} cast, ${counts.handouts} handouts.`,
+            `  ${counts.monsters} monsters, ${counts.party} in the party, ${counts.sessions} sessions, ${counts.cast} cast, ${counts.handouts} handouts.\n` +
+            `  ${counts.maps} maps stored (${megabytes(maps.reduce((n, m) => n + m.size, 0))}).`,
           { url, counts, revisions },
         );
         return;
@@ -302,7 +382,7 @@ async function main(argv) {
         }
         if (verb === 'show') {
           const s = core.findSession(core.readSessions((await c.read('sessions')).value), need(rest.join(' ') || undefined, 'the session'));
-          const scenes = s.scenes.map((sc, i) => `  ${i + 1}. ${sc.title}  (${sc.map.path || sc.map.name})`);
+          const scenes = s.scenes.map((sc, i) => `  ${i + 1}. ${sc.title}  (${sc.map.path || sc.map.name}${sc.map.stored ? ', on the Umbrel' : ''})`);
           say([sessionLine(s), ...scenes, s.holdLine && `  Hold line: ${s.holdLine}`, s.notes && `  Notes:\n${s.notes.replace(/^/gm, '    ')}`].filter(Boolean).join('\n'), s);
           return;
         }
@@ -327,13 +407,77 @@ async function main(argv) {
         }
         if (verb === 'scene') {
           const [ref, file] = rest;
-          const info = await stat(need(file, 'the map file')).catch(() => fail(`Cannot read ${file}.`));
-          const map = { name: basename(file), size: info.size, folder: flags.path ?? '' };
-          const s = await c.change('sessions', (doc) =>
-            core.editSession(doc, need(ref, 'the session'), now(), (x) => core.addScene(x, map, flags.title ?? '')),
-          );
+          const choice = gridChoice(flags);
+          const found = await mapFile(need(file, 'the map file'));
+          // Check the session before copying anything.
+          core.findSession(core.readSessions((await c.read('sessions')).value), need(ref, 'the session'));
+          const stored = flags['no-upload'] ? undefined : await storeMap(c, file, found.size);
+          const map = { ...found, folder: flags.path ?? '', stored };
+          const s = await c.change('sessions', (doc) => core.editSession(doc, ref, now(), (x) => core.addScene(x, map, flags.title ?? '')));
           const scene = s.scenes.at(-1);
-          say(`Added ${scene.title} to ${s.name} as scene ${s.scenes.length}. It finds the map in the library by name and size.`, { session: s.id, scene });
+          const grid = choice ? await c.change('presets', (doc) => core.setGrid(doc, found, choice)) : null;
+          say(
+            `Added ${scene.title} to ${s.name} as scene ${s.scenes.length}.` +
+              (stored ? ' The map is on the Umbrel, so it opens without a library folder.' : ' It finds the map in the library by name and size.') +
+              (grid ? ` ${gridLine(grid)}.` : ''),
+            { session: s.id, scene, grid },
+          );
+          return;
+        }
+        if (verb === 'maps') {
+          const [ref, ...files] = rest;
+          if (!files.length) fail('Give the map files.');
+          core.findSession(core.readSessions((await c.read('sessions')).value), need(ref, 'the session'));
+          const results = [];
+          for (const file of files) {
+            const found = await mapFile(file);
+            const stored = await storeMap(c, file, found.size);
+            let count = 0;
+            await c.change('sessions', (doc) =>
+              core.editSession(doc, ref, now(), (x) => {
+                const r = core.attachStored(x, core.mapKey(found), stored);
+                count = r.count;
+                return r.session;
+              }),
+            );
+            results.push({ name: found.name, stored, scenes: count });
+          }
+          say(results.map((r) => `${r.name}: ${r.scenes ? `on the Umbrel for ${r.scenes} scene${r.scenes > 1 ? 's' : ''}` : 'stored, but no scene in this session shows it'}`).join('\n'), results);
+          return;
+        }
+        break;
+      }
+
+      case 'map': {
+        const file = need(rest[0], 'the map file');
+        const found = await mapFile(file);
+        const c = await connect();
+        if (verb === 'grid') {
+          const choice = gridChoice(flags) ?? fail('Give the cell size with --grid <pixels>.');
+          const grid = await c.change('presets', (doc) => core.setGrid(doc, found, choice));
+          say(`${found.name}: ${gridLine(grid)}.`, grid);
+          return;
+        }
+        if (verb === 'show') {
+          const grid = core.gridOf((await c.read('presets')).value, found);
+          say(grid ? `${found.name}: ${gridLine(grid)}.` : `${found.name} has no grid yet.`, grid);
+          return;
+        }
+        break;
+      }
+
+      case 'maps': {
+        const c = await connect();
+        const maps = await c.maps();
+        const used = core.storedInUse(core.readSessions((await c.read('sessions')).value));
+        if (verb === 'list' || !verb) {
+          say(maps.map((m) => `${m.id}  ${megabytes(m.size)}${used.has(m.id) ? '' : '  (no scene uses it)'}`).join('\n') || 'No maps stored.', maps.map((m) => ({ ...m, used: used.has(m.id) })));
+          return;
+        }
+        if (verb === 'prune') {
+          const unused = maps.filter((m) => !used.has(m.id));
+          for (const m of unused) await c.deleteMap(m.id);
+          say(`Deleted ${unused.length} stored map${unused.length === 1 ? '' : 's'} no scene uses (${megabytes(unused.reduce((n, m) => n + m.size, 0))}).`, { deleted: unused });
           return;
         }
         break;

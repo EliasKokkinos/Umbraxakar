@@ -43,7 +43,7 @@ export class BestiaryStore {
   constructor() {
     void this.load();
     // A monster added by the bridge, or on another laptop, shows up here within seconds.
-    this.store.watch('bestiary', { current: () => this.snapshot(), apply: (value) => this.take(value) });
+    this.store.watch('bestiary', { current: () => this.snapshot(), apply: (value) => this.take(value), read: readBestiary });
   }
 
   async load(): Promise<void> {

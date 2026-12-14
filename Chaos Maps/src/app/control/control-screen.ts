@@ -349,7 +349,8 @@ export class ControlScreen implements OnDestroy {
     const entries = this.library.entries();
     const s = this.session();
     if (!s || entries.length === 0) return new Set();
-    return new Set(s.scenes.filter((scene) => !findMap(scene.map, entries)).map((scene) => scene.id));
+    // A scene with a copy on the Umbrel is never missing: it opens from there.
+    return new Set(s.scenes.filter((scene) => !scene.map.stored && !findMap(scene.map, entries)).map((scene) => scene.id));
   });
 
   readonly sessionHandouts = computed(() => this.session()?.handouts ?? []);
@@ -532,10 +533,14 @@ export class ControlScreen implements OnDestroy {
     if (s) this.sessions.update(s.id, (x) => ({ ...x, lastOpenedAt: new Date().toISOString() }));
   }
 
+  /** Counts scene requests, so a slow map from the Umbrel cannot replace a later choice. */
+  private sceneAsk = 0;
+
   async prepareScene(index: number): Promise<void> {
     const s = this.session();
     const scene = s?.scenes[index];
     if (!scene) return;
+    const asked = ++this.sceneAsk;
     this.releaseHandout();
     this.awaiting.set(null);
 
@@ -550,6 +555,18 @@ export class ControlScreen implements OnDestroy {
 
     await this.libraryReady;
     const found = findMap(scene.map, this.library.entries());
+    if (!found && scene.map.stored) {
+      // The bridge kept a copy on the Umbrel: open that, exactly as if it had been dragged in.
+      this.notice.set(`Opening ${scene.title} from the Umbrel…`);
+      const blob = await this.store.getMap(scene.map.stored);
+      if (asked !== this.sceneAsk) return;
+      if (blob) {
+        const file = new File([blob], scene.map.name, { type: blob.type });
+        await this.load(file, { name: scene.map.name, path: scene.map.path, size: file.size, kind: scene.map.kind }, scene);
+        return;
+      }
+    }
+    if (asked !== this.sceneAsk) return;
     if (!found) {
       this.awaiting.set(scene);
       this.notice.set(`"${scene.title}" is not in the library. Drag ${scene.map.name} in and it opens with this scene's view.`);
@@ -588,6 +605,7 @@ export class ControlScreen implements OnDestroy {
   // ---- handouts and cast ----
 
   async prepareHandout(handout: Handout): Promise<void> {
+    this.sceneAsk++;
     const image = await this.sessions.image(handout.image);
     if (!image) {
       this.notice.set('That handout could not be read.');
@@ -636,6 +654,7 @@ export class ControlScreen implements OnDestroy {
   async openEntry(entry: LibraryEntry, event?: MouseEvent): Promise<void> {
     // A mouse click hands focus back to the page so Enter sends; keyboard focus stays put.
     if (event && event.detail > 0) (event.currentTarget as HTMLElement | null)?.blur();
+    this.sceneAsk++;
     try {
       const file = await entry.handle.getFile();
       await this.load(file, entry.meta);
@@ -675,6 +694,7 @@ export class ControlScreen implements OnDestroy {
   }
 
   private openFile(file: File): void {
+    this.sceneAsk++;
     const meta = metaFor(file);
     if (!meta) {
       this.notice.set(`${file.name} is not an image or a video.`);

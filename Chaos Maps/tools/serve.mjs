@@ -24,13 +24,20 @@
 //   POST /api/media               an image body (png, jpeg, webp, gif, avif; at most 25 MB)
 //   GET  /api/media/:id           the image back
 //   DELETE /api/media/:id
+//   POST /api/maps                a map, for a session's scene (image or video; at most 2 GB, streamed to disk)
+//   GET  /api/maps                every stored map's id and size
+//   GET  /api/maps/:id            the map back
+//   DELETE /api/maps/:id
 //
 // Every route but health needs the DM key in the `x-chaos-maps-key` header. The Umbrel sits
 // on the LAN and the tailnet with no login in front of the app, and these documents hold the
 // DM's notes and portraits the players have not met yet. The key comes from DM_KEY, or is
 // generated into DATA_DIR/dm-key on first run. The TV never needs it.
 //
-// Map files are never stored here. They stay on the DM's disk.
+// Maps are stored only when the bridge (tools/bridge.mjs) uploads one for a session's scene,
+// so a session built from the PC is ready at the table without a library folder. The app
+// itself never uploads a map; its library stays read-only on the DM's disk. Stored maps are
+// named by content (SHA-256), never by file name, and their type comes from their bytes.
 //
 // Cloudflare Access (cf-access.mjs): with CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD both set,
 // every request but /api/health is checked before anything else, the DM key included. A
@@ -40,7 +47,8 @@
 // two variables nothing changes.
 import { createServer } from 'node:http';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { accessGateFromEnv, describeGate, refuse } from './cf-access.mjs';
@@ -90,7 +98,7 @@ export function looksLikeAsset(urlPath) {
 
 export const KEY_HEADER = 'x-chaos-maps-key';
 export const DOCS = new Set(['sessions', 'presets', 'cast', 'handouts', 'bestiary']);
-export const LIMITS = { json: 5 * 1024 * 1024, image: 25 * 1024 * 1024 };
+export const LIMITS = { json: 5 * 1024 * 1024, image: 25 * 1024 * 1024, map: 2 * 1024 * 1024 * 1024 };
 
 /** A media id: the SHA-256 of the bytes plus the extension. The shape alone rules out traversal. */
 export const MEDIA_ID = /^[a-f0-9]{64}\.(png|jpg|webp|gif|avif)$/;
@@ -102,6 +110,75 @@ const IMAGE_TYPES = {
   gif: 'image/gif',
   avif: 'image/avif',
 };
+
+/** A stored map's id: the SHA-256 of its bytes plus the extension its bytes say it has. */
+export const MAP_ID = /^[a-f0-9]{64}\.(png|jpg|webp|gif|avif|mp4|webm)$/;
+
+const MAP_TYPES = { ...IMAGE_TYPES, mp4: 'video/mp4', webm: 'video/webm' };
+
+/** What a map really is, from its first bytes: an image, an MP4 (and M4V), or a WebM. */
+export function sniffMap(bytes) {
+  const image = sniffImage(bytes);
+  if (image) return image;
+  const ascii = (start, end) => bytes.subarray(start, end).toString('latin1');
+  if (bytes.length >= 12 && ascii(4, 8) === 'ftyp') return 'mp4';
+  if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return 'webm';
+  return null;
+}
+
+/**
+ * Stream a request body into a temporary file in `dir`, hashing it on the way, so a map of
+ * a gigabyte never sits in memory. Refused the moment it passes `limit`.
+ */
+function receiveFile(req, dir, limit) {
+  return new Promise((done, fail) => {
+    const declared = Number(req.headers['content-length']);
+    if (Number.isFinite(declared) && declared > limit) {
+      fail(new TooLarge());
+      return;
+    }
+    const temp = join(dir, `${randomBytes(6).toString('hex')}.upload`);
+    const out = createWriteStream(temp);
+    const hash = createHash('sha256');
+    let size = 0;
+    let finished = false;
+    const stop = (error) => {
+      if (finished) return;
+      finished = true;
+      req.unpipe(out);
+      out.destroy();
+      void rm(temp, { force: true }).finally(() => fail(error));
+    };
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        stop(new TooLarge());
+        req.resume();
+        return;
+      }
+      hash.update(chunk);
+    });
+    req.on('error', stop);
+    out.on('error', stop);
+    out.on('finish', () => {
+      if (finished) return;
+      finished = true;
+      done({ temp, size, hash: hash.digest('hex') });
+    });
+    req.pipe(out);
+  });
+}
+
+async function firstBytes(file, count) {
+  const handle = await open(file, 'r');
+  try {
+    const buffer = Buffer.alloc(count);
+    const { bytesRead } = await handle.read(buffer, 0, count, 0);
+    return buffer.subarray(0, bytesRead);
+  } finally {
+    await handle.close();
+  }
+}
 
 /**
  * What an image really is, from its first bytes. The declared type is not trusted: an
@@ -291,6 +368,59 @@ async function handleApi(req, res, path, data) {
     const file = join(dir, id);
     if (!(await stat(file).catch(() => null))) await writeAtomic(file, body);
     json(res, 201, { id, size: body.length, type: IMAGE_TYPES[ext] });
+    return;
+  }
+
+  if (path === '/api/maps') {
+    const dir = join(data.dir, 'maps');
+    if (method === 'GET') {
+      const names = (await readdir(dir).catch(() => [])).filter((n) => MAP_ID.test(n));
+      const maps = [];
+      for (const id of names) maps.push({ id, size: (await stat(join(dir, id))).size });
+      return json(res, 200, { maps });
+    }
+    if (method !== 'POST') {
+      res.writeHead(405, { allow: 'GET, POST' }).end();
+      return;
+    }
+    await mkdir(dir, { recursive: true });
+    const { temp, size, hash } = await receiveFile(req, dir, LIMITS.map);
+    const ext = sniffMap(await firstBytes(temp, 32));
+    if (!ext) {
+      await rm(temp, { force: true });
+      return json(res, 415, { error: 'A map must be a PNG, JPEG, WebP, GIF or AVIF image, or an MP4 or WebM video.' });
+    }
+    const id = `${hash}.${ext}`;
+    const file = join(dir, id);
+    if (await stat(file).catch(() => null)) await rm(temp, { force: true });
+    else await rename(temp, file);
+    json(res, 201, { id, size, type: MAP_TYPES[ext] });
+    return;
+  }
+
+  const map = /^\/api\/maps\/([^/]+)$/.exec(path);
+  if (map) {
+    const id = map[1];
+    if (!MAP_ID.test(id)) return json(res, 400, { error: 'Not a map id.' });
+    const file = join(data.dir, 'maps', id);
+    if (method === 'GET') {
+      const info = await stat(file).catch(() => null);
+      if (!info) return json(res, 404, { error: 'No such map.' });
+      res.writeHead(200, {
+        'content-type': MAP_TYPES[id.split('.')[1]],
+        'content-length': info.size,
+        'cache-control': 'private, max-age=31536000, immutable',
+        'x-content-type-options': 'nosniff',
+      });
+      createReadStream(file).pipe(res);
+      return;
+    }
+    if (method === 'DELETE') {
+      await rm(file, { force: true });
+      res.writeHead(204).end();
+      return;
+    }
+    res.writeHead(405, { allow: 'GET, DELETE' }).end();
     return;
   }
 
