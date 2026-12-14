@@ -93,8 +93,9 @@ export function portal(overrides: Partial<PortalState> = {}): PortalState {
 import castleSeed from '../../../data/castle.json';
 import commandersSeed from '../../../data/commanders.json';
 import bondsSeed from '../../../data/bonds.json';
+import mattersSeed from '../../../data/matters.json';
 import { Rules, rulesFromSeed } from './game-state';
-import { Seed } from './seed-types';
+import { MatterSeed, MattersSeed, Seed } from './seed-types';
 
 export const SEED = {
   commanders: commandersSeed,
@@ -105,6 +106,101 @@ export const SEED = {
   eventsConfig,
   resolutionConfig,
   castle: castleSeed,
+  matters: mattersSeed,
 } as unknown as Seed;
 
 export const RULES: Rules = rulesFromSeed(SEED, REGION_LAND);
+
+// ---------------------------------------------------------------- Round Table fixtures
+
+/** A test deck: never shipped, never canon. */
+export const TEST_MATTERS: MatterSeed[] = [
+  {
+    id: 'envoy',
+    title: 'An envoy at the gate',
+    from: 'Ancora',
+    text: 'An envoy asks for help.',
+    trigger: { kind: 'manual' },
+    deadline: 2,
+    lapse: { text: 'The envoy leaves unanswered.', effects: [{ kind: 'morale', target: { tag: 'human' }, delta: -1 }] },
+    courses: [
+      {
+        id: 'pay',
+        voice: 'coin',
+        title: 'Pay them off',
+        pitch: 'Gold settles it.',
+        cost: { gold: 5000 },
+        turns: 0,
+        expect: 'Settled at once',
+        outcome: { kind: 'certain', text: 'The envoy leaves content.', effects: [{ kind: 'gold', amount: 1000 }] },
+      },
+      {
+        id: 'scout',
+        voice: 'whispers',
+        title: 'Follow them home',
+        pitch: 'Learn who sent them.',
+        cost: { occupy: ['korlat'] },
+        turns: 2,
+        expect: 'Back in two turns',
+        outcome: {
+          kind: 'roll',
+          dc: 12,
+          bonus: 1,
+          success: { text: 'We learn the truth.', effects: [{ kind: 'followUp', matterId: 'truth' }] },
+          failure: { text: 'The trail goes cold.', effects: [{ kind: 'civilians', amount: 10 }] },
+        },
+      },
+    ],
+    dmNotes: 'SECRET-MATTER-NOTE',
+  },
+  {
+    id: 'truth',
+    title: 'The truth of the envoy',
+    from: 'Ancora',
+    text: 'What the trail revealed.',
+    trigger: { kind: 'followUp' },
+    deadline: null,
+    lapse: { text: 'Nothing comes of it.', effects: [] },
+    courses: [
+      { id: 'act', voice: 'steel', title: 'Act on it', pitch: 'Strike now.', cost: {}, turns: 1, expect: 'Next turn', outcome: { kind: 'certain', text: 'Done.', effects: [] } },
+    ],
+  },
+  {
+    id: 'debt',
+    title: 'The coffers run low',
+    from: 'Tehol Beddict',
+    text: 'We need money.',
+    trigger: { kind: 'condition', condition: { kind: 'treasuryBelow', amount: 50000 } },
+    deadline: 1,
+    lapse: { text: 'Creditors grumble.', effects: [] },
+    courses: [
+      { id: 'borrow', voice: 'coin', title: 'Borrow', pitch: 'Borrow from the Moranth.', cost: {}, turns: 0, expect: 'Gold now, a debt after', outcome: { kind: 'certain', text: 'Gold, and a debt.', effects: [{ kind: 'gold', amount: 20000 }, { kind: 'ledgerLine', line: { kind: 'contract', name: 'Moranth loan', amount: 2500, turnsLeft: 10 } }] } },
+    ],
+  },
+  {
+    id: 'festival',
+    title: 'The festival of the third turn',
+    from: 'Tom',
+    text: 'A festival.',
+    trigger: { kind: 'turn', turn: 3 },
+    deadline: null,
+    lapse: { text: 'No festival.', effects: [] },
+    courses: [
+      { id: 'hold', voice: null, title: 'Hold it', pitch: 'Let them drink.', cost: { gold: 2000 }, turns: 0, expect: 'Morale', outcome: { kind: 'certain', text: 'A fine night.', effects: [{ kind: 'facility', facilityId: 'great-hall', key: 'moraleRecovery', delta: 1, turns: 2 }] } },
+    ],
+  },
+  {
+    id: 'drafted',
+    title: 'A drafted matter',
+    from: 'Johanna',
+    text: 'Not yet approved.',
+    trigger: { kind: 'manual' },
+    deadline: null,
+    lapse: { text: '', effects: [] },
+    courses: [],
+    draft: true,
+  },
+];
+
+export const TEST_COUNCIL: MattersSeed = { ...(mattersSeed as unknown as MattersSeed), matters: TEST_MATTERS };
+export const COUNCIL_RULES: Rules = { ...RULES, council: TEST_COUNCIL };

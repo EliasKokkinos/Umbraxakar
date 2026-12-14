@@ -1,4 +1,4 @@
-import { GroupSeed, HeroSeed, LEDGER_KINDS, Point, Seed } from './seed-types';
+import { CastleSeed, Effect, GroupSeed, HeroSeed, LEDGER_KINDS, MattersSeed, OutcomeSeed, Point, Seed } from './seed-types';
 
 /** Returns human-readable problems with the seed data; empty when valid. */
 export function validateSeed(seed: Seed): string[] {
@@ -101,5 +101,133 @@ export function validateSeed(seed: Seed): string[] {
     check(['1', '2', '3'].every((l) => l in f.levels), `Facility ${f.id}: missing level definitions`);
   }
 
+  if (seed.matters) {
+    errors.push(
+      ...validateMatters(seed.matters, {
+        resourceIds: new Set(allResources.map((r) => r.id)),
+        templeIds: new Set(seed.temples.map((t) => t.id)),
+        regionIds: new Set(seed.map.maps.flatMap((m) => m.regions.map((r) => r.id))),
+        castle: seed.castle,
+      }),
+    );
+  }
+
+  return errors;
+}
+
+/** What a matter may name: resources, temples, regions and the castle's facilities. */
+export interface MatterContext {
+  resourceIds: Set<string>;
+  templeIds: Set<string>;
+  regionIds: Set<string>;
+  castle: CastleSeed;
+}
+
+/** Problems with the Round Table's deck (matters.json); empty when valid. */
+export function validateMatters(m: MattersSeed, ctx: MatterContext): string[] {
+  const errors: string[] = [];
+  const check = (ok: boolean, msg: string) => {
+    if (!ok) errors.push(msg);
+  };
+  const whole = (n: unknown, min: number) => typeof n === 'number' && Number.isInteger(n) && n >= min;
+
+  check(whole(m.settings?.perTurn, 1), 'Matters: perTurn must be 1 or more');
+  check(m.settings?.timerMinutes === null || whole(m.settings?.timerMinutes, 1), 'Matters: timerMinutes must be 1 or more, or null');
+
+  const voices = new Set<string>();
+  for (const v of m.voices) {
+    check(!voices.has(v.id), `Voice ${v.id}: id repeats`);
+    voices.add(v.id);
+    check(!!v.name?.trim() && !!v.speaker?.trim(), `Voice ${v.id}: needs a name and a speaker`);
+    check(Number.isInteger(v.bonus) && v.bonus >= -5 && v.bonus <= 10, `Voice ${v.id}: bonus out of -5..10`);
+  }
+  check(m.voices.filter((v) => v.commander).length <= 1, 'Matters: only one voice is the commander\'s');
+
+  const matterIds = new Set(m.matters.map((x) => x.id));
+  const effects = (where: string, list: Effect[]) => {
+    for (const e of list) {
+      const at = `${where}: ${e.kind}`;
+      switch (e.kind) {
+        case 'gold':
+        case 'civilians':
+          check(Number.isFinite(e.amount) && e.amount !== 0, `${at} needs an amount`);
+          break;
+        case 'ledgerLine':
+          check(LEDGER_KINDS.includes(e.line.kind) && !!e.line.name?.trim() && e.line.amount >= 0, `${at} needs a kind, a name and an amount`);
+          check(e.line.turnsLeft === null || whole(e.line.turnsLeft, 1), `${at} runs at least one turn, or for good`);
+          break;
+        case 'morale': {
+          const t = e.target;
+          check('resourceId' in t ? ctx.resourceIds.has(t.resourceId) : 'tag' in t ? !!t.tag : !!t.faction, `${at} reaches no one known`);
+          check(Number.isInteger(e.delta) && e.delta !== 0 && Math.abs(e.delta) <= 4, `${at} changes morale by -4..4, not 0`);
+          break;
+        }
+        case 'unlock':
+        case 'lock':
+          check(ctx.resourceIds.has(e.resourceId), `${at} names unknown resource ${e.resourceId}`);
+          if (e.kind === 'lock') check(!!e.reason?.trim(), `${at} needs a reason`);
+          break;
+        case 'portals':
+          check(!e.regionId || ctx.regionIds.has(e.regionId), `${at} names unknown region ${e.regionId}`);
+          check(!!(e.close || e.impact || e.difficulty), `${at} changes nothing`);
+          break;
+        case 'temple':
+          check(ctx.templeIds.has(e.templeId), `${at} names unknown temple ${e.templeId}`);
+          break;
+        case 'followUp':
+          check(matterIds.has(e.matterId), `${at} names unknown matter ${e.matterId}`);
+          break;
+        case 'facility': {
+          const f = ctx.castle.facilities.find((x) => x.id === e.facilityId);
+          check(!!f, `${at} names unknown facility ${e.facilityId}`);
+          check(!f || Object.values(f.levels).some((l) => typeof l[e.key] === 'number'), `${at}: ${e.facilityId} has no number ${e.key}`);
+          check(whole(e.turns, 1) && e.delta !== 0, `${at} changes a number for at least one turn`);
+          break;
+        }
+        default:
+          errors.push(`${where}: unknown effect ${(e as { kind: string }).kind}`);
+      }
+    }
+  };
+  const outcome = (where: string, o: OutcomeSeed | undefined) => {
+    check(!!o && typeof o.text === 'string', `${where} needs text`);
+    if (o) effects(where, o.effects ?? []);
+  };
+
+  const seen = new Set<string>();
+  for (const x of m.matters) {
+    const at = `Matter ${x.id}`;
+    check(!seen.has(x.id), `${at}: id repeats`);
+    seen.add(x.id);
+    check(!!x.title?.trim() && !!x.from?.trim() && !!x.text?.trim(), `${at}: needs a title, who brings it and its text`);
+    check(x.deadline === null || whole(x.deadline, 1), `${at}: deadline is 1 turn or more, or null`);
+    const t = x.trigger;
+    if (t.kind === 'turn') check(whole(t.turn, 1), `${at}: trigger turn is 1 or more`);
+    if (t.kind === 'condition' && t.condition.kind === 'settled') check(matterIds.has(t.condition.matterId), `${at}: trigger names unknown matter ${t.condition.matterId}`);
+    if (t.kind === 'condition' && t.condition.kind === 'portalCorruption' && t.condition.regionId) {
+      check(ctx.regionIds.has(t.condition.regionId), `${at}: trigger names unknown region ${t.condition.regionId}`);
+    }
+    if (!['manual', 'turn', 'condition', 'followUp'].includes(t.kind)) errors.push(`${at}: unknown trigger ${t.kind}`);
+    outcome(`${at} lapse`, x.lapse);
+    if (!x.draft) check(x.courses.length >= 1 && x.courses.length <= 4, `${at}: offers 1 to 4 courses`);
+    const courseIds = new Set<string>();
+    for (const c of x.courses) {
+      const cat = `${at}/${c.id}`;
+      check(!courseIds.has(c.id), `${cat}: course id repeats`);
+      courseIds.add(c.id);
+      check(c.voice === null || voices.has(c.voice), `${cat}: unknown voice ${c.voice}`);
+      check(!!c.title?.trim() && !!c.pitch?.trim() && !!c.expect?.trim(), `${cat}: needs a title, a pitch and what to expect`);
+      check(whole(c.turns, 0), `${cat}: turns is 0 or more`);
+      check(c.cost.gold === undefined || whole(c.cost.gold, 0), `${cat}: gold is a whole amount, 0 or more`);
+      for (const id of c.cost.occupy ?? []) check(ctx.resourceIds.has(id), `${cat}: occupies unknown resource ${id}`);
+      const o = c.outcome;
+      if (o.kind === 'certain') outcome(cat, o);
+      else if (o.kind === 'roll') {
+        check(whole(o.dc, 2) && o.dc <= 30, `${cat}: DC out of 2..30`);
+        outcome(`${cat} success`, o.success);
+        outcome(`${cat} failure`, o.failure);
+      } else errors.push(`${cat}: unknown outcome`);
+    }
+  }
   return errors;
 }

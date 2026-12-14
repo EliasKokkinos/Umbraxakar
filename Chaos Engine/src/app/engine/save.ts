@@ -55,6 +55,12 @@ export const MIGRATIONS: Record<number, (state: Record<string, unknown>) => Reco
     const line = { id: 'entertainers', kind: 'contract', name: 'Entertainers', amount: 0, turnsLeft: left, note: 'Paid up front' };
     return { ...s, castle: { ...castle, ledger: left > 0 ? [...castle.ledger, line] : castle.ledger } };
   },
+  // v10: the Round Table (matters on the docket, courses underway, their results) and outcomes' facility boosts.
+  9: (s) => ({
+    ...s,
+    council: { docket: [], underway: [], results: [], queued: [] },
+    castle: { ...(s['castle'] as object), boosts: [] },
+  }),
 };
 
 export function toSaveFile(state: GameState, label: string, now = new Date(), portraits?: Record<string, string>): SaveFile {

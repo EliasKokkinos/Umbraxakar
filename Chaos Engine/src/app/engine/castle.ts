@@ -13,7 +13,8 @@ export function facilityLevel(state: GameState, id: string): number {
 export function facilityValue(state: GameState, rules: Rules, id: string, key: string): number {
   const f = rules.castle.facilities.find((x) => x.id === id);
   const v = f?.levels[String(facilityLevel(state, id))]?.[key];
-  return typeof v === 'number' ? v : 0;
+  const boost = state.castle.boosts.filter((b) => b.facilityId === id && b.key === key).reduce((sum, b) => sum + b.delta, 0);
+  return (typeof v === 'number' ? v : 0) + boost;
 }
 
 export function facilityFlag(state: GameState, rules: Rules, id: string, key: string): boolean {
@@ -330,6 +331,8 @@ export function runCastlePhase(
         recruits: {},
         projects,
         nextMilitiaSerial: militiaSerial,
+        // Outcomes' boosts count for this castle phase, then run down.
+        boosts: c.boosts.map((b) => ({ ...b, turnsLeft: b.turnsLeft - 1 })).filter((b) => b.turnsLeft > 0),
       },
     },
     completed,

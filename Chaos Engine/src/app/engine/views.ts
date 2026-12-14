@@ -58,6 +58,7 @@ function statusOf(state: GameState, r: ResourceState, rules: Rules): string | nu
   if (r.kind !== 'group' && r.fallen) return 'Fallen?';
   if (state.castle.training.includes(r.id)) return 'Training';
   if (state.castle.treatments.some((t) => t.resourceId === r.id)) return 'Healing';
+  if (state.council.underway.some((u) => u.occupied.includes(r.id))) return 'On a mission';
   if (r.kind !== 'group' && r.injuries.some((i) => i.severity === 'grievous')) return 'Grievously injured';
   if (r.morale <= rules.resolution.morale.refuseAt) return 'Refuses';
   return null;

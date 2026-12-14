@@ -5,8 +5,10 @@ import map from '../../../data/map.json';
 import eventsConfig from '../../../data/events-config.json';
 import resolutionConfig from '../../../data/resolution-config.json';
 import castle from '../../../data/castle.json';
-import { Seed } from './seed-types';
-import { validateSeed } from './seed-validation';
+import matters from '../../../data/matters.json';
+import { TEST_MATTERS } from './testing';
+import { MattersSeed, Seed } from './seed-types';
+import { validateMatters, validateSeed } from './seed-validation';
 
 const realSeed = {
   commanders,
@@ -16,7 +18,49 @@ const realSeed = {
   eventsConfig,
   resolutionConfig,
   castle,
+  matters,
 } as unknown as Seed;
+
+describe('the Round Table deck', () => {
+  const ctx = {
+    resourceIds: new Set([...resources.heroes, ...resources.avatars, ...resources.groups].map((r) => r.id)),
+    templeIds: new Set(temples.map((t) => t.id)),
+    regionIds: new Set(map.maps.flatMap((m) => m.regions.map((r) => r.id))),
+    castle: castle as unknown as Seed['castle'],
+  };
+  const deck = (changes: Partial<MattersSeed> = {}) => ({ ...(matters as unknown as MattersSeed), matters: TEST_MATTERS, ...changes });
+
+  it('passes with the shipped voices and the test deck', () => {
+    expect(validateMatters(deck(), ctx)).toEqual([]);
+  });
+
+  it('catches what a matter names that does not exist, and outcomes that change nothing', () => {
+    const [envoy, ...rest] = TEST_MATTERS;
+    const broken = {
+      ...envoy,
+      courses: [
+        { ...envoy.courses[0], voice: 'mystery', cost: { occupy: ['nobody'] } },
+        {
+          ...envoy.courses[1],
+          outcome: {
+            kind: 'roll' as const,
+            dc: 40,
+            success: { text: '', effects: [{ kind: 'followUp' as const, matterId: 'nowhere' }, { kind: 'facility' as const, facilityId: 'forge', key: 'casks', delta: 1, turns: 1 }] },
+            failure: { text: '', effects: [{ kind: 'portals' as const }] },
+          },
+        },
+      ],
+    };
+    expect(validateMatters(deck({ matters: [broken, ...rest] }), ctx)).toEqual([
+      'Matter envoy/pay: unknown voice mystery',
+      'Matter envoy/pay: occupies unknown resource nobody',
+      'Matter envoy/scout: DC out of 2..30',
+      'Matter envoy/scout success: followUp names unknown matter nowhere',
+      'Matter envoy/scout success: facility: forge has no number casks',
+      'Matter envoy/scout failure: portals changes nothing',
+    ]);
+  });
+});
 
 describe('seed data in /data', () => {
   it('passes validation', () => {

@@ -82,6 +82,19 @@ describe('save files', () => {
     expect(castle.ledger).toContainEqual({ id: 'entertainers', kind: 'contract', name: 'Entertainers', amount: 0, turnsLeft: 1, note: 'Paid up front' });
   });
 
+  it('upgrades a version 9 save: an empty Round Table and no facility boosts', () => {
+    const file = JSON.parse(serialize(state, 'before the Round Table'));
+    file.version = 9;
+    file.state.version = 9;
+    delete file.state.council;
+    delete file.state.castle.boosts;
+    const loaded = deserialize(JSON.stringify(file));
+    if (!loaded.ok) throw new Error(loaded.error);
+    expect(loaded.state.state.council).toEqual({ docket: [], underway: [], results: [], queued: [] });
+    expect(loaded.state.state.castle.boosts).toEqual([]);
+    expect(endTurn(loaded.state.state, RULES).events.turn).toBe(state.events.turn + 1);
+  });
+
   it('upgrades a version 2 save: heroes alone in the field come home, hero-on-hero attachments end', () => {
     const file = JSON.parse(serialize(state, 'before groups-only'));
     file.version = 2;

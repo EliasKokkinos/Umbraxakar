@@ -6,9 +6,9 @@ import { effectivePower } from './power';
 import { HeroState, ResourceState, resourcesFromSeed } from './resource-state';
 import { Rng } from './rng';
 import type { LedgerSettlement } from './ledger';
-import { Bond, BondsSeed, CastleSeed, Commander, CommanderInfluence, EventsConfig, LedgerLine, MapDef, ResolutionConfig, Seed } from './seed-types';
+import { Bond, BondsSeed, CastleSeed, Commander, CommanderInfluence, EventsConfig, LedgerLine, MapDef, MattersSeed, ResolutionConfig, Seed } from './seed-types';
 
-export const GAME_STATE_VERSION = 9;
+export const GAME_STATE_VERSION = 10;
 
 /** A hero in the Healers' Hall: occupies a slot and the hero until done. */
 export interface Treatment {
@@ -21,6 +21,17 @@ export type Project =
   | { kind: 'militia'; turnsLeft: number }
   | { kind: 'forge'; groupId: string; turnsLeft: number }
   | { kind: 'upgrade'; facilityId: string; toLevel: number; turnsLeft: number };
+
+/** A castle number changed for some turns by an outcome: added to the facility's value at its level. */
+export interface FacilityBoost {
+  facilityId: string;
+  key: string;
+  delta: number;
+  /** Castle phases it still counts for. */
+  turnsLeft: number;
+  /** What brought it, for the DM. */
+  source: string;
+}
 
 export interface CastleState {
   treasury: number;
@@ -38,6 +49,7 @@ export interface CastleState {
   recruits: Record<string, number>;
   projects: Project[];
   nextMilitiaSerial: number;
+  boosts: FacilityBoost[];
 }
 
 export interface TurnLogEntry {
@@ -54,7 +66,64 @@ export interface TurnLogEntry {
   treasury?: { start: number; end: number };
   /** How the books were settled in the castle phase. */
   ledger?: LedgerSettlement[];
+  /** Matters settled or lapsed in this turn's reckoning. */
+  matters?: MatterResult[];
 }
+
+// ---------------------------------------------------------------- the Round Table
+
+/** A matter brought to the table, awaiting the table's decision. */
+export interface DocketEntry {
+  matterId: string;
+  broughtTurn: number;
+  /** The last turn to decide; past it the matter lapses in that turn's reckoning. Null for none. */
+  deadlineTurn: number | null;
+  /** The turn the DM set it aside, when it was: it does not count at the table that turn. */
+  asideTurn: number | null;
+}
+
+/** A course the table settled on, out in the world until it returns. */
+export interface UnderwayCourse {
+  matterId: string;
+  /** Null for a course of the DM's own. */
+  courseId: string | null;
+  title: string;
+  voice: string | null;
+  settledTurn: number;
+  /** It returns, and is resolved, in this turn's reckoning. */
+  returnTurn: number;
+  /** Resources tied up until it returns. */
+  occupied: string[];
+  /** The bonus to its roll, fixed when it was settled (the voice's and the course's). */
+  bonus: number;
+  /** A course of the DM's own: what the players will hear when it returns. Its effects are the DM's edits. */
+  ownText?: string;
+}
+
+/** How a matter ended: a course returned, or the matter lapsed. */
+export interface MatterResult {
+  matterId: string;
+  courseId: string | null;
+  title: string;
+  /** The turn it was resolved in. */
+  turn: number;
+  how: 'certain' | 'roll' | 'own' | 'lapsed';
+  roll?: { d20: number; bonus: number; total: number; dc: number; success: boolean };
+  /** For the players' report. */
+  text: string;
+  /** What the engine did, for the DM. */
+  applied: string[];
+}
+
+export interface CouncilState {
+  docket: DocketEntry[];
+  underway: UnderwayCourse[];
+  results: MatterResult[];
+  /** Matters an outcome has queued, ready to bring from a turn on. */
+  queued: { matterId: string; readyTurn: number }[];
+}
+
+export const EMPTY_COUNCIL: MattersSeed = { settings: { perTurn: 2, timerMinutes: 10 }, voices: [], matters: [] };
 
 export interface GameState {
   version: number;
@@ -73,6 +142,7 @@ export interface GameState {
   resources: ResourceState[];
   events: EventsState;
   castle: CastleState;
+  council: CouncilState;
   log: TurnLogEntry[];
 }
 
@@ -83,11 +153,13 @@ export interface Rules {
   castle: CastleSeed;
   commanders: Commander[];
   bonds: BondsSeed;
+  /** The Round Table's voices, settings and deck. */
+  council: MattersSeed;
   map: MapContext;
 }
 
 export function rulesFromSeed(seed: Seed, map: MapContext): Rules {
-  return { resolution: seed.resolutionConfig, events: seed.eventsConfig, castle: seed.castle, commanders: seed.commanders, bonds: seed.bonds ?? {}, map };
+  return { resolution: seed.resolutionConfig, events: seed.eventsConfig, castle: seed.castle, commanders: seed.commanders, bonds: seed.bonds ?? {}, council: seed.matters ?? EMPTY_COUNCIL, map };
 }
 
 export type Result<T = GameState> = { ok: true; state: T } | { ok: false; error: string };
@@ -125,7 +197,11 @@ export function isAtCastle(state: GameState, resourceId: string): boolean {
 }
 
 export function isOccupied(state: GameState, resourceId: string): boolean {
-  return state.castle.training.includes(resourceId) || state.castle.treatments.some((t) => t.resourceId === resourceId);
+  return (
+    state.castle.training.includes(resourceId) ||
+    state.castle.treatments.some((t) => t.resourceId === resourceId) ||
+    state.council.underway.some((u) => u.occupied.includes(resourceId))
+  );
 }
 
 /** Groups that could be sent to an event right now (used for the opening portal count). */
@@ -152,6 +228,7 @@ function castleFromSeed(c: CastleSeed): CastleState {
     recruits: {},
     projects: [],
     nextMilitiaSerial: 1,
+    boosts: [],
   };
 }
 
@@ -178,6 +255,7 @@ export function newGame(seed: Seed, rules: Rules, rngSeed: number): GameState {
     resources: resourcesFromSeed(seed.resources),
     events,
     castle: castleFromSeed(seed.castle),
+    council: { docket: [], underway: [], results: [], queued: [] },
     log: [],
   };
   const count = initialPortalCount(deployableHosts(state, rules).length, rng, rules.events);

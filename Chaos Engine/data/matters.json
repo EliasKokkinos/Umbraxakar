@@ -1,0 +1,10 @@
+{
+  "_note": "The Round Table. The voices are Johanna's proposal [P] from the archive (Steel: the commander; Coin: Tehol Beddict; Whispers: Ancora and the Church of Einhart's network), awaiting the DM. The deck starts empty: drafted matters arrive with \"draft\": true and are never ready to bring until the DM removes it.",
+  "settings": { "perTurn": 2, "timerMinutes": 10 },
+  "voices": [
+    { "id": "steel", "name": "Steel", "speaker": "The commander", "commander": true, "bonus": 0 },
+    { "id": "coin", "name": "Coin", "speaker": "Tehol Beddict", "bonus": 0 },
+    { "id": "whispers", "name": "Whispers", "speaker": "Ancora", "bonus": 0 }
+  ],
+  "matters": []
+}

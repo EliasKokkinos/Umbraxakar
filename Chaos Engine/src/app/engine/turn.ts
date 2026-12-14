@@ -1,6 +1,7 @@
 import { eventDifficulty } from './assignment';
 import { BattleInput, BattleResult, Card, resolveBattle } from './battle';
 import { runCastlePhase } from './castle';
+import { runCouncilPhase } from './council';
 import { EventState } from './event-state';
 import { EventBattle, auraRadiusOf, inTempleAura, runEventPhase } from './events';
 import { GameState, Rules, allEvents, attachedTo, resourceById } from './game-state';
@@ -58,7 +59,7 @@ export function rerollBattle(state: GameState, pending: PendingResolution, event
   return { battles: { ...pending.battles, [eventId]: result }, rngState: rng.state };
 }
 
-/** Steps 2 onwards: apply battles, run the event phase, then the castle phase. */
+/** Steps 2 onwards: apply battles, run the event phase, the matters of the Round Table, then the castle phase. */
 export function commitTurn(state: GameState, pending: PendingResolution, rules: Rules): GameState {
   const rng = new Rng(pending.rngState);
   const deployed = new Set<string>();
@@ -92,6 +93,10 @@ export function commitTurn(state: GameState, pending: PendingResolution, rules: 
       }),
   );
 
+  // The Round Table's courses return and overdue matters lapse, before the castle and its books.
+  const council = runCouncilPhase(next, rules, rng, state.events.turn);
+  next = council.state;
+
   const castle = runCastlePhase(next, { deployed }, rules);
   next = castle.state;
 
@@ -124,6 +129,7 @@ export function commitTurn(state: GameState, pending: PendingResolution, rules: 
         bondMorale: bonded.changes,
         treasury,
         ledger: castle.ledger,
+        matters: council.results,
       },
     ],
   };
