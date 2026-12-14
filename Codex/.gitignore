@@ -5,4 +5,8 @@ dist/
 out-tsc/
 src/assets/npcs.*.json
 src/assets/npcs.json
+# The Company, Items and Abilities: generated from the archive, as the NPCs are.
+src/assets/players*.json
+src/assets/items*.json
+src/assets/abilities*.json
 public/portraits/

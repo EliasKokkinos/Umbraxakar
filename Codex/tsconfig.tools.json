@@ -11,6 +11,6 @@
   },
   "files": [],
   "references": [],
-  "include": ["tools/**/*.ts", "src/app/dossier/**/*.ts"],
-  "exclude": ["**/*.spec.ts", "src/app/dossier/fixture.ts"]
+  "include": ["tools/**/*.ts", "src/app/dossier/**/*.ts", "src/app/archive/**/*.ts"],
+  "exclude": ["**/*.spec.ts", "src/app/dossier/fixture.ts", "src/app/archive/fixture.ts", "src/app/archive/testing.ts"]
 }

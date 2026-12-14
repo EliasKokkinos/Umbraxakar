@@ -1,0 +1,191 @@
+<div class="drawer-head">
+  <span class="crumb">{{ title() }}</span>
+  <span class="spacer"></span>
+  <span class="kbd" aria-hidden="true">Esc</span>
+  <a class="icon-btn" [routerLink]="['/' + page()]" title="Close (Esc)" aria-label="Close the record">
+    <svg codexIcon="close" class="icon"></svg>
+  </a>
+</div>
+
+<div class="drawer-body" #body>
+  @if (store.loading()) {
+    <p class="sr-only" role="status">Reading the archive…</p>
+    <div class="skel" aria-hidden="true">
+      <div class="lines"><i class="w60"></i><i class="w40"></i><i class="w90"></i><i class="w80"></i></div>
+    </div>
+  } @else if (detail(); as d) {
+    <div class="d-top" [class.with-art]="!!d.art">
+      @if (d.art; as art) {
+        @if (art.src) {
+          <div class="d-pic"><img [src]="art.src" alt="" decoding="async" /></div>
+        } @else {
+          <div class="d-pic mono" aria-hidden="true">{{ art.monogram }}</div>
+        }
+      }
+      <div class="d-id">
+        <h2 class="d-name" tabindex="-1" #heading>{{ d.title }}</h2>
+        @if (d.subtitle) {
+          <p class="d-epi">{{ d.subtitle }}</p>
+        }
+        @if (d.dmOnly) {
+          <div class="d-flags"><span class="unmet">Dungeon Master only</span></div>
+          <p class="d-why">{{ d.dmOnly }}</p>
+        }
+      </div>
+    </div>
+
+    <h3 class="sec-label">Details</h3>
+    <dl class="details">
+      @for (fact of d.facts; track fact.label) {
+        <dt>{{ fact.label }}</dt>
+        <dd>
+          @if (fact.links) {
+            <span class="links">
+              @for (l of fact.links; track l.text) {
+                <span class="li"
+                  >@if (l.route.length) {<a [routerLink]="l.route">{{ l.text }}</a>} @else {<span>{{ l.text }}</span>}@if (l.note) {
+                    <span class="note">({{ l.note }})</span>
+                  }</span
+                >
+              }
+            </span>
+          } @else if (fact.tone) {
+            <span [class]="'stat s-' + fact.tone"><i aria-hidden="true"></i><span [innerHTML]="fact.html"></span></span>
+          } @else if (fact.html) {
+            <span [innerHTML]="fact.html"></span>
+          } @else {
+            {{ fact.value }}
+          }
+        </dd>
+      }
+    </dl>
+
+    @for (group of d.links; track group.label) {
+      <h3 class="sec-label">{{ group.label }}</h3>
+      <ul class="link-list">
+        @for (l of group.links; track l.route.join('/')) {
+          <li>
+            <a [routerLink]="l.route">{{ l.text }}</a>
+            @if (l.note) {
+              <span class="note">{{ l.note }}</span>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @for (section of d.sections; track section.key) {
+      @if (section.heading) {
+        @if (section.level <= 2) {
+          <h3 class="sec-label" [class.dm]="section.dmOnly">
+            @if (section.dmOnly) {
+              <svg codexIcon="lock" class="icon sm"></svg>
+            }
+            {{ section.heading }}
+          </h3>
+        } @else {
+          <h4 class="sub-head" [class.dm]="section.dmOnly">
+            @if (section.dmOnly) {
+              <svg codexIcon="lock" class="icon sm"></svg>
+            }
+            {{ section.heading }}
+          </h4>
+        }
+      }
+      <div class="prose" [class.mechanics]="section.mechanics" [class.dm-section]="section.dmOnly">
+        @if (section.dmOnly) {
+          <p class="dm-lab">Dungeon Master only</p>
+        }
+        @if (section.facts?.length) {
+          <dl class="details mech">
+            @for (fact of section.facts; track fact.label) {
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            }
+          </dl>
+        }
+        @for (block of section.blocks; track $index) {
+          <div [class.dmnote]="block.dmOnly && !section.dmOnly">
+            @if (block.dmOnly && !section.dmOnly) {
+              <span class="lab"><svg codexIcon="lock" class="icon sm"></svg>Dungeon Master only</span>
+            }
+            @switch (block.kind) {
+              @case ('p') {
+                @if (block.lead) {
+                  <h5>{{ block.lead }}</h5>
+                }
+                <p [innerHTML]="block.html"></p>
+              }
+              @case ('quote') {
+                <blockquote [innerHTML]="block.html"></blockquote>
+              }
+              @case ('list') {
+                <ul class="md-list">
+                  @for (item of block.items; track $index) {
+                    <li [style.margin-left.em]="item.depth * 1.2" [innerHTML]="item.html"></li>
+                  }
+                </ul>
+              }
+              @case ('table') {
+                <div class="table-wrap">
+                  <table>
+                    @if (block.head.length) {
+                      <thead>
+                        <tr>
+                          @for (cell of block.head; track $index) {
+                            <th [innerHTML]="cell"></th>
+                          }
+                        </tr>
+                      </thead>
+                    }
+                    <tbody>
+                      @for (row of block.rows; track $index) {
+                        <tr>
+                          @for (cell of row; track $index) {
+                            <td [innerHTML]="cell"></td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+    } @empty {
+      <p class="thin">The archive records nothing more for this entry than the details above.</p>
+    }
+
+    @if (d.withheld > 0) {
+      <aside class="withheld-box">
+        <span class="hatch" aria-hidden="true"></span>
+        <div>
+          <p>
+            <strong class="num">{{ d.withheld }}</strong>
+            passage{{ d.withheld === 1 ? '' : 's' }} withheld from this view.
+          </p>
+          <p class="why">Notes written for the Dungeon Master are not published to the party.</p>
+        </div>
+      </aside>
+    }
+
+    <p class="source">
+      Source of record:
+      @for (source of d.sources; track source; let last = $last) {
+        <span class="mono">{{ source }}</span>{{ last ? '' : ';' }}
+      }
+    </p>
+  } @else {
+    <div class="empty">
+      <h2 class="d-missing" tabindex="-1" #heading>No such entry</h2>
+      <p>Nothing by that name is in this build of the Codex.</p>
+      <p class="hint">
+        What the party has not found, and what the archive has not granted, is not published to the player
+        build, so a link that works for the Dungeon Master can fail here.
+      </p>
+      <a class="btn" [routerLink]="['/' + page()]">Back to {{ title() }}</a>
+    </div>
+  }
+</div>

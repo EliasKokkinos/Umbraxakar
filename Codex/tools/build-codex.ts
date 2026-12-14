@@ -13,6 +13,14 @@
  * It exits non-zero when the cross-check finds an error, so a deploy script can refuse
  * to ship a dossier that routes two people to one page. Review-level findings are
  * printed and do not fail the build; they need a person, not a gate.
+ *
+ * It then builds the Company, Items and Abilities pages the same way, from the archive's
+ * `Players/` and `Loot/` and from Aurora's `core/*.xml` in this repo, and writes
+ * `players.*.json`, `items.*.json` and `abilities.*.json`. Before writing, it searches the
+ * player payloads for every DM-only string and exits non-zero if it finds one.
+ *
+ *   CODEX_ARCHIVE   the archive root (default: two folders above the dossier)
+ *   CODEX_AURORA    the folder of Aurora XML (default: `core/` in this repo)
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,7 +28,10 @@ import { dirname, join, resolve } from 'node:path';
 import { projectFor } from '../src/app/dossier/audience';
 import { buildPortraits, existingPortraits, nameIndex } from './portraits';
 import { crossCheck, describeFindings } from '../src/app/dossier/consistency';
-import { parseDossier } from '../src/app/dossier/dossier';
+import { type NpcRecord, parseDossier } from '../src/app/dossier/dossier';
+import { buildLedger } from '../src/app/archive/ledger';
+import { dmOnlyLedgerText, dmPayloads, leaks, toPlayer } from '../src/app/archive/publish';
+import { readLedgerSources } from './ledger-sources';
 
 const DEFAULT_DOSSIER = join(
   'C:',
@@ -35,6 +46,8 @@ const DEFAULT_DOSSIER = join(
 );
 
 const OUT_DIR = resolve(__dirname, '..', '..', 'src', 'assets');
+/** Aurora Builder's content, `core/` at the root of this repo. */
+const AURORA_DIR = resolve(__dirname, '..', '..', '..', 'core');
 /** Portraits are static files, so they live in `public/` and are served as-is. */
 const PORTRAIT_DIR = resolve(__dirname, '..', '..', 'public', 'portraits');
 /** The archive root, five folders up from the dossier the build was pointed at. */
@@ -164,11 +177,88 @@ async function main(): Promise<void> {
   );
   console.log(`DM build:     ${dm.counts.total} records.`);
 
+  // ---- the Company, Items and Abilities ----
+  const ledgerOk = buildLedgerPayloads(source, dossier.records, player.records.map((r) => r.id), audience);
+
   const errors = findings.filter((f) => f.severity === 'error');
+  if (!ledgerOk) {
+    console.error('\nRefusing to call this a clean build: the player payload above would leak DM-only text.');
+    process.exit(1);
+  }
   if (errors.length) {
     console.error(`\nRefusing to call this a clean build: ${errors.length} error(s) above.`);
     process.exit(1);
   }
+}
+
+/**
+ * Parses the Company's sources, joins them, writes both payloads and the chosen one, and
+ * prints the cross-check. Returns false when the player payload would carry a secret.
+ */
+function buildLedgerPayloads(
+  dossierPath: string,
+  npcs: NpcRecord[],
+  metNpcIds: string[],
+  audience: 'player' | 'dm',
+): boolean {
+  const archiveRoot = resolve(process.env['CODEX_ARCHIVE'] ?? resolve(dossierPath, '..', '..'));
+  const auroraDir = resolve(process.env['CODEX_AURORA'] ?? AURORA_DIR);
+  console.log(`\nArchive: ${archiveRoot}`);
+  console.log(`Aurora:  ${auroraDir}`);
+
+  const { sources, report } = readLedgerSources(
+    archiveRoot,
+    auroraDir,
+    npcs.map((r) => ({ id: r.id, name: r.name, aliases: r.aliases, ...(r.portrait ? { portrait: r.portrait } : {}) })),
+  );
+  console.log(`  Dossiers: ${report.dossiers.join(', ') || 'none'}`);
+  if (report.skippedFolders.length) console.log(`  Character folders with no single dossier: ${report.skippedFolders.join(', ')}`);
+  console.log(`  Aurora files: ${report.auroraFiles.length}`);
+
+  const ledger = buildLedger(sources);
+  const dm = dmPayloads(ledger);
+  const met = new Set(metNpcIds);
+  const player = toPlayer(dm, (id) => met.has(id));
+
+  const counts = (name: string, p: { counts: { total: number; hiddenRecords: number; hiddenBlocks: number } }, d: { counts: { total: number } }) =>
+    console.log(
+      `  ${name.padEnd(10)} player ${String(p.counts.total).padStart(3)}` +
+        ` (${p.counts.hiddenRecords} DM only, ${p.counts.hiddenBlocks} passage(s) withheld), DM ${d.counts.total}.`,
+    );
+  console.log(`\nThe Company, Items and Abilities:`);
+  counts('Company', player.players, dm.players);
+  counts('Items', player.items, dm.items);
+  counts('Abilities', player.abilities, dm.abilities);
+  if (ledger.pendingLoot.length) console.log(`  loot.md's Pending / Outstanding list (${ledger.pendingLoot.length} block(s)) is not published.`);
+
+  if (ledger.findings.length) {
+    const byKind = new Map<string, string[]>();
+    for (const f of ledger.findings) byKind.set(f.kind, [...(byKind.get(f.kind) ?? []), f.message]);
+    console.log(`\n${ledger.findings.length} finding(s) for review in the Company, Items and Abilities:`);
+    for (const [kind, messages] of byKind) {
+      console.log(`  [${kind}] ${messages.length}`);
+      for (const m of messages) console.log(`    ${m}`);
+    }
+  } else console.log('\nNo findings in the Company, Items and Abilities.');
+
+  const secrets = dmOnlyLedgerText(ledger);
+  const leaked = (['players', 'items', 'abilities'] as const).flatMap((k) =>
+    leaks(JSON.stringify(player[k]), secrets).map((s) => `${k}: ${s.slice(0, 90)}`),
+  );
+  if (leaked.length) {
+    console.error(`\n${leaked.length} DM-only string(s) found in the player payloads:`);
+    for (const l of leaked) console.error(`  ${l}`);
+    return false;
+  }
+  console.log(`\nLeak check: ${secrets.length} DM-only string(s), none in the player payloads.`);
+
+  for (const key of ['players', 'items', 'abilities'] as const) {
+    write(join(OUT_DIR, `${key}.player.json`), player[key]);
+    write(join(OUT_DIR, `${key}.dm.json`), dm[key]);
+    write(join(OUT_DIR, `${key}.json`), audience === 'player' ? player[key] : dm[key]);
+  }
+  console.log(`  players.json, items.json and abilities.json carry the ${audience.toUpperCase()} build.`);
+  return true;
 }
 
 function buildAudience(): 'player' | 'dm' {

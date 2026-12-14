@@ -12,9 +12,9 @@ In this folder you are **Johanna** — see `E:\Projects\Umbraxakar\.claude\agent
 
 ## What the Codex Is
 
-A browsable directory of every NPC the Iron Company has met: a searchable, filterable roster with a dossier behind each name — and, since November 2026, **The Forge**, a work order page that prices a smithing commission in the DM's arithmetic. Planned as the third Umbrel app (id `umbraxakar-codex`, port **7402**; Chaos Engine owns 7400, Chaos Maps 7401).
+A browsable directory of every NPC the Iron Company has met: a searchable, filterable roster with a dossier behind each name — and, since November 2026, **The Forge**, a work order page that prices a smithing commission in the DM's arithmetic. Since December 2026 it also has three ledger pages built the same way as the roster: **The Company** (the player characters), **Items** (what the party has found) and **Abilities** (boons, gifts, titles, feats, spells and subclass features). Planned as the third Umbrel app (id `umbraxakar-codex`, port **7402**; Chaos Engine owns 7400, Chaos Maps 7401).
 
-**Built so far: the parser, the roster and record screens, and the Forge.** Deployed as an Umbrel app since 21 November 2026 (see *Hosting on Umbrel*). `.claude/launch.json` at the repo root starts the dev server for the browser pane.
+**Built so far: the parser, the roster and record screens, the Forge, and the Company, Items and Abilities pages.** Deployed as an Umbrel app since 21 November 2026 (see *Hosting on Umbrel*). `.claude/launch.json` at the repo root starts the dev server for the browser pane.
 
 ---
 
@@ -24,6 +24,18 @@ A browsable directory of every NPC the Iron Company has met: a searchable, filte
 
 `NPC/npc-detailed.md` in the campaign archive is the only place a fact about an NPC lives. This folder parses that file. It does not hold a copy, it does not hold corrections, and it does not hold NPCs the archive does not. When something is wrong on the site, it is wrong in the archive — fix it there and rebuild.
 
+The same holds for the three ledger pages. Each fact has one source of record, and the Codex joins them at build time without keeping a copy:
+
+| Fact | Source of record |
+|---|---|
+| Who plays whom, standing, divine titles, the roster's notes | `Players/_roster.md` |
+| A character's own record (header facts, sections) | the one dossier in `Players/<Folder>/` whose file name is made of the folder's words |
+| That an item was found, who carries it, its story | `Loot/loot.md` |
+| That a boon was granted, to whom, when, its story | `Loot/boons.md` |
+| Mechanics: rarity, attunement, damage, spell level, the rules text, what grants what | the Aurora XML in `core/*.xml` (read, never written) |
+
+A disagreement between two sources is a cross-check finding for the DM, never a correction in the Codex.
+
 ---
 
 ## Architecture
@@ -32,14 +44,15 @@ A browsable directory of every NPC the Iron Company has met: a searchable, filte
 - Pure **TypeScript ~6.0** with **Vitest 5**. Node >= 24.15.
 - `npm test` runs the suite once. `npm run test:watch` watches.
 - `npm start` runs the dev server on port **7402**. `npm run build` builds for production.
-- `npm run build:data` parses the archive and writes `npcs.player.json`, `npcs.dm.json` and `npcs.json`. It takes a path as its first argument, or reads `CODEX_DOSSIER`, and defaults to the Nextcloud archive.
-- **`npm run build:player` is what ships.** It regenerates `npcs.json` from the *player* payload and then builds. A plain `npm run build` ships whatever `npcs.json` happens to hold, which during development is the DM build.
+- `npm run build:data` parses the archive and writes `npcs.player.json`, `npcs.dm.json` and `npcs.json`, and the same three for `players`, `items` and `abilities`. It takes a dossier path as its first argument, or reads `CODEX_DOSSIER`, and defaults to the Nextcloud archive. The ledger sources are read from `CODEX_ARCHIVE` (default: the archive root above the dossier) and `CODEX_AURORA` (default: `core/` in this repo).
+- **The build refuses a leak.** After writing the ledger payloads it collects every DM-only string the new sources hold (`dmOnlyLedgerText`) and searches the serialised player payloads for each; one hit and it exits non-zero without a usable build.
+- **`npm run build:player` is what ships.** It regenerates `npcs.json`, `players.json`, `items.json` and `abilities.json` from the *player* payloads and then builds. A plain `npm run build` ships whatever those files happen to hold, which during development is the DM build.
 - The build **exits non-zero on a cross-check error** so a deploy script can refuse a dossier that would route two people to one page. Review-level findings print and do not fail it; they need a person, not a gate.
 
 ### Hosting on Umbrel
 The Codex is an **Umbrel app**: id `umbraxakar-codex`, port **7402**, installed from the community store at `https://github.com/EliasKokkinos/umbraxakar-umbrel-apps` (local clone `E:\Projects\umbraxakar-umbrel-apps`), where its manifest, compose and dashboard icon live. It follows Chaos Maps exactly; `Chaos Maps/CLAUDE.md` explains the private registry and the PowerShell traps, and none of that is repeated here.
 - `Deploy to Umbrel.bat` runs `deploy/deploy-umbrel.ps1`: every test, `build:player`, the image, a ship into the box's registry, and a recreate of the app's container. On a box where the app is not installed yet it stops after the registry and says to install it from the store.
-- **The Umbrel serves the player edition, always.** There is no login in front of the app, so the script builds with `build:player`, then reads `audience` out of the built `npcs.json` and refuses to ship anything but `player`. Afterwards it runs `build:data` again so the dev server on the PC is back on the DM payload.
+- **The Umbrel serves the player edition, always.** There is no login in front of the app, so the script builds with `build:player`, then reads `audience` out of each built payload (`npcs.json`, `players.json`, `items.json`, `abilities.json`) and refuses to ship anything but `player`. Afterwards it runs `build:data` again so the dev server on the PC is back on the DM payload.
 - **A cross-check error stops the deploy**, because `build:data` exits non-zero. That is the gate working: fix the dossier, not the script.
 - `tools/serve.mjs` is the static server in the image, copied from Chaos Maps. Its tests are `tools/serve.check.mjs` (`npm run test:serve`, Node's own runner). The file is deliberately not named `*.test.*`, which Vitest would pick up and fail on.
 - The container is stateless: no volume, nothing to back up.
@@ -59,7 +72,7 @@ The Codex is an **Umbrel app**: id `umbraxakar-codex`, port **7402**, installed 
 - `roster/presentation.ts` — tier captions, status tone, arc ranges, the dossier's inline markdown (`inlineHtml`, `plainText`), the card model and `openRecordId`. Pure, no Angular. **`statusTone` judges the subject's own state:** a death word counts only where it opens a clause ("Dead.", "**Killed in Arc X**", "Presumed destroyed"), so "the sword's dead" or "His son is dead" does not mark someone dead. **Every status, summary and passage goes through `inlineHtml` or `plainText`;** an asterisk is never shown raw.
 - `roster/roster-screen.*` — the toolbar (search, Standing pills with counts and "All", the tally) and the cards, grouped by tier when sorted by tier. It stays mounted while records open and close beside it.
 - `record/record-panel.*` — one dossier, as a panel docked to the right of the roster. It is the roster's child route `/npc/:id`, so a pasted link opens the roster with that record docked and back/forward move between records. Closing navigates to `/`; Esc closes it, unless the lightbox is open, when Esc closes the picture first. No previous/next keys: the DM has not asked for them.
-- `app.*` — the frame, after Olympus: a sidebar (the two rooms, the tiers as filter rows with counts on the roster, the audience switch in a DM build) and a top bar (breadcrumb, theme toggle). `shell/icon.ts` holds the line icons; `data/theme.ts` and `data/theme-choice.ts` the light/dark choice, which follows the system until the toggle is used and is then remembered in this browser's `localStorage`, never in the payload.
+- `app.*` — the frame, after Olympus: a sidebar (the five rooms: Roster, The Company, Items, Abilities, The Forge; the tiers as filter rows with counts on the roster, the audience switch in a DM build) and a top bar (breadcrumb, theme toggle). `shell/icon.ts` holds the line icons; `data/theme.ts` and `data/theme-choice.ts` the light/dark choice, which follows the system until the toggle is used and is then remembered in this browser's `localStorage`, never in the payload.
 
 `src/app/forge/` is **The Forge**, the third screen (`/forge`): a work order for the Castle Forge that prices a commission in the DM's own smithing arithmetic. It shares the Codex's chrome and nothing else; it never touches the dossier parser or the NPC payload. `docs/forge-plan.md` is its spec and the record of the decisions behind it.
 - `forge/rules.ts` — the law: `price(commission, catalogue) → Ledger`. Pure, no Angular. **`rules.spec.ts` holds the DM's two table rulings (January 2023, March 2024) verbatim and the engine reproduces every number in them.** A change to the arithmetic that breaks a fixture is a change to the law, and the DM decides those, not the code. Besides the DCs it states what the page shows: every step's bands with the chance of landing in each (the floor included; a study or smith roll is two bands, made or not), the d20 face needed (never below 2, never above 20), the faces of the die (`dieFaces`), and on a favoured line the surcharge it waived.
@@ -68,7 +81,22 @@ The Codex is an **Umbrel app**: id `umbraxakar-codex`, port **7402**, installed 
 - `forge/forge-screen.*` — the page, since 17 November 2026 draft A of `docs/forge-redesign/` ("The Bench Ticket"): a labelled order form on the left, the commission sentence as output with Copy, and one receipt per roll (the DC, the chance, the d20 face by face, the bands, then the sum). It replaced the first design, a sentence whose phrases were the controls; `docs/forge-redesign/audit.md` says why. Its own rules: nothing read is under 14px (Olympus's 12.5–13px building blocks take a size step here), control borders use `--border-control` (3:1), and `--text-3` is never used for data. The top band of the die is ink, partial takes amber, the bare magic grey, the floor red; a favoured line is marked with a tick, never with green.
 - `public/forge.json` — the catalogue: forge, smith, enchanters, assistants, warrens, materials, items, and every number in the rules. **Fetched at runtime so the DM can change a ruling without a build.** Entries marked `[P]` are proposals; the `open` list is what still awaits the DM.
 
-`tools/build-codex.ts` is the CLI. It is compiled by `tsconfig.tools.json` into `.codex-build/` (gitignored) and run from there, which is why the parser modules import each other without file extensions.
+`src/app/archive/` is the **pure ledger layer** for the Company, Items and Abilities. **Nothing in it may import Angular**, for the same reason as the dossier parser.
+- `markdown.ts` — a small reader for the archive's markdown: sections, paragraphs, lists, tables and quotes, each marked `dmOnly` where the archive says so (see the invariants).
+- `xml.ts` and `aurora.ts` — a minimal XML reader and the Aurora element model. **Aurora descriptions are HTML and are never passed through:** `toBlocks` converts them to the same blocks the markdown makes, emphasis becomes `**`/`*`, every other tag is reduced to its words, and the result is rendered through `inlineHtml` like everything else. A commented-out element is not read, as Aurora does not load it.
+- `players.ts`, `loot.ts`, `boons.ts` — the three archive files' readers.
+- `names.ts` — the name join between the archive and Aurora (exact, reordered, prefix or dash segment, base name), refusing a tie.
+- `ledger.ts` — `buildLedger`: the join, the publication gates, the cross-links and the cross-check findings.
+- `publish.ts` — `dmPayloads`, `toPlayer` (the split; the DM build's player preview runs the same function in the browser), `dmOnlyLedgerText` and `leaks` for the leak tests.
+- `fixture.ts` — invented sources in the real files' exact shapes; `testing.ts` joins them for the specs. Neither is in the tools build.
+
+`src/app/ledger/` holds the three pages, which are one screen and one panel told which page by the route's data.
+- `filtering.ts` — the query (text, toolbar pills, sidebar rows, sort), each page's `PageSpec` (its pills, rows, search fields and grouping), `openId` and `pageOf`. Pills are alternatives; sidebar rows are alternatives within a group and must all hold across groups. Pure, no Angular.
+- `presentation.ts` — the card and panel models. Every passage, note and cell goes through `inlineHtml`. Pure, no Angular.
+- `ledger-screen.*` and `ledger-panel.*` — the roster's twins. `/company`, `/items`, `/abilities` with `/:id` children; Esc closes, focus returns to the card. The page's sidebar rows (divine titles and who plays; rarity and attunement; holders) live in the frame, as the tiers do.
+- `data/ledger-store.ts` — the three payloads, a query per page, the link context (what this view can open), and the preview, driven by the roster's audience switch.
+
+`tools/build-codex.ts` is the CLI; `tools/ledger-sources.ts` reads the ledger's files from disk for it. It is compiled by `tsconfig.tools.json` into `.codex-build/` (gitignored) and run from there, which is why the parser modules import each other without file extensions.
 
 ---
 
@@ -76,12 +104,18 @@ The Codex is an **Umbrel app**: id `umbraxakar-codex`, port **7402**, installed 
 
 - **`src/app/dossier/` never imports Angular.** It is pure functions over a string, which is why the parser can be tested against the real archive without a browser.
 - **The player payload must not CONTAIN a secret, not merely decline to render one.** A page that hides a secret in its source is a page the party reads with View Source. The split happens in `projectFor` before anything is serialised, and `audience.spec.ts` holds a leak test that stringifies the player build and asserts no DM-only text survives. **Anything new that reaches the player build gets a line in that test.**
-- **One payload, chosen at build time.** `assets/npcs.json` is the only data file `angular.json` copies into a build, and it holds whichever audience `build:data` wrote. The app never ships both and chooses in the browser: serving the DM payload to a player and hiding it in the client is not hiding it. The DM build's **player preview** toggle is the one exception and is safe, because a DM build holds everything legitimately.
+- **One payload, chosen at build time.** `assets/npcs.json`, `players.json`, `items.json` and `abilities.json` are the only data files `angular.json` copies into a build, and each holds whichever audience `build:data` wrote. The app never ships both and chooses in the browser: serving the DM payload to a player and hiding it in the client is not hiding it. The DM build's **player preview** toggle is the one exception and is safe, because a DM build holds everything legitimately.
 - **Two redaction rules, and only two.** A `> [!DM]` passage is dropped; a record the party has not met is dropped entirely. There is no third visibility level — the Codex is party-only, permanently, which is a decision the DM made and not an omission.
 - **Met-ness is stated, not guessed.** An entry that only *implies* the party has not met someone produces a `met-inferred` warning telling the DM to say so outright. Watch the wording: *"not directly involved **since** Arc II"* is about recency and means they were met; *"Not directly engaged"* means they never were.
 - **A layered identity is one record, declared in the heading.** The archive already has three ways of saying it and the parser reads all three: slashes (`### Tyr / Thyr`), `*(also Ekatairina / Evelyn / Cassandra)*`, and `*(posing as Bug the Architect)*`. Where someone has a Tier VI row *and* a fuller entry, the row becomes `See Tier N` and resolves through the aliases. Thetas and the Panion Seer were two records in the roster until the heading said `### The Panion Seer / Thetas`. `undeclaredAliases` catches the next one: an entry whose prose says `**He is X**` while its heading does not carry X.
 - **A bad Roman numeral returns null, never zero.** A typo in the archive must surface as a warning, not as an entry that silently sorts to the front of the roster.
 - **`crossCheck` reports suspects, not verdicts.** It cannot know whether two sentences agree; it puts a claim next to the other entry's status so a person can look. A clean run means "nothing obvious", never "correct".
+- **The ledger pages obey the same split, and more of it.** On top of the two redaction rules (a `[!DM]` passage, a thing the party has not met), `markdown.ts` reads the archive's own wording for a DM-only passage: `DM note`, `DM-only`, `known only to`, `to be told to him/her/them`, `not to be stated`, and on a heading `from (the) DM`. A marked heading takes everything under it. **A citation of the DM is not a secret:** "DM noted", "owed by DM" and "*(DM ruling, date)*" are published, because the archive publishes them.
+- **Aurora alone never publishes anything.** An item reaches the player payload only if `loot.md` records it; an ability only if `boons.md` grants it, a player-visible part of a dossier names it, the roster gives the title, or an Aurora `<grant>` comes from something already granted or found. Everything else in Aurora stays in the DM payload, flagged, and the cross-check lists it. A title the roster marks *Pending* is not granted on that alone.
+- **Never published, in either build:** `loot.md`'s *Pending / Outstanding Loot* (working notes), `Players/_pending.md` (the DM's debt ledger; plans), `Players/_downtime.md` (table rules), the DM's play aids in a DM-run character's folder, the PDFs, `_Discord/`, and anything under `DM/`.
+- **Holders are stated, never inferred.** An item has a holder only under a holder heading in `loot.md`'s *Assigned Items*, or in the Prologue's Recipient column. A stash item has none, whatever its note says ("for X when he wants it"), and an italic row under a character (a project, a missing piece) is listed, not carried. Nothing in the Codex proposes where loot should go: the players divide it and the DM does not make tailor-made loot.
+- **Suspected stays suspected.** The roster's notes are shown in its own words, never summarised into a fact.
+- **Anything new that reaches a ledger player payload gets a line in the leak tests:** `archive/publish.spec.ts` (each kind of secret) and `dossier/audience.spec.ts` (each payload stringified).
 - **Nothing is ever written back to the archive.** The parser reads. Corrections are made by hand in `npc-detailed.md`, where they can be reviewed.
 - **Themes live in tokens, and the tokens are Olympus's.** `styles.scss` carries Olympus's tokens unchanged (`--bg`, `--bg-elev`, `--bg-hover`, `--bg-active`, `--border`, `--border-strong`, `--text`, `--text-2`, `--text-3`, the `--k-*` kinds, `--c-teal`, `--danger`, `--radius`, `--radius-lg`) for light and dark, plus the Codex's own: the accent (**Fern**, `#7fd36a` with `#0b2006` text in dark, `#2c6a1c` with white text in light), `--border-control` for every control's edge (3:1), and `--tier-4-hue`. Copy changes from `E:\Projects\Olympus\src\styles.css` rather than drifting from it. Before the app boots the page follows `prefers-color-scheme`; afterwards `<html data-theme>` wins.
 - **Green is the hand, never the record.** The accent marks only what can be pressed or has been chosen (the open card, a chosen segment or chip, a ticked tier row, Copy, focus). Tiers go through `--tier-1`…`--tier-6` (ink, rose, violet, teal, blue, grey), statuses through `--st-*` and the Forge's bands through `--band-*`, and none of them is green. A tier is a ruled caption and never sits inside a control; a status is a dot and the dossier's words, never a pill or a fill: "ok" is a quiet grey dot, "unknown" a hollow ring, and only trouble is coloured. A chosen filter pill inverts to ink.
@@ -105,4 +139,5 @@ The case it was written for: the Panion Seer's entry said he was pursuing the th
 - The Codex lives in the Umbraxakar campaign repo with everything else for the campaign.
 - Commit messages are short and descriptive, matching the repo (`Update Dragnipur`).
 - Stage only `Codex/` unless asked otherwise. The Aurora XML elsewhere has its own versioning rules, and the Codex never touches it — nor does it touch `Chaos Maps/` or `Chaos Engine/`.
-- `src/assets/npcs.*.json` is **generated and gitignored**. The archive is the source; the JSON is build output.
+- `src/assets/npcs.*.json`, `players*.json`, `items*.json` and `abilities*.json` are **generated and gitignored**. The archive is the source; the JSON is build output. `angular.json` copies only the four chosen-audience files.
+- **The repo is public.** Fixtures and spec examples are invented in the real files' shapes; no real character, player or item names go into committed code.

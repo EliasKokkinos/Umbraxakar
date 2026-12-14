@@ -219,8 +219,8 @@
   display: none;
 }
 
-// A narrow screen (a phone at the table): the sidebar folds away and the two rooms move
-// into the top bar. The tier rows go with it; the Standing pills and the search remain.
+// A narrow screen (a phone at the table): the sidebar folds away and the rooms move
+// into the top bar, scrolling sideways if they must. The tier rows go with it; the Standing pills and the search remain.
 @media (max-width: 899px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
@@ -246,6 +246,9 @@
   .compact-rooms {
     display: flex;
     gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
 
     a {
       padding: 6px 10px;

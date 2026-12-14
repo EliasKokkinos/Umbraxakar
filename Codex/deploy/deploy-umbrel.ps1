@@ -99,9 +99,16 @@ Run node @('--test', 'tools/serve.check.mjs')
 Step 'Building the player edition from the archive'
 Run npm @('run', 'build:player')
 
-$shipped = Get-Content -Raw 'dist/codex/browser/assets/npcs.json' | ConvertFrom-Json
-if ($shipped.audience -ne 'player') {
-  Fail "Stopped: the build holds the '$($shipped.audience)' payload, not the player one. Nothing on the Umbrel was changed."
+# Every payload the build carries: the NPCs, and the Company, Items and Abilities.
+foreach ($payload in 'npcs', 'players', 'items', 'abilities') {
+  $file = "dist/codex/browser/assets/$payload.json"
+  if (-not (Test-Path $file)) {
+    Fail "Stopped: the build has no $payload.json. Nothing on the Umbrel was changed."
+  }
+  $shipped = Get-Content -Raw $file | ConvertFrom-Json
+  if ($shipped.audience -ne 'player') {
+    Fail "Stopped: $payload.json holds the '$($shipped.audience)' payload, not the player one. Nothing on the Umbrel was changed."
+  }
 }
 
 Step 'Building the image'

@@ -1,0 +1,277 @@
+// The Company, Items and Abilities: the roster's toolbar, sections and cards, with the
+// record docked on the right. Kept in step with roster-screen.scss on purpose.
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.scroll.docked {
+  margin-right: var(--drawer);
+
+  .toolbar .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .chips {
+    gap: 5px;
+  }
+
+  .chip {
+    padding: 0 10px;
+  }
+
+  .grid {
+    @media (max-width: 1439px) {
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    }
+  }
+
+  .tally .withheld {
+    @media (max-width: 1439px) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 899px) {
+    margin-right: 0;
+  }
+}
+
+.page-head .select {
+  min-width: 13.5em;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+
+  .search {
+    flex: 1 1 280px;
+    max-width: 420px;
+  }
+}
+
+.chips {
+  flex-wrap: wrap;
+}
+
+.tally {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+
+  .withheld {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border);
+  }
+}
+
+.sec-head {
+  margin: 26px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+
+  .label {
+    line-height: 1.25;
+    padding-bottom: 1px;
+  }
+
+  .n {
+    font-weight: 500;
+    color: var(--text-2);
+    padding-bottom: 1px;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+
+  &.people {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+
+  @media (max-width: 699px) {
+    &,
+    &.people {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+// ---- a card ----
+.entry {
+  padding: 13px 16px 12px;
+  display: flex;
+  gap: 14px;
+  text-align: left;
+  min-width: 0;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+
+  &:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  // The open record: green, because it is the reader's choice, not a fact about the thing.
+  &.sel {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .art {
+    width: 72px;
+    height: 96px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+
+    &.mono {
+      font-size: 20px;
+      box-shadow: none;
+    }
+  }
+}
+
+.entry-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// The kind and rarity: words, never a colour, because a rarity is a fact and not a control.
+.caption {
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.entry-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: -3px;
+
+  b {
+    font-weight: 600;
+    font-size: 14.5px;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+  }
+
+  .sub {
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+}
+
+.with-art .entry-head {
+  margin-top: 0;
+}
+
+.why {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.entry-foot {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-2);
+
+  .stat {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .s-txt {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .foot-txt {
+    min-width: 0;
+  }
+}
+
+// ---- loading ----
+.skel-grid {
+  margin-top: 26px;
+}
+
+.skel {
+  padding: 14px 16px 12px;
+  height: 140px;
+
+  i {
+    display: block;
+    background: var(--bg-active);
+    border-radius: 5px;
+  }
+
+  .l {
+    height: 11px;
+    margin-bottom: 10px;
+  }
+
+  .w40 {
+    width: 40%;
+  }
+  .w60 {
+    width: 60%;
+  }
+  .w80 {
+    width: 80%;
+  }
+  .w90 {
+    width: 92%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    i {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

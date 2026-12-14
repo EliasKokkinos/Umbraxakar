@@ -1,0 +1,158 @@
+<div class="scroll" [class.docked]="openId()">
+  <div class="page">
+    <div class="page-head">
+      <div>
+        <h1>{{ spec().title }}</h1>
+        <p>{{ spec().blurb }}</p>
+      </div>
+      <div class="actions">
+        <select class="select" aria-label="Sort order" [value]="query().sort" (change)="onSort($event)">
+          @for (sort of spec().sorts; track sort.value) {
+            <option [value]="sort.value" [selected]="sort.value === query().sort">{{ sort.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <label class="field search">
+        <svg codexIcon="search" class="icon"></svg>
+        <input
+          type="search"
+          autocomplete="off"
+          [placeholder]="spec().searchHint"
+          [attr.aria-label]="'Search ' + spec().title"
+          [value]="query().text"
+          (input)="onSearch($event)"
+        />
+      </label>
+
+      <div class="chips" role="group" [attr.aria-label]="page() === 'company' ? 'Standing' : 'Kind'">
+        <button type="button" class="chip" [attr.aria-pressed]="query().pills.size === 0" (click)="store.clearPills(page())">
+          All <span class="n">{{ records().length }}</span>
+        </button>
+        @for (pill of pills(); track pill.key) {
+          <button type="button" class="chip" [attr.aria-pressed]="pillActive(pill.key)" (click)="store.togglePill(page(), pill.key)">
+            {{ pill.label }} <span class="n">{{ pill.count }}</span>
+          </button>
+        }
+      </div>
+
+      @if (!store.loading() && !store.error()) {
+        <div class="tally">
+          @if (canClear()) {
+            <button type="button" class="btn ghost sm" (click)="store.clear(page())">Clear</button>
+          }
+          <span class="num" role="status">{{ tally() }}</span>
+          @if (store.hiddenRecords(page()) > 0 || store.withheld(page()) > 0) {
+            <span
+              class="withheld"
+              title="Records the party has not found, and passages marked for the Dungeon Master, are not published to the player build."
+            >
+              <i class="hatch" aria-hidden="true"></i
+              ><span class="num">{{ store.hiddenRecords(page()) + store.withheld(page()) }}</span> withheld
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+    @if (store.loading()) {
+      <p class="sr-only" role="status">Reading the archive…</p>
+      <div class="grid skel-grid" aria-hidden="true">
+        @for (slot of [1, 2, 3, 4, 5, 6]; track slot) {
+          <div class="card skel">
+            <div class="lines">
+              <i class="l w60"></i>
+              <i class="l w40"></i>
+              <i class="l w90"></i>
+              <i class="l w80"></i>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (store.error(); as message) {
+      <div class="empty error" role="alert">
+        <b>{{ spec().title }} is not on the shelf</b>
+        <p>{{ message }}</p>
+      </div>
+    } @else {
+      @for (section of sections(); track section.key) {
+        <section [attr.aria-labelledby]="page() + '-sec-' + section.key">
+          <h2 class="sec-head" [id]="page() + '-sec-' + section.key">
+            <span class="label">{{ section.label }}</span>
+            <span class="n num">{{ section.cards.length }}</span>
+          </h2>
+          <div class="grid" [class.people]="page() === 'company'">
+            @for (card of section.cards; track card.id) {
+              <a
+                class="card entry"
+                [id]="cardDomId(card.id)"
+                [routerLink]="card.route"
+                [class.sel]="card.id === openId()"
+                [class.with-art]="!!card.art"
+                [attr.aria-current]="card.id === openId() ? 'true' : null"
+              >
+                @if (card.art; as art) {
+                  @if (art.src) {
+                    <span class="art"><img [src]="art.src" alt="" loading="lazy" decoding="async" /></span>
+                  } @else {
+                    <span class="art mono" aria-hidden="true">{{ art.monogram }}</span>
+                  }
+                }
+                <span class="entry-main">
+                  @if (card.caption) {
+                    <span class="caption">{{ card.caption }}</span>
+                  }
+                  <span class="entry-head">
+                    <b>{{ card.title }}</b>
+                    @if (card.subtitle) {
+                      <span class="sub">{{ card.subtitle }}</span>
+                    }
+                  </span>
+                  @if (card.summary) {
+                    <span class="why">{{ card.summary }}</span>
+                  }
+                  <span class="entry-foot">
+                    @for (item of card.foot; track $index) {
+                      @if (item.tone) {
+                        <span [class]="'stat s-' + item.tone" [title]="item.text">
+                          <i aria-hidden="true"></i>
+                          @if (item.html) {
+                            <span class="s-txt" [innerHTML]="item.html"></span>
+                          } @else {
+                            <span class="s-txt">{{ item.text }}</span>
+                          }
+                        </span>
+                      } @else {
+                        <span class="foot-txt">{{ item.text }}</span>
+                      }
+                    }
+                    @if (card.dmOnly) {
+                      <span class="unmet">{{ card.dmOnly }}</span>
+                    }
+                  </span>
+                </span>
+              </a>
+            }
+          </div>
+        </section>
+      } @empty {
+        <div class="empty">
+          <b>Nothing in the record</b>
+          @if (query().text) {
+            <p>No entry matches <em>{{ query().text }}</em> under the filters you have set.</p>
+          } @else {
+            <p>No entry matches the filters you have set.</p>
+          }
+          <p class="hint">The search reads names, holders and every passage, so try fewer words, or widen the filters.</p>
+          @if (canClear()) {
+            <button type="button" class="btn" (click)="store.clear(page())">Clear the search and filters</button>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<router-outlet />

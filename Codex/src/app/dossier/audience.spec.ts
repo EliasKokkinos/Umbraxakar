@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE } from './fixture';
 import { parseDossier } from './dossier';
 import { dmOnlyText, projectFor } from './audience';
+import { dmOnlyLedgerText, dmPayloads, leaks, toPlayer } from '../archive/publish';
+import { fixtureLedger } from '../archive/testing';
+import { blockTexts } from '../archive/markdown';
 
 const dossier = parseDossier(FIXTURE);
 const player = projectFor(dossier, 'player', new Date('2026-11-08T00:00:00Z'));
@@ -86,5 +89,42 @@ describe('the leak test', () => {
 describe('build metadata', () => {
   it('stamps the build date so a stale deployment is visible on the page', () => {
     expect(player.builtAt).toBe('2026-11-08');
+  });
+});
+
+// ---- the Company, Items and Abilities ----
+// The same law for the three new payloads: each is stringified and searched for every
+// DM-only string the new sources hold. `archive/publish.spec.ts` tests the split itself.
+
+describe('the leak test for the Company, Items and Abilities', () => {
+  const ledger = fixtureLedger();
+  const dmLedger = dmPayloads(ledger, new Date('2026-11-08T00:00:00Z'));
+  const met = new Set(player.records.map((r) => r.id));
+  const playerLedger = toPlayer(dmLedger, (id) => met.has(id));
+  const secrets = dmOnlyLedgerText(ledger);
+
+  it('has secrets to look for', () => {
+    expect(secrets.length).toBeGreaterThan(5);
+  });
+
+  for (const key of ['players', 'items', 'abilities'] as const) {
+    it(`serialises the player ${key} payload with no DM-only text anywhere in it`, () => {
+      expect(playerLedger[key].audience).toBe('player');
+      expect(leaks(JSON.stringify(playerLedger[key]), secrets)).toEqual([]);
+    });
+  }
+
+  it('catches a leak if the split is ever bypassed', () => {
+    // Guards the guard: every secret except the pending list (which no payload carries)
+    // is in the DM payloads, so the search above would see it if it ever got through.
+    const pending = new Set(ledger.pendingLoot.flatMap(blockTexts));
+    const inPayloads = secrets.filter((s) => !pending.has(s));
+    expect(leaks(JSON.stringify(dmLedger), inPayloads)).toEqual(inPayloads);
+  });
+
+  it('never carries the pending loot list, in either build', () => {
+    const pending = ledger.pendingLoot.map((b) => (b.kind === 'list' ? b.items.map((i) => i.text).join(' ') : ''));
+    expect(pending.join('').length).toBeGreaterThan(0);
+    expect(JSON.stringify(dmLedger)).not.toContain('Drowned chest');
   });
 });

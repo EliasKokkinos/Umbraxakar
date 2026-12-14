@@ -19,7 +19,7 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               { "glob": "**/*", "input": "public" },
-              { "glob": "npcs.json", "input": "src/assets", "output": "assets" }
+              { "glob": "{npcs,players,items,abilities}.json", "input": "src/assets", "output": "assets" }
             ],
             "styles": ["src/styles.scss"]
           },

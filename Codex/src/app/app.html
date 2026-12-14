@@ -5,20 +5,23 @@
     </a>
 
     <nav class="rooms" aria-label="Rooms">
-      <a class="nav-item" routerLink="/" [class.active]="!onForge()" [attr.aria-current]="onForge() ? null : 'page'">
-        <svg codexIcon="users" class="icon"></svg>
-        <span class="name">Roster</span>
-        @if (!store.loading() && !store.error()) {
-          <span class="count">{{ store.available().length }}</span>
-        }
-      </a>
-      <a class="nav-item" routerLink="/forge" [class.active]="onForge()" [attr.aria-current]="onForge() ? 'page' : null">
-        <svg codexIcon="anvil" class="icon"></svg>
-        <span class="name">The Forge</span>
-      </a>
+      @for (r of rooms; track r.key) {
+        <a
+          class="nav-item"
+          [routerLink]="r.link"
+          [class.active]="room() === r.key"
+          [attr.aria-current]="room() === r.key ? 'page' : null"
+        >
+          <svg [codexIcon]="r.icon" class="icon"></svg>
+          <span class="name">{{ r.label }}</span>
+          @if (count(r.key); as n) {
+            <span class="count">{{ n }}</span>
+          }
+        </a>
+      }
     </nav>
 
-    @if (!onForge() && tiers().length) {
+    @if (onRoster() && tiers().length) {
       <div class="group-label" id="tier-label">Tiers</div>
       <div role="group" aria-labelledby="tier-label">
         @for (t of tiers(); track t.tier) {
@@ -39,6 +42,28 @@
       </div>
     }
 
+    @if (ledgerPage(); as page) {
+      @for (group of facets(); track group.label) {
+        <div class="group-label" [id]="groupId(group.label)">{{ group.label }}</div>
+        <div role="group" [attr.aria-labelledby]="groupId(group.label)">
+          @for (row of group.rows; track row.key) {
+            <button
+              type="button"
+              class="nav-item tier facet"
+              [attr.aria-pressed]="rowActive(page, row.key)"
+              [title]="row.label"
+              [attr.aria-label]="row.label + ', ' + row.count"
+              (click)="ledger.toggleRow(page, row.key)"
+            >
+              <span class="name">{{ row.label }}</span>
+              <span class="count">{{ row.count }}</span>
+              <svg codexIcon="check" class="icon tick"></svg>
+            </button>
+          }
+        </div>
+      }
+    }
+
     <div class="sidebar-foot">
       @if (onForge()) {
         <p class="built">
@@ -56,7 +81,20 @@
           </div>
         }
         <p class="built">
-          Generated from <span class="mono">NPC/npc-detailed.md</span>, the dossier of record.
+          @switch (room()) {
+            @case ('company') {
+              Generated from <span class="mono">Players/</span>, the roster and the dossiers of record.
+            }
+            @case ('items') {
+              Generated from <span class="mono">Loot/loot.md</span>, with the mechanics from Aurora.
+            }
+            @case ('abilities') {
+              Generated from <span class="mono">Loot/boons.md</span>, the dossiers and Aurora.
+            }
+            @default {
+              Generated from <span class="mono">NPC/npc-detailed.md</span>, the dossier of record.
+            }
+          }
           @if (store.builtAt()) {
             Built <span class="num">{{ store.builtAt() }}</span>.
           }
@@ -74,16 +112,17 @@
         <svg codexIcon="book" class="icon"></svg>
       </a>
       <nav class="crumbs" aria-label="Breadcrumb">
-        @if (onForge()) {
-          <a routerLink="/">Codex of Edar</a><span aria-hidden="true">/</span><b>The Forge</b>
-        } @else {
+        @if (onRoster()) {
           <span class="setting">Book of the Fallen · Flight of Dragons</span><span class="setting" aria-hidden="true">/</span
           ><b>Roster</b>
+        } @else {
+          <a routerLink="/">Codex of Edar</a><span aria-hidden="true">/</span><b>{{ roomLabel() }}</b>
         }
       </nav>
       <nav class="compact-rooms" aria-label="Rooms">
-        <a routerLink="/" [class.active]="!onForge()">Roster</a>
-        <a routerLink="/forge" [class.active]="onForge()">The Forge</a>
+        @for (r of rooms; track r.key) {
+          <a [routerLink]="r.link" [class.active]="room() === r.key">{{ r.short }}</a>
+        }
       </nav>
       <div class="spacer"></div>
       <button
