@@ -169,9 +169,9 @@ function describeMonster(core, m) {
     if (!actions.length) continue;
     lines.push(`  ${core.SECTION_TITLES[section]}`);
     for (const a of actions) {
+      // The chips already carry the recharge and the uses.
       const chips = core.actionChips(m, a);
-      const extra = [a.recharge && `recharge ${a.recharge}`, a.uses].filter(Boolean);
-      lines.push(`    ${a.name}${chips.length ? `: ${chips.join(' · ')}` : ''}${extra.length ? ` (${extra.join(', ')})` : ''}`);
+      lines.push(`    ${a.name}${chips.length ? `: ${chips.join(' · ')}` : ''}`);
     }
   }
   return lines.join('\n');
