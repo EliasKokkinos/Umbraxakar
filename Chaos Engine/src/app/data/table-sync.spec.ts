@@ -123,4 +123,52 @@ describe('table sync', () => {
     await settle();
     expect(client.view()!.report).toBeNull();
   });
+  it('carries a proposal to the DM, who carries it out as an undoable action', async () => {
+    await settle();
+    const gold = store.state()!.castle.treasury;
+    client.send({ kind: 'propose', action: 'entertainers', on: true });
+    await settle();
+    expect(host.proposed()).toEqual(['entertainers']);
+    expect(client.view()!.ledger!.offers[0].proposed).toBe(true);
+    expect(store.state()!.castle.treasury).toBe(gold);
+
+    expect(host.answerProposal('entertainers', true)).toBe(true);
+    await settle();
+    expect(host.proposed()).toEqual([]);
+    expect(store.state()!.castle.ledger.map((l) => l.id)).toEqual(['entertainers']);
+    expect(client.view()!.ledger!.offers[0]).toMatchObject({ label: 'Renew the entertainers', proposed: false });
+    store.undo();
+    expect(store.state()!.castle.ledger).toEqual([]);
+  });
+
+  it('lets the table withdraw a proposal and the DM decline one', async () => {
+    await settle();
+    client.send({ kind: 'propose', action: 'entertainers', on: true });
+    client.send({ kind: 'propose', action: 'entertainers', on: false });
+    await settle();
+    expect(host.proposed()).toEqual([]);
+    client.send({ kind: 'propose', action: 'entertainers', on: true });
+    await settle();
+    const before = store.state();
+    expect(host.answerProposal('entertainers', false)).toBe(true);
+    expect(host.proposed()).toEqual([]);
+    expect(store.state()).toBe(before);
+  });
+
+  it('refuses a proposal while the treasury is off the table, or one that cannot be done', async () => {
+    store.act('Hide', (s) => ({ ok: true, state: { ...s, castle: { ...s.castle, showTreasuryOnTable: false } } }));
+    await settle();
+    client.send({ kind: 'propose', action: 'entertainers', on: true });
+    await settle();
+    expect(host.proposed()).toEqual([]);
+    expect(client.error()).toBe('The treasury is not on the table');
+
+    store.undo();
+    store.act('Empty', (s) => ({ ok: true, state: { ...s, castle: { ...s.castle, treasury: 0 } } }));
+    await settle();
+    client.send({ kind: 'propose', action: 'militia', on: true });
+    await settle();
+    expect(host.proposed()).toEqual([]);
+    expect(client.error()).toBeTruthy();
+  });
 });

@@ -3,6 +3,7 @@
   grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
   grid-template-areas:
     'head head'
+    'proposals proposals'
     'kpis kpis'
     'warning warning'
     'chart next'
@@ -372,6 +373,14 @@ h3 {
 @media (max-width: 1100px) {
   :host {
     grid-template-columns: 1fr;
-    grid-template-areas: 'head' 'kpis' 'warning' 'chart' 'next' 'columns';
+    grid-template-areas: 'head' 'proposals' 'kpis' 'warning' 'chart' 'next' 'columns';
   }
+}
+
+.proposals {
+  grid-area: proposals;
+}
+
+.kept {
+  color: var(--ce-galain);
 }

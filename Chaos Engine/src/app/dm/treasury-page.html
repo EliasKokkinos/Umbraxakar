@@ -18,6 +18,8 @@
   </form>
 </header>
 
+<ce-table-proposals class="proposals" />
+
 <section class="kpis num" aria-label="The coffers at a glance">
   <div><span>In the coffers</span><strong class="gold">{{ fmt(c.treasury) }} gp</strong></div>
   <div><span>Coming in, a turn</span><strong>{{ delta(t.income) }}</strong></div>
@@ -148,6 +150,9 @@
               @if (l.note) {
                 · {{ l.note }}
               }
+              @if (l.private) {
+                · <span class="kept">kept from the table</span>
+              }
             </span>
             <span class="tools">
               @if (l.id === entertainersId) {
@@ -212,6 +217,9 @@
     <label>Least <input class="num" name="low" type="number" min="0" step="50" placeholder="optional" [value]="line?.low ?? ''" /></label>
     <label>Most <input class="num" name="high" type="number" min="0" step="50" placeholder="optional" [value]="line?.high ?? ''" /></label>
     <label class="wide">Note <input name="note" type="text" [value]="line?.note ?? ''" placeholder="What it does, who keeps it" /></label>
+    <label class="check wide" title="The TV counts it in Other income or Other costs, without its name">
+      <input name="private" type="checkbox" [checked]="line?.private ?? false" /> Keep from the table
+    </label>
     <span class="tools">
       <button type="submit" class="primary">{{ line ? 'Save' : 'Add' }}</button>
       <button type="button" (click)="editing.set(null)">Cancel</button>

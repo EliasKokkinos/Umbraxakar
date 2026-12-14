@@ -5,14 +5,15 @@ import { appliedSway, hasCommanderThisTurn } from './commanders';
 import { auraRadiusOf } from './events';
 import { bondsOf } from './bonds';
 import { Odds, SendOdds, currentOdds, oddsIfSent } from './odds';
-import { facilityLevel } from './castle';
+import { entertainerCost, facilityFlag, facilityLevel } from './castle';
+import { ENTERTAINERS_ID, ProjectedTurn, isIncome, ledgerTotals, projectTreasury, runway, settleLines, treasuryHistory } from './ledger';
 import { PortalState, TempleState } from './event-state';
 import { GameState, resourceById, Rules, shownMap } from './game-state';
-import { Commander, MapDef } from './seed-types';
+import { Commander, LedgerKind, MapDef } from './seed-types';
 import { PendingResolution } from './turn';
 import { ResourceView, TurnReport, castleWork, dayOfTurn, lastTurnReport, resourceView } from './views';
 
-export const TABLE_VIEW_VERSION = 2;
+export const TABLE_VIEW_VERSION = 3;
 
 export type TableMap = Omit<MapDef, 'source'>;
 
@@ -37,6 +38,8 @@ export interface TableView {
   openPortals: number;
   /** Null when the DM keeps the Company's finances off the table. */
   treasury: number | null;
+  /** The Treasury view: null, like `treasury`, when the DM keeps the finances off the table. */
+  ledger: TableTreasury | null;
   map: TableMap;
   auraRadius: number;
   portals: PortalState[];
@@ -56,6 +59,43 @@ export interface TableView {
   bonds: Record<string, Record<string, TableBond>>;
 }
 
+/** Castle-wide hires the players may propose from the TV; the DM confirms on the laptop. */
+export type ProposalAction = 'entertainers' | 'militia';
+export const PROPOSAL_ACTIONS: readonly ProposalAction[] = ['entertainers', 'militia'];
+
+export interface TableOffer {
+  action: ProposalAction;
+  label: string;
+  detail: string;
+  /** Why it cannot be proposed now; null when it can. */
+  blocked: string | null;
+  /** Already proposed and waiting for the DM. */
+  proposed: boolean;
+}
+
+/** One line of the next castle phase as the table sees it. */
+export interface TableLedgerLine {
+  name: string;
+  kind: LedgerKind;
+  /** + coming in, − paid out, 0 for a cost the coffers cannot cover. */
+  delta: number;
+  paid: boolean;
+}
+
+export interface TableTreasury {
+  now: number;
+  /** The coffers at the start of the next turn, as the books stand. */
+  nextTurn: number;
+  /** Each turn on balance, at the usual amounts. */
+  net: number;
+  history: { turn: number; treasury: number }[];
+  forecast: ProjectedTurn[];
+  lines: TableLedgerLine[];
+  /** Turns the books can be paid in full, when they run at a loss. */
+  runway: number | null;
+  offers: TableOffer[];
+}
+
 export interface TableBond {
   power: number;
   morale: number;
@@ -70,6 +110,8 @@ export interface Reveal {
   /** Event ids whose battle the DM has revealed. */
   revealed: string[];
   showReport: boolean;
+  /** What the table has proposed and the DM has not yet answered. */
+  proposed?: ProposalAction[];
 }
 
 export const NO_REVEAL: Reveal = { pending: null, revealed: [], showReport: false };
@@ -160,6 +202,7 @@ export function tableView(state: GameState, rules: Rules, commanders: Commander[
     civilianDeaths: state.events.civilianDeaths,
     openPortals: portals.length,
     treasury: state.castle.showTreasuryOnTable ? state.castle.treasury : null,
+    ledger: state.castle.showTreasuryOnTable ? tableTreasury(state, rules, reveal.proposed ?? []) : null,
     map: tableMap(shownMap(state, rules.map.map)),
     auraRadius: auraRadiusOf(state.events, rules.events),
     portals,
@@ -175,6 +218,65 @@ export function tableView(state: GameState, rules: Rules, commanders: Commander[
     odds: tableOdds(state, rules, portals, temples, resources),
     bonds: tableBonds(state, rules, shownIds),
   };
+}
+
+/**
+ * The Company's books as the players may see them: no notes, and lines the DM keeps from the
+ * table folded into "Other income" and "Other costs", so every total still holds.
+ */
+export function tableTreasury(state: GameState, rules: Rules, proposed: ProposalAction[] = []): TableTreasury {
+  const { treasury, ledger } = state.castle;
+  const next = settleLines(treasury, ledger);
+  const privateIds = new Set(ledger.filter((l) => l.private).map((l) => l.id));
+  const lines: TableLedgerLine[] = [];
+  const other = { income: { delta: 0, paid: true, any: false }, cost: { delta: 0, paid: true, any: false } };
+  for (const s of next.settled) {
+    if (!privateIds.has(s.lineId)) {
+      lines.push({ name: s.name, kind: s.kind, delta: s.delta, paid: s.paid });
+      continue;
+    }
+    const o = isIncome(s) ? other.income : other.cost;
+    o.delta += s.delta;
+    o.paid &&= s.paid;
+    o.any = true;
+  }
+  if (other.income.any) lines.push({ name: 'Other income', kind: 'income', delta: other.income.delta, paid: true });
+  if (other.cost.any) lines.push({ name: 'Other costs', kind: 'upkeep', delta: other.cost.delta, paid: other.cost.paid });
+
+  return {
+    now: treasury,
+    nextTurn: next.treasury,
+    net: ledgerTotals(ledger).net,
+    history: treasuryHistory(state),
+    forecast: projectTreasury(state, 3),
+    lines,
+    runway: runway(state),
+    offers: tableOffers(state, rules, proposed),
+  };
+}
+
+function tableOffers(state: GameState, rules: Rules, proposed: ProposalAction[]): TableOffer[] {
+  const engaged = state.castle.ledger.find((l) => l.id === ENTERTAINERS_ID);
+  const ent = rules.castle.actions.entertainers;
+  const fee = entertainerCost(state, rules);
+  const militia = rules.castle.actions.militia;
+  const barracks = facilityFlag(state, rules, 'barracks', 'militia');
+  return [
+    {
+      action: 'entertainers',
+      label: engaged ? 'Renew the entertainers' : 'Hire entertainers',
+      detail: `${engaged ? 'Another week' : 'A week'} at ${fee.toLocaleString('en-GB')} a turn: +${ent.moraleBonus} morale at the castle`,
+      blocked: null,
+      proposed: proposed.includes('entertainers'),
+    },
+    {
+      action: 'militia',
+      label: 'Muster militia',
+      detail: `${militia.cost.toLocaleString('en-GB')} once: ${militia.template.number} soldiers in ${militia.turns} turns`,
+      blocked: !barracks ? 'Needs a level 2 Barracks' : state.castle.treasury < militia.cost ? 'Not enough gold' : null,
+      proposed: proposed.includes('militia'),
+    },
+  ];
 }
 
 /** Bonds between heroes and groups the players can see; none with those still locked away. */

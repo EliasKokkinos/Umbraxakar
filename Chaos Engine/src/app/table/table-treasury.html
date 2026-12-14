@@ -1,0 +1,114 @@
+@let t = ledger();
+@let ch = chart();
+<header class="head">
+  <div class="title">
+    <h1>The Company's coffers</h1>
+    <span class="when">Turn {{ turn() }}, day {{ day() }}</span>
+  </div>
+  <div class="controls">
+    <button type="button" class="back" (click)="back.emit()">Back to the field</button>
+    <ng-content select="[controls]" />
+  </div>
+</header>
+
+<section class="figures" aria-label="The coffers at a glance">
+  <div class="figure">
+    <span class="label">In the coffers now</span>
+    <strong class="num gold">{{ fmt(t.now) }} <small>gp</small></strong>
+  </div>
+  <div class="figure">
+    <span class="label">Each turn</span>
+    <strong class="num" [class.up]="t.net > 0" [class.down]="t.net < 0">{{ delta(t.net) }}</strong>
+  </div>
+  <div class="figure">
+    <span class="label">At the start of turn {{ turn() + 1 }}</span>
+    <strong class="num">{{ fmt(t.nextTurn) }} <small>gp</small></strong>
+  </div>
+</section>
+
+<section class="panel chart" aria-label="The coffers turn by turn">
+  <h2>Turn by turn, and the next three</h2>
+  @let fr = frame();
+  <div class="plot" #plot>
+  <svg [attr.viewBox]="'0 0 ' + fr.width + ' ' + fr.height" role="img" [attr.aria-label]="ch.summary">
+    <g class="grid">
+      @for (tick of ch.ticks; track tick.y) {
+        <line [attr.x1]="fr.left" [attr.x2]="fr.right + 20" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+      }
+    </g>
+    <g class="axis" text-anchor="end">
+      @for (tick of ch.ticks; track tick.y) {
+        <text [attr.x]="fr.left - 14" [attr.y]="tick.y + 7">{{ tick.label }}</text>
+      }
+    </g>
+    <g class="axis" text-anchor="middle">
+      @for (x of ch.turns; track x.x) {
+        <text [attr.x]="x.x" [attr.y]="fr.bottom + 36" [class.now]="x.now">{{ x.label }}</text>
+      }
+    </g>
+    <line class="now-rule" [attr.x1]="ch.nowX" [attr.x2]="ch.nowX" [attr.y1]="fr.top - 8" [attr.y2]="fr.bottom + 4" />
+    @if (ch.band) {
+      <polygon class="band" [attr.points]="ch.band" />
+    }
+    <polyline class="past" [attr.points]="ch.pastLine" />
+    @if (ch.futureLine) {
+      <polyline class="future" [attr.points]="ch.futureLine" />
+    }
+    @for (p of ch.past; track p.turn) {
+      <g class="pt">
+        <circle class="hit" [attr.cx]="p.x" [attr.cy]="p.y" r="22" />
+        <circle class="dot" [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="$last ? 9 : 7" />
+        <title>{{ p.label }}</title>
+      </g>
+    }
+    @for (p of ch.future; track p.turn) {
+      <g class="pt projected">
+        <circle class="hit" [attr.cx]="p.x" [attr.cy]="p.y" r="22" />
+        <circle class="dot" [attr.cx]="p.x" [attr.cy]="p.y" r="7" />
+        <title>{{ p.label }}</title>
+      </g>
+    }
+    <text class="label" [attr.x]="ch.nowLabel.x" [attr.y]="ch.nowLabel.y - 4" [attr.text-anchor]="ch.nowLabel.anchor">{{ ch.nowLabel.text }}</text>
+    @if (ch.endLabel; as e) {
+      <text class="label" [attr.x]="e.x" [attr.y]="e.y - 6" text-anchor="end">{{ e.text }}</text>
+    }
+  </svg>
+  </div>
+</section>
+
+<section class="panel lines" aria-label="Next turn, line by line">
+  <h2>Next turn, line by line</h2>
+  @if (bars().length) {
+    <ul>
+      @for (b of bars(); track $index) {
+        <li [class.income]="b.income" [class.unpaid]="!b.paid">
+          <span class="name">{{ b.name }}</span>
+          <span class="track"><i [style.width.%]="b.width"></i></span>
+          <span class="num amount">{{ b.amount }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="none">Nothing on the books yet.</p>
+  }
+  <p class="reckoning" [class.warn]="t.runway !== null">{{ reckoning() }}</p>
+</section>
+
+<section class="panel proposals" aria-label="Ask the DM">
+  <h2>Ask the DM</h2>
+  <ul>
+    @for (o of t.offers; track o.action) {
+      <li [class.proposed]="o.proposed">
+        <button type="button" [class.primary]="!o.proposed" [disabled]="!!o.blocked && !o.proposed" (click)="toggle(o)">
+          {{ o.proposed ? 'Withdraw' : 'Propose' }}
+        </button>
+        <div>
+          <strong>{{ o.label }}</strong>
+          <span class="detail">{{ o.proposed ? 'Proposed: the DM will answer.' : (o.blocked ?? o.detail) }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+</section>
+
+<ng-content />

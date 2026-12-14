@@ -1,10 +1,28 @@
 import { ProjectedTurn } from '../engine/ledger';
-import { fmt } from '../shared/format';
+import { fmt } from './format';
 
 // Geometry for the Treasury chart: the coffers at the start of each turn so far (solid),
 // the projection from now (dashed) and its range (a band). One line, one hue, labelled directly.
 
-export const CHART = { width: 1120, height: 280, left: 60, right: 1080, top: 20, bottom: 246 } as const;
+export interface ChartFrame {
+  width: number;
+  height: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  /** At most this many turns are named along the bottom. */
+  turnLabels: number;
+}
+
+/** The DM's laptop. */
+export const CHART: ChartFrame = { width: 1120, height: 280, left: 60, right: 1080, top: 20, bottom: 246, turnLabels: 12 };
+/** The TV, read across the room: 1000 units wide, as tall as its panel allows, with fewer turns named. */
+export function tvChart(height = 480): ChartFrame {
+  const h = Math.round(Math.min(Math.max(height, 360), 900));
+  return { width: 1000, height: h, left: 80, right: 930, top: 40, bottom: h - 52, turnLabels: 7 };
+}
+export const TV_CHART: ChartFrame = tvChart();
 
 export interface ChartPoint {
   turn: number;
@@ -48,7 +66,12 @@ export function shortGold(n: number): string {
 const points = (ps: { x: number; y: number }[]) => ps.map((p) => `${round(p.x)},${round(p.y)}`).join(' ');
 const round = (n: number) => Math.round(n * 10) / 10;
 
-export function treasuryChart(history: { turn: number; treasury: number }[], forecast: ProjectedTurn[]): TreasuryChart {
+export function treasuryChart(
+  history: { turn: number; treasury: number }[],
+  forecast: ProjectedTurn[],
+  frame: ChartFrame = CHART,
+): TreasuryChart {
+  const CHART = frame;
   const now = history[history.length - 1];
   const values = [...history.map((h) => h.treasury), ...forecast.flatMap((f) => [f.low, f.high, f.treasury])];
   const min = Math.min(...values);
@@ -70,7 +93,7 @@ export function treasuryChart(history: { turn: number; treasury: number }[], for
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push({ y: round(y(v)), label: shortGold(v) });
 
   const count = lastTurn - firstTurn + 1;
-  const every = Math.ceil(count / 12);
+  const every = Math.ceil(count / CHART.turnLabels);
   const turns: TreasuryChart['turns'] = [];
   for (let t = firstTurn; t <= lastTurn; t++) {
     const isNow = t === now.turn;
@@ -108,7 +131,7 @@ export function treasuryChart(history: { turn: number; treasury: number }[], for
     band,
     // At the left edge the label sits to the right of the point, clear of the axis.
     nowLabel:
-      nowPoint.x < CHART.left + 90
+      nowPoint.x < CHART.left + CHART.width * 0.12
         ? { x: round(nowPoint.x + 10), y: round(nowPoint.y - 12), text: `${fmt(now.treasury)} now`, anchor: 'start' }
         : { x: round(nowPoint.x - 10), y: round(nowPoint.y - 12), text: `${fmt(now.treasury)} now`, anchor: 'end' },
     endLabel: last ? { x: round(last.x), y: round(Math.min(last.y, y(forecast[forecast.length - 1].high)) - 14), text: `${fmt(last.treasury)} by turn ${last.turn}` } : null,

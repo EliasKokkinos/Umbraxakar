@@ -6,6 +6,7 @@
       Treasury: <span class="gold">{{ fmt(c.treasury) }} gp</span>, {{ net() }} a turn
     </button>
   </div>
+  <ce-table-proposals class="proposals" />
 
   <ul class="facilities">
     @for (f of facilities(); track f.id) {

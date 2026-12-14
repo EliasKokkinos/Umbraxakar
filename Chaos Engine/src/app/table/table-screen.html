@@ -1,4 +1,38 @@
+<ng-template #screenControls>
+  <button type="button" class="sound" [class.on]="sound.enabled()" [attr.aria-pressed]="sound.enabled()" (click)="sound.toggle()">
+    {{ sound.enabled() ? 'Sound on' : 'Sound off' }}
+  </button>
+  <button type="button" class="sound" [class.on]="screenOpen()" [attr.aria-expanded]="screenOpen()" (click)="screenOpen.set(!screenOpen())">
+    Screen
+  </button>
+</ng-template>
+
+<ng-template #overlays>
+  @if (screenOpen()) {
+    <ce-screen-control class="screen-panel" [views]="tvViews" (close)="screenOpen.set(false)" />
+  }
+  @if (error(); as e) {
+    <div class="panel toast" role="alert">
+      <span>{{ e }}</span>
+      <button type="button" (click)="dismissError()">Understood</button>
+    </div>
+  }
+</ng-template>
+
 @if (view(); as v) {
+  @if (shown() === 'treasury' && v.ledger) {
+    <ce-table-treasury
+      [ledger]="v.ledger"
+      [turn]="v.turn"
+      [day]="v.day"
+      [portrait]="frame().orientation === 'portrait'"
+      (back)="tvView.set('field')"
+      (propose)="propose($event)"
+    >
+      <span controls class="controls"><ng-container [ngTemplateOutlet]="screenControls" /></span>
+      <ng-container [ngTemplateOutlet]="overlays" />
+    </ce-table-treasury>
+  } @else {
   <aside class="side">
     <section
       class="castle"
@@ -8,12 +42,17 @@
       (dragleave)="castleDropping.set(false)"
       (drop)="onCastleDrop($event)"
     >
-      <button type="button" class="castle-head" [attr.aria-expanded]="castleOpen()" (click)="castleOpen.set(!castleOpen())">
-        <h2>{{ v.castle.name }}</h2>
-        @if (v.treasury !== null) {
-          <span class="gold num">{{ fmt(v.treasury) }} gp</span>
+      <div class="castle-top">
+        <button type="button" class="castle-head" [attr.aria-expanded]="castleOpen()" (click)="castleOpen.set(!castleOpen())">
+          <h2>{{ v.castle.name }}</h2>
+          @if (v.treasury !== null) {
+            <span class="gold num">{{ fmt(v.treasury) }} gp</span>
+          }
+        </button>
+        @if (v.ledger) {
+          <button type="button" class="open-books" (click)="tvView.set('treasury')">The books</button>
         }
-      </button>
+      </div>
       @if (castleOpen()) {
         <ul class="facilities">
           @for (f of v.castle.facilities; track f.id) {
@@ -85,12 +124,7 @@
           }
         </ul>
       }
-      <button type="button" class="sound" [class.on]="sound.enabled()" [attr.aria-pressed]="sound.enabled()" (click)="sound.toggle()">
-        {{ sound.enabled() ? 'Sound on' : 'Sound off' }}
-      </button>
-      <button type="button" class="sound" [class.on]="screenOpen()" [attr.aria-expanded]="screenOpen()" (click)="screenOpen.set(!screenOpen())">
-        Screen
-      </button>
+      <ng-container [ngTemplateOutlet]="screenControls" />
       <dl>
         <div>
           <dt>Civilians lost</dt>
@@ -250,18 +284,10 @@
         </section>
       }
 
-      @if (screenOpen()) {
-        <ce-screen-control class="screen-panel" [views]="tvViews" (close)="screenOpen.set(false)" />
-      }
-
-      @if (error(); as e) {
-        <div class="panel toast" role="alert">
-          <span>{{ e }}</span>
-          <button type="button" (click)="dismissError()">Understood</button>
-        </div>
-      }
+      <ng-container [ngTemplateOutlet]="overlays" />
     </div>
   </main>
+  }
 } @else {
   <main class="waiting">
     <h1>Chaos Engine</h1>

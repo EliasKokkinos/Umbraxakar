@@ -40,6 +40,30 @@ describe('TableScreen', () => {
   };
   const el = (f: { nativeElement: HTMLElement }) => f.nativeElement;
 
+  it('opens the books from the castle strip, sends proposals, and returns to the field when the books are hidden', () => {
+    const client = TestBed.inject(TableClient) as unknown as { send: ReturnType<typeof vi.fn> };
+    const game = newGame(SEED, RULES, 8);
+    view.set(tableView(game, RULES, SEED.commanders));
+    const f = mount();
+    const books = [...el(f).querySelectorAll('button')].find((b) => b.textContent?.trim() === 'The books')!;
+    books.click();
+    f.detectChanges();
+    expect(el(f).querySelector('ce-table-treasury')).not.toBeNull();
+    expect(el(f).classList.contains('on-treasury')).toBe(true);
+    expect(el(f).textContent).toContain("The Company's coffers");
+    // The Sound and Screen buttons come along.
+    expect([...el(f).querySelectorAll('ce-table-treasury button')].some((b) => b.textContent?.trim() === 'Screen')).toBe(true);
+
+    const propose = [...el(f).querySelectorAll('.proposals button')][0] as HTMLButtonElement;
+    propose.click();
+    expect(client.send).toHaveBeenCalledWith({ kind: 'propose', action: 'entertainers', on: true });
+
+    view.set(tableView({ ...game, castle: { ...game.castle, showTreasuryOnTable: false } }, RULES, SEED.commanders));
+    f.detectChanges();
+    expect(el(f).querySelector('ce-table-treasury')).toBeNull();
+    expect(el(f).querySelector('ce-map-board')).not.toBeNull();
+  });
+
   it('waits for the DM until a view arrives', () => {
     const f = mount();
     expect(el(f).textContent).toContain("Waiting for the DM's laptop");

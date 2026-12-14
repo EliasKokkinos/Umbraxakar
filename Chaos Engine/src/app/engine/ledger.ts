@@ -158,6 +158,7 @@ function cleanLine(input: LedgerLineInput): Result<LedgerLineInput> {
   if (low !== undefined) line.low = low;
   if (high !== undefined) line.high = high;
   if (input.note?.trim()) line.note = input.note.trim();
+  if (input.private) line.private = true;
   return ok(line);
 }
 

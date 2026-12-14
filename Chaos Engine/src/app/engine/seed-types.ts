@@ -255,7 +255,10 @@ export interface LedgerLine {
   high?: number;
   /** Castle phases left, counting the next; null runs until the DM removes it. */
   turnsLeft: number | null;
+  /** DM-only: never shown on the table. */
   note?: string;
+  /** Kept from the table: the TV folds it into "Other income" or "Other costs", so the totals still hold. */
+  private?: boolean;
 }
 
 export interface CastleSeed {

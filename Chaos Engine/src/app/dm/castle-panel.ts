@@ -1,3 +1,4 @@
+import { TableProposals } from './table-proposals';
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { GameStore } from '../data/game-store';
 import { facilityLevel, facilityValue, healSlots, upgradeFacility } from '../engine/castle';
@@ -11,6 +12,7 @@ import { delta, fmt } from '../shared/format';
   templateUrl: './castle-panel.html',
   styleUrl: './castle-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TableProposals],
 })
 export class CastlePanel {
   protected readonly store = inject(GameStore);

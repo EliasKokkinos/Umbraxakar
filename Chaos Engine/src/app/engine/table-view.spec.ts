@@ -2,7 +2,8 @@ import { assign, attach } from './assignment';
 import { chooseCommander } from './commanders';
 import { setMapStyle, updatePortal, updateResource, updateTemple } from './dm-edits';
 import { GameState, Result, newGame } from './game-state';
-import { NO_REVEAL, tableView } from './table-view';
+import { addLedgerLine } from './ledger';
+import { NO_REVEAL, tableTreasury, tableView } from './table-view';
 import { endTurn, resolveAll } from './turn';
 import { RULES, SEED } from './testing';
 
@@ -77,6 +78,51 @@ describe('tableView: nothing DM-only reaches the table', () => {
     expect(view.treasury).toBe(200000);
     const quiet = { ...s, castle: { ...s.castle, showTreasuryOnTable: false } };
     expect(tableView(quiet, RULES, commanders).treasury).toBeNull();
+    expect(tableView(quiet, RULES, commanders).ledger).toBeNull();
+  });
+});
+
+describe('tableView: the Treasury', () => {
+  /** Books with a note and a line the DM keeps from the table. */
+  function books(): GameState {
+    let s = newGame(SEED, RULES, 7);
+    s = unwrap(addLedgerLine(s, { kind: 'income', name: 'Harbour dues', amount: 3000, low: 2000, high: 4000, turnsLeft: null, note: 'SECRET-LEDGER-NOTE' }));
+    s = unwrap(addLedgerLine(s, { kind: 'wage', name: 'SECRET-SPY-WAGE', amount: 1200, turnsLeft: null, private: true }));
+    s = unwrap(addLedgerLine(s, { kind: 'income', name: 'SECRET-BRIBE', amount: 500, turnsLeft: 2, private: true }));
+    s = unwrap(addLedgerLine(s, { kind: 'upkeep', name: 'Siege engines', amount: 800, turnsLeft: null }));
+    return s;
+  }
+
+  it('never carries a note or the name of a line the DM keeps back, but the totals hold', () => {
+    const s = books();
+    const t = tableView(s, RULES, commanders).ledger!;
+    const json = JSON.stringify(t);
+    expect(json).not.toContain('SECRET');
+    expect(json).not.toContain('lineId');
+    expect(t.lines.map((l) => l.name)).toEqual(['Harbour dues', 'Siege engines', 'Other income', 'Other costs']);
+    expect(t.lines.find((l) => l.name === 'Other costs')!.delta).toBe(-1200);
+    expect(t.lines.find((l) => l.name === 'Other income')!.delta).toBe(500);
+    expect(t.nextTurn).toBe(s.castle.treasury + 3000 + 500 - 800 - 1200);
+    expect(t.lines.reduce((sum, l) => sum + l.delta, 0)).toBe(t.nextTurn - t.now);
+    expect(t.net).toBe(3000 + 500 - 800 - 1200);
+    expect(t.forecast).toHaveLength(3);
+    expect(t.history.at(-1)).toEqual({ turn: s.events.turn, treasury: s.castle.treasury });
+  });
+
+  it('shows no "Other" lines when nothing is kept back', () => {
+    const s = unwrap(addLedgerLine(newGame(SEED, RULES, 7), { kind: 'wage', name: 'Healers', amount: 400, turnsLeft: null }));
+    expect(tableTreasury(s, RULES).lines.map((l) => l.name)).toEqual(['Healers']);
+  });
+
+  it('offers the castle-wide hires, marks what is proposed, and says why one cannot be', () => {
+    const s = books();
+    const offers = tableTreasury(s, RULES, ['entertainers']).offers;
+    expect(offers.map((o) => o.action)).toEqual(['entertainers', 'militia']);
+    expect(offers[0]).toMatchObject({ label: 'Hire entertainers', proposed: true, blocked: null });
+    expect(offers[1].proposed).toBe(false);
+    const poor = { ...s, castle: { ...s.castle, treasury: 0 } };
+    const militia = tableTreasury(poor, RULES).offers[1];
+    expect(militia.blocked).not.toBeNull();
   });
 });
 

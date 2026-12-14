@@ -1,7 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ScreenService, TvView } from '../data/screen.service';
 import { TableClient } from '../data/table-sync';
-import { TableBattle, TableBond } from '../engine/table-view';
+import { ProposalAction, TableBattle, TableBond } from '../engine/table-view';
 import { BondEffectText, ResourceView, bondEffects } from '../engine/views';
 import { fmt } from '../shared/format';
 import { HERO_DRAG_TYPE, MapBoard, RESOURCE_DRAG_TYPE } from '../shared/map-board';
@@ -11,6 +12,7 @@ import { ResourceCard } from './resource-card';
 import { RevealStage } from './reveal-stage';
 import { ScreenControl } from './screen-control';
 import { TableSound } from './table-sound';
+import { TvTreasury } from './table-treasury';
 
 /** Readable from across the room: the whole screen scales from the root size. Portrait is narrower but read from as far. */
 const TV_ROOT_FONT = { landscape: '20px', portrait: '22px' } as const;
@@ -28,7 +30,7 @@ interface HeldHero {
 
 @Component({
   selector: 'ce-table-screen',
-  imports: [MapBoard, ResourceCard, RevealStage, EventDetail, ResourceDetail, ScreenControl],
+  imports: [MapBoard, ResourceCard, RevealStage, EventDetail, ResourceDetail, ScreenControl, TvTreasury, NgTemplateOutlet],
   templateUrl: './table-screen.html',
   styleUrl: './table-screen.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,16 +40,31 @@ interface HeldHero {
     '[style.height.px]': 'frame().height',
     '[style.transform]': 'frame().transform',
     '[class.portrait]': "frame().orientation === 'portrait'",
+    '[class.on-treasury]': "shown() === 'treasury'",
   },
 })
 export class TableScreen {
   private readonly client = inject(TableClient);
   protected readonly screen = inject(ScreenService);
-  /** The field's picture on the window: turned, and in its landscape or portrait layout. */
-  protected readonly frame = computed(() => this.screen.frame('field'));
+  /** The view the players chose on the TV. The Treasury opens from the castle strip. */
+  protected readonly tvView = signal<TvView>('field');
+  /**
+   * The view on the screen: the field whenever the Treasury cannot be shown (the DM keeps the
+   * books off the table) and while the reckoning or the turn report holds the stage.
+   */
+  protected readonly shown = computed<TvView>(() => {
+    const v = this.view();
+    if (this.tvView() === 'treasury' && v?.ledger && !v.reckoning && !v.report) return 'treasury';
+    return 'field';
+  });
+  /** The shown view's picture on the window: turned, and in its landscape or portrait layout. */
+  protected readonly frame = computed(() => this.screen.frame(this.shown()));
   protected readonly screenOpen = signal(false);
-  /** The TV views the Screen control lays out. The Round Table and the Treasury join them when they reach the TV. */
-  protected readonly tvViews: { view: TvView; name: string }[] = [{ view: 'field', name: 'The field' }];
+  /** The TV views the Screen control lays out. The Round Table joins them when it reaches the TV. */
+  protected readonly tvViews: { view: TvView; name: string }[] = [
+    { view: 'field', name: 'The field' },
+    { view: 'treasury', name: 'The Treasury' },
+  ];
   protected readonly sound = inject(TableSound);
   protected readonly markerScale = TV_MARKER_SCALE;
 
@@ -151,6 +168,12 @@ export class TableScreen {
         }
         this.lastCommander = name;
       });
+    });
+
+    // The reckoning and the report take the stage, and hidden books close the Treasury: back to the field.
+    effect(() => {
+      const v = this.view();
+      if (v && (v.reckoning || v.report || !v.ledger)) untracked(() => this.tvView.set('field'));
     });
 
     // A report with a legendary spawn gets its rumble, once.
@@ -268,6 +291,10 @@ export class TableScreen {
     if (!id) return;
     ev.preventDefault();
     this.recall(id);
+  }
+
+  protected propose(p: { action: ProposalAction; on: boolean }): void {
+    this.client.send({ kind: 'propose', ...p });
   }
 
   protected dismissError(): void {

@@ -586,6 +586,40 @@
   z-index: 6;
 }
 
+// ---------------------------------------------------------------- the Treasury view
+
+:host(.on-treasury) {
+  display: block;
+
+  // Below the Treasury's own header, by its Screen button.
+  .screen-panel {
+    top: 4.6rem;
+    left: auto;
+    right: 1rem;
+  }
+}
+
+.castle-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  .castle-head {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.open-books {
+  flex: none;
+  border-color: var(--ce-brass);
+  font-size: 0.85rem;
+}
+
+.controls {
+  display: contents;
+}
+
 // ---------------------------------------------------------------- portrait
 
 // The TV on its side (or set to portrait): the counters on top, the map across the full width,

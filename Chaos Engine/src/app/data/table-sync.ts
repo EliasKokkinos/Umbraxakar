@@ -1,5 +1,7 @@
 import { DestroyRef, Injectable, InjectionToken, computed, effect, inject, signal } from '@angular/core';
-import { TableView, tableView } from '../engine/table-view';
+import { hireEntertainers, musterMilitia } from '../engine/castle';
+import { ENTERTAINERS_ID } from '../engine/ledger';
+import { PROPOSAL_ACTIONS, ProposalAction, TableView, tableView } from '../engine/table-view';
 import { GameStore } from './game-store';
 import { SeedService } from './seed.service';
 
@@ -22,7 +24,9 @@ export type TableIntent =
   | { kind: 'assign'; hostId: string; eventId: string }
   | { kind: 'unassign'; hostId: string }
   | { kind: 'attach'; heroId: string; hostId: string }
-  | { kind: 'detach'; heroId: string };
+  | { kind: 'detach'; heroId: string }
+  /** The players ask the DM for a castle-wide hire from the Treasury; `on: false` withdraws it. */
+  | { kind: 'propose'; action: ProposalAction; on: boolean };
 
 export type ToTable =
   | { type: 'view'; view: TableView }
@@ -44,11 +48,16 @@ export class TableHost {
   private readonly _revealed = signal<string[]>([]);
   private readonly _showReport = signal(false);
   private readonly _connected = signal(false);
+  private readonly _proposed = signal<ProposalAction[]>([]);
+  /** Why the table's last request was refused, when the store did not say. */
+  private refusal: string | null = null;
 
   readonly revealed = this._revealed.asReadonly();
   readonly showingReport = this._showReport.asReadonly();
   /** True once a table window has said hello. */
   readonly connected = this._connected.asReadonly();
+  /** What the players have proposed from the TV's Treasury, waiting for the DM. */
+  readonly proposed = this._proposed.asReadonly();
 
   readonly view = computed<TableView | null>(() => {
     const state = this.store.state();
@@ -57,6 +66,7 @@ export class TableHost {
       pending: this.store.pending(),
       revealed: this._revealed(),
       showReport: this._showReport(),
+      proposed: this._proposed(),
     });
   });
 
@@ -84,6 +94,20 @@ export class TableHost {
     this._showReport.set(showReport);
   }
 
+/** The DM answers a proposal: yes carries it out as an undoable action, no lets it go. */
+  answerProposal(action: ProposalAction, accept: boolean): boolean {
+    if (accept) {
+      const engaged = this.store.state()?.castle.ledger.some((l) => l.id === ENTERTAINERS_ID);
+      const done =
+        action === 'entertainers'
+          ? this.store.act(engaged ? 'Renew the entertainers (proposed at the table)' : 'Hire entertainers (proposed at the table)', hireEntertainers)
+          : this.store.act('Muster militia (proposed at the table)', musterMilitia);
+      if (!done) return false;
+    }
+    this._proposed.update((p) => p.filter((a) => a !== action));
+    return true;
+  }
+
   openTableWindow(): void {
     window.open(new URL('table', document.baseURI).href, 'chaos-engine-table', 'popup,width=1280,height=720');
   }
@@ -96,8 +120,9 @@ export class TableHost {
       return;
     }
     if (msg?.type !== 'intent') return;
+    this.refusal = null;
     const ok = this.execute(msg.intent);
-    this.post({ type: 'result', requestId: msg.requestId, ok, error: ok ? undefined : (this.store.error() ?? 'Not allowed') });
+    this.post({ type: 'result', requestId: msg.requestId, ok, error: ok ? undefined : (this.refusal ?? this.store.error() ?? 'Not allowed') });
   }
 
   private execute(intent: TableIntent): boolean {
@@ -110,9 +135,29 @@ export class TableHost {
         return this.store.attach(intent.heroId, intent.hostId);
       case 'detach':
         return this.store.detach(intent.heroId);
+      case 'propose':
+        return this.propose(intent.action, intent.on);
       default:
         return false;
     }
+  }
+
+  private propose(action: ProposalAction, on: boolean): boolean {
+    const offer = this.view()?.ledger?.offers.find((o) => o.action === action);
+    if (!PROPOSAL_ACTIONS.includes(action) || !offer) {
+      this.refusal = 'The treasury is not on the table';
+      return false;
+    }
+    if (!on) {
+      this._proposed.update((p) => p.filter((a) => a !== action));
+      return true;
+    }
+    if (offer.blocked) {
+      this.refusal = offer.blocked;
+      return false;
+    }
+    if (!this._proposed().includes(action)) this._proposed.update((p) => [...p, action]);
+    return true;
   }
 
   private post(msg: ToTable): void {

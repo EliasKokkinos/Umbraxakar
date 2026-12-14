@@ -164,3 +164,16 @@ describe('the DM edits the books', () => {
     expect(removeLedgerLine(changed, 'nobody').ok).toBe(false);
   });
 });
+
+describe('a line kept from the table', () => {
+  it('keeps the mark, and drops it when the DM unticks it', () => {
+    let s = newGame(SEED, RULES, 1);
+    const r = addLedgerLine(s, { kind: 'wage', name: 'A spy', amount: 100, turnsLeft: null, private: true });
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+    expect(s.castle.ledger[0].private).toBe(true);
+    const u = updateLedgerLine(s, s.castle.ledger[0].id, { private: false });
+    if (!u.ok) throw new Error(u.error);
+    expect('private' in u.state.castle.ledger[0]).toBe(false);
+  });
+});

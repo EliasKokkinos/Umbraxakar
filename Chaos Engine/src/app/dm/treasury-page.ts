@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { TableProposals } from './table-proposals';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { GameStore } from '../data/game-store';
 import { adjustTreasury, entertainerCost, facilityFlag, hireEntertainers, musterMilitia } from '../engine/castle';
@@ -17,7 +18,7 @@ import {
 } from '../engine/ledger';
 import { LedgerKind, LedgerLine } from '../engine/seed-types';
 import { delta, fmt } from '../shared/format';
-import { treasuryChart } from './treasury-chart';
+import { treasuryChart } from '../shared/treasury-chart';
 
 /** What the line form is doing: adding to a column, or changing one line. */
 type Editing = { mode: 'add'; kind: LedgerKind } | { mode: 'edit'; id: string } | null;
@@ -47,7 +48,7 @@ export const KIND_NAMES: Record<LedgerKind, string> = {
 /** The DM's Treasury page: the coffers, the chart and projection, and the books line by line. */
 @Component({
   selector: 'ce-treasury-page',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TableProposals],
   templateUrl: './treasury-page.html',
   styleUrl: './treasury-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -145,6 +146,7 @@ export class TreasuryPage {
       high: num('high'),
       turnsLeft: turns === undefined ? null : turns,
       note: String(data.get('note') ?? ''),
+      private: data.get('private') === 'on',
     };
     const e = this.editing();
     const done =
