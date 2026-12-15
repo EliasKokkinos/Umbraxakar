@@ -17,10 +17,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       width: 6px;
       height: 10px;
       border-radius: 1px;
-      background: var(--ce-rule);
+      background: var(--border-strong);
     }
     i.lit {
-      background: var(--ce-bone);
+      background: var(--text-2);
     }
     :host(.low) i.lit {
       background: var(--ce-oxblood);

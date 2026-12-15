@@ -2,9 +2,15 @@
 <section class="castle" aria-label="The castle">
   <div class="head">
     <h2>The castle</h2>
-    <button type="button" class="treasury num" (click)="openTreasury.emit()">
-      Treasury: <span class="gold">{{ fmt(c.treasury) }} gp</span>, {{ net() }} a turn
+    <button type="button" class="ghost sm treasury num" (click)="openTreasury.emit()" title="Open the Treasury">
+      <svg ceIcon="coins"></svg>{{ fmt(c.treasury) }} gp, {{ net() }} a turn
     </button>
+    <span class="spacer"></span>
+    <dl class="slots num">
+      <div><dt>Healing</dt><dd>{{ slots().healing }}</dd></div>
+      <div><dt>Training</dt><dd>{{ slots().training }}</dd></div>
+      <div><dt>Casks</dt><dd>{{ slots().casks }}</dd></div>
+    </dl>
   </div>
   <ce-table-proposals class="proposals" />
 
@@ -12,7 +18,7 @@
     @for (f of facilities(); track f.id) {
       <li>
         <span class="fname">{{ f.name }}</span>
-        <span class="level num" [attr.aria-label]="'Level ' + f.level + ' of 3'">
+        <span class="level num" role="img" [attr.aria-label]="'Level ' + f.level + ' of 3'">
           @for (i of [1, 2, 3]; track i) {
             <i [class.on]="i <= f.level"></i>
           }
@@ -20,24 +26,21 @@
         @if (f.building !== null) {
           <span class="building">Building, {{ f.building }} to go</span>
         } @else if (f.cost !== null) {
-          <button type="button" (click)="upgrade(f.id, f.name)">Upgrade ({{ fmt(f.cost) }})</button>
+          <button type="button" class="sm num" (click)="upgrade(f.id, f.name)" [attr.aria-label]="'Upgrade ' + f.name + ' for ' + fmt(f.cost) + ' gold'">
+            <svg ceIcon="up"></svg>{{ fmt(f.cost) }}
+          </button>
+        } @else {
+          <span class="building">Full</span>
         }
       </li>
     }
   </ul>
 
-  <div class="foot">
-    <dl class="slots num">
-      <div><dt>Healing</dt><dd>{{ slots().healing }}</dd></div>
-      <div><dt>Training</dt><dd>{{ slots().training }}</dd></div>
-      <div><dt>Casks</dt><dd>{{ slots().casks }}</dd></div>
-    </dl>
-    @if (projects().length) {
-      <ul class="projects">
-        @for (p of projects(); track p) {
-          <li>{{ p }}</li>
-        }
-      </ul>
-    }
-  </div>
+  @if (projects().length) {
+    <ul class="projects">
+      @for (p of projects(); track p) {
+        <li>{{ p }}</li>
+      }
+    </ul>
+  }
 </section>

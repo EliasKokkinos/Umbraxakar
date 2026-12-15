@@ -2,14 +2,57 @@
 header {
   margin-bottom: 0.75rem;
 
+  // A name in the world: Alegreya.
   h2 {
-    font-size: var(--ce-h2);
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  .kind {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 0.6rem;
+  }
+
+  .pill .ce-icon {
+    width: 13px;
+    height: 13px;
   }
 }
 
 .sub {
   margin: 0.2rem 0 0;
-  color: var(--ce-ash);
+  color: var(--text-2);
+
+  &.epithet {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 16px;
+  }
+}
+
+// Five segments in the ember ramp, always beside the words "n of 5".
+.corruption {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+
+  i {
+    width: 14px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--bg-active);
+  }
+
+  @for $n from 1 through 5 {
+    i:nth-child(#{$n}).on {
+      background: var(--ember-#{$n});
+    }
+  }
 }
 
 .status,
@@ -19,16 +62,17 @@ header {
 
 .status {
   margin: 0.4rem 0 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 section {
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--ce-rule);
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
 
   h3 {
-    font-size: var(--ce-body);
-    color: var(--ce-ash);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
     margin-bottom: 0.5rem;
   }
 }
@@ -327,7 +371,7 @@ section {
 
   &.bad {
     border-color: color-mix(in srgb, var(--ce-oxblood) 50%, var(--ce-rule));
-    color: #e3a19e;
+    color: var(--danger);
   }
 }
 

@@ -1,0 +1,103 @@
+// The two themes as mixins, so a scope can pin one: the TV and anything drawn over the map
+// are always night (`@include theme.dark`), whatever the DM screen shows.
+//
+// The old --ce-* names are kept as aliases so every component speaks one vocabulary. A
+// var() alias resolves where it is declared, so every scope that changes theme includes
+// `aliases` again (both mixins do).
+
+@mixin aliases {
+  --ce-slate: var(--bg);
+  --ce-iron: var(--bg-elev);
+  --ce-iron-raised: var(--bg-hover);
+  --ce-rule: var(--border);
+  --ce-bone: var(--text);
+  --ce-ash: var(--text-2);
+  --ce-brass: var(--accent); // the hand: what you press or have chosen
+  --ce-rime: var(--text); // locations are ink; the reveal's cold light is --night-rime
+  --ce-galain: var(--ce-dark);
+  --ce-oxblood: var(--ce-loss);
+  --ce-verdigris: var(--ce-win);
+}
+
+@mixin dark {
+  color-scheme: dark;
+  --bg: #0c0c0e;
+  --bg-elev: #131316;
+  --bg-hover: #1b1b1f;
+  --bg-active: #222227;
+  --border: #26262b;
+  --border-strong: #34343b;
+  --border-control: #6b6b74; // 3:1 on the page: every field's and select's edge
+  --text: #ececef;
+  --text-2: #a1a1aa;
+  --text-3: #6b6b74;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.45);
+  --k-active: #e0b25c;
+  --k-active-bg: rgba(224, 178, 92, 0.14);
+  --k-done: #6fcf97;
+  --k-done-bg: rgba(111, 207, 151, 0.13);
+  --k-other: #b79cf2;
+  --k-other-bg: rgba(183, 156, 242, 0.14);
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, 0.12);
+  --accent: #e7e1d2; // Bone: 15.0:1 on the page
+  --accent-soft: rgba(231, 225, 210, 0.12);
+  --accent-text: #16140f;
+  // Faction tiles: one quiet hue per banner (FACTION_HUES), set per card as --h.
+  --fx-l: 0.34;
+  --fx-c: 0.06;
+  --fx-ink-l: 0.86;
+  --fx-ink-c: 0.07;
+  --ce-dark: var(--k-other);
+  --ce-dark-bg: var(--k-other-bg);
+  --ce-win: var(--k-done);
+  --ce-win-bg: var(--k-done-bg);
+  --ce-loss: var(--danger);
+  --ce-loss-bg: var(--danger-bg);
+  --ce-warn: var(--k-active);
+  --ce-warn-bg: var(--k-active-bg);
+  @include aliases;
+}
+
+@mixin light {
+  color-scheme: light;
+  --bg: #fafaf9;
+  --bg-elev: #ffffff;
+  --bg-hover: #f2f2f0;
+  --bg-active: #eaeae7;
+  --border: #e6e6e3;
+  --border-strong: #d6d6d2;
+  --border-control: #8a8a92;
+  --text: #18181b;
+  --text-2: #52525b;
+  --text-3: #8a8a92;
+  --shadow: 0 12px 40px rgba(20, 20, 20, 0.12);
+  --scrim: rgba(20, 20, 20, 0.25);
+  --k-active: #a46a00;
+  --k-active-bg: rgba(196, 132, 0, 0.12);
+  --k-done: #17824a;
+  --k-done-bg: rgba(23, 130, 74, 0.1);
+  --k-other: #7a4fd6;
+  --k-other-bg: rgba(122, 79, 214, 0.1);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.08);
+  --accent: #2b2620; // Bone in ink: 14.4:1 on the page
+  --accent-soft: rgba(43, 38, 32, 0.08);
+  --accent-text: #ffffff;
+  --fx-l: 0.93;
+  --fx-c: 0.035;
+  --fx-ink-l: 0.42;
+  --fx-ink-c: 0.09;
+  // Olympus's green, red and amber miss 4.5:1 as small text on their own tints in light;
+  // the Engine writes words in them, so its aliases take one step darker.
+  --ce-dark: var(--k-other);
+  --ce-dark-bg: var(--k-other-bg);
+  --ce-win: #137540;
+  --ce-win-bg: var(--k-done-bg);
+  --ce-loss: #c41f1f;
+  --ce-loss-bg: var(--danger-bg);
+  --ce-warn: #8f5c00;
+  --ce-warn-bg: var(--k-active-bg);
+  @include aliases;
+}

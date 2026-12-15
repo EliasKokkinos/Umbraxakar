@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Icon } from '../shared/icon';
 import { GameStore } from '../data/game-store';
 import { TableHost } from '../data/table-sync';
 import {
@@ -53,6 +54,7 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
  */
 @Component({
   selector: 'ce-round-table-page',
+  imports: [Icon],
   templateUrl: './round-table-page.html',
   styleUrl: './round-table-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

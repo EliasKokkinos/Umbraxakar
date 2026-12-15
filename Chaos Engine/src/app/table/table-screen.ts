@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { Icon } from '../shared/icon';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ScreenService, TvView } from '../data/screen.service';
 import { TableClient } from '../data/table-sync';
@@ -31,7 +32,7 @@ interface HeldHero {
 
 @Component({
   selector: 'ce-table-screen',
-  imports: [MapBoard, ResourceCard, RevealStage, EventDetail, ResourceDetail, ScreenControl, TvTreasury, TvRoundTable, NgTemplateOutlet],
+  imports: [MapBoard, ResourceCard, RevealStage, EventDetail, ResourceDetail, ScreenControl, TvTreasury, TvRoundTable, NgTemplateOutlet, Icon],
   templateUrl: './table-screen.html',
   styleUrl: './table-screen.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

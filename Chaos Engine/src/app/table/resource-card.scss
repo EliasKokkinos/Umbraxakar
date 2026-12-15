@@ -1,14 +1,15 @@
-// A compact card, two to a row: faction stripe, portrait, name, power medallion.
+// A compact card, two to a row: the faction's tile, name, power. Flat night cards; the faction
+// lives in the tile's hue alone, with its name written beside it.
 .card {
   position: relative;
   display: grid;
   grid-template-columns: 2.9rem minmax(0, 1fr) auto;
   gap: 0.25rem 0.6rem;
   align-items: center;
-  padding: 0.5rem 0.55rem 0.5rem 0.8rem;
-  background: linear-gradient(90deg, hsl(var(--hue) 18% 21%) 0%, var(--ce-iron) 38%);
-  border: 1px solid var(--ce-rule);
-  border-radius: 6px;
+  padding: 0.55rem 0.6rem;
+  background: var(--night-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   cursor: grab;
   user-select: none;
   transition:
@@ -16,21 +17,9 @@
     border-color 120ms ease,
     opacity 120ms ease;
 
-  // The faction's banner, down the left edge.
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    border-radius: 6px 0 0 6px;
-    background: hsl(var(--hue) 35% 52%);
-  }
-
   &:hover:not(.blocked) {
     transform: translateY(-1px);
-    border-color: var(--ce-ash);
+    border-color: var(--border-control);
   }
 
   &:active {
@@ -62,13 +51,12 @@
   place-items: center;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 4px;
-  background: hsl(var(--hue) 22% 27%);
-  border: 1px solid hsl(var(--hue) 28% 40%);
-  font-family: var(--ce-serif);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: hsl(var(--hue) 35% 84%);
+  border-radius: var(--radius);
+  background: oklch(var(--fx-l) var(--fx-c) var(--hue));
+  color: oklch(var(--fx-ink-l) var(--fx-ink-c) var(--hue));
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 
   img {
     width: 100%;
@@ -111,22 +99,22 @@
 .power {
   display: grid;
   place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  background: var(--ce-slate);
-  border: 1.5px solid var(--ce-rule);
-  font-family: var(--ce-serif);
-  font-size: 1.15rem;
-  font-weight: 700;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.3rem;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border-strong);
+  font-size: 1.05rem;
+  font-weight: 600;
   line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .selected .power {
   border-color: var(--ce-brass);
 }
 
-// Groups: fighting strength in bone, the injured in oxblood, the dead as empty track.
+// Groups: fighting strength in ink, the injured in red, the dead as empty track.
 .strength {
   grid-column: 1 / -1;
   display: flex;
@@ -139,12 +127,11 @@
   display: flex;
   height: 5px;
   border-radius: 3px;
-  background: rgba(231, 225, 210, 0.1);
+  background: var(--bg-active);
   overflow: hidden;
 
   .fighting {
-    background: var(--ce-bone);
-    opacity: 0.8;
+    background: var(--text-2);
   }
 
   .injured {
@@ -170,16 +157,33 @@
   text-overflow: ellipsis;
 }
 
+// A state in words, as a pill with a dot.
 .status {
   justify-self: start;
-  padding: 0 0.45rem;
-  border: 1px solid var(--ce-oxblood);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.5rem;
   border-radius: 999px;
-  color: var(--ce-oxblood);
+  color: var(--ce-warn);
+  background: var(--ce-warn-bg);
+
+  &::before {
+    content: '';
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
 }
 
+// Where it fights: the portal's name beside an ember.
 .where {
-  color: var(--ce-rime);
+  justify-self: start;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--bg-active);
+  color: var(--text);
 
   i {
     display: inline-block;
@@ -187,7 +191,7 @@
     height: 0.4rem;
     margin-right: 0.35rem;
     border-radius: 50%;
-    background: var(--ce-rime);
+    background: var(--ember-2);
     vertical-align: 0.05rem;
   }
 }
@@ -203,10 +207,9 @@
 
   li {
     padding: 0 0.45rem;
-    border: 1px solid var(--ce-rule);
     border-radius: 999px;
     font-size: 0.72rem;
-    color: var(--ce-ash);
-    background: rgba(0, 0, 0, 0.18);
+    color: var(--text);
+    background: var(--bg-active);
   }
 }

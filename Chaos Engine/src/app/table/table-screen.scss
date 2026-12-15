@@ -1,5 +1,16 @@
+@use '../../theme';
+
 // Sized and turned from the component (ScreenService.frame): a quarter turn swaps width and height.
+// The TV is always night: true black, Olympus's dark tokens, and no accent. The hand on the TV
+// is ink (--ce-brass is the night text), since nothing there should read as a DM control.
 :host {
+  @include theme.dark;
+  --bg: var(--night-stage);
+  --ce-brass: var(--text);
+  --accent: var(--text);
+  --accent-text: var(--night-stage);
+  background: var(--bg);
+  color: var(--text);
   position: fixed;
   top: 0;
   left: 0;
@@ -21,10 +32,10 @@
 }
 
 .castle {
-  background: var(--ce-iron);
-  border: 1px solid var(--ce-rule);
-  border-radius: var(--ce-radius);
-  padding: 0.6rem 0.8rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem 0.9rem;
 
   &.dropping {
     border-color: var(--ce-brass);
@@ -35,20 +46,24 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 1rem;
   width: 100%;
   padding: 0;
   background: none;
   border: none;
   text-align: left;
 
+  // The castle's name is a name in the world.
   h2 {
-    font-size: 1.25rem;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 1.4rem;
   }
 }
 
 .gold {
-  color: var(--ce-brass);
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -73,11 +88,12 @@
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 50%;
-    border: 1px solid var(--ce-brass);
+    border: 1px solid var(--border-control);
   }
 
   i.on {
-    background: var(--ce-brass);
+    background: var(--text-2);
+    border-color: var(--text-2);
   }
 }
 
@@ -171,17 +187,21 @@
   display: flex;
   align-items: center;
   gap: 2.5rem;
-  padding: 0.5rem 1rem;
-  background: var(--ce-iron);
-  border-radius: var(--ce-radius);
+  padding: 0.6rem 1.1rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 
   .when {
     display: flex;
     align-items: baseline;
     gap: 0.6rem;
 
+    // "Turn 1" is the chapter title the room reads: Alegreya.
     h1 {
-      font-size: 1.9rem;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 2rem;
     }
 
     span {
@@ -198,7 +218,7 @@
     }
 
     strong {
-      font-family: var(--ce-serif);
+      font-family: var(--font);
       font-size: 1.3rem;
     }
   }
@@ -221,7 +241,7 @@
     dd {
       margin: 0;
       font-size: 1.6rem;
-      font-weight: 700;
+      font-weight: 600;
     }
   }
 
@@ -246,7 +266,7 @@
 
 .panel {
   position: absolute;
-  background: rgba(37, 43, 60, 0.96);
+  background: var(--night-plate);
   border: 1px solid var(--ce-rule);
   border-radius: var(--ce-radius);
   padding: 0.9rem 1.1rem;
@@ -338,7 +358,7 @@
 }
 
 .d20 {
-  font-family: var(--ce-serif);
+  font-family: var(--font);
   font-size: 4rem;
   font-weight: 700;
   line-height: 1;
@@ -409,7 +429,7 @@
   align-items: baseline;
   gap: 0.8rem;
   padding: 0.5rem 1.2rem;
-  background: rgba(37, 43, 60, 0.97);
+  background: var(--night-plate);
   border: 1px solid var(--ce-brass);
   border-radius: 999px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
@@ -422,7 +442,7 @@
   }
 
   .chance {
-    font-family: var(--ce-serif);
+    font-family: var(--font);
     font-size: 1.9rem;
     line-height: 1;
 
@@ -463,7 +483,7 @@
   justify-items: center;
   gap: 0.5rem;
   padding: 0.9rem 1.6rem 1rem;
-  background: rgba(37, 43, 60, 0.97);
+  background: var(--night-plate);
   border: 1px solid var(--ce-brass);
   border-radius: var(--ce-radius);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
@@ -487,11 +507,11 @@
 
 .sound {
   font-size: 0.85rem;
-  color: var(--ce-ash);
+  color: var(--text-2);
 
   &.on {
-    color: var(--ce-bone);
-    border-color: var(--ce-brass);
+    color: var(--text);
+    border-color: var(--border-control);
   }
 }
 
@@ -504,7 +524,7 @@
   overflow-y: auto;
 
   .deaths {
-    font-family: var(--ce-serif);
+    font-family: var(--font);
     font-size: 2rem;
     color: var(--ce-oxblood);
     margin: 0.4rem 0;
@@ -528,10 +548,10 @@
 
 @keyframes flare {
   0% {
-    box-shadow: 0 0 0 0 rgba(196, 82, 79, 0.75);
+    box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.75);
   }
   100% {
-    box-shadow: 0 0 0 2.2rem rgba(196, 82, 79, 0);
+    box-shadow: 0 0 0 2.2rem rgba(248, 113, 113, 0);
   }
 }
 
@@ -576,7 +596,7 @@
 
   &.bad {
     border-color: color-mix(in srgb, var(--ce-oxblood) 55%, var(--ce-rule));
-    color: #e3a19e;
+    color: var(--danger);
   }
 }
 
@@ -622,7 +642,6 @@
 
 .open-books {
   flex: none;
-  border-color: var(--ce-brass);
   font-size: 0.85rem;
 }
 

@@ -15,6 +15,7 @@ import { Reckoning } from './reckoning';
 import { ResourceInspector } from './resource-inspector';
 import { ResourceLedger } from './resource-ledger';
 import { DmPage, TopBar } from './top-bar';
+import { FieldHead } from './field-head';
 import { RoundTablePage } from './round-table-page';
 import { TreasuryPage } from './treasury-page';
 
@@ -23,7 +24,7 @@ export type Placing = { kind: 'portal' } | { kind: 'move'; id: string } | null;
 
 @Component({
   selector: 'ce-dm-screen',
-  imports: [TopBar, ResourceLedger, MapBoard, EventInspector, ResourceInspector, CastlePanel, Reckoning, CommandPicker, NewResourceForm, TreasuryPage, RoundTablePage],
+  imports: [TopBar, FieldHead, ResourceLedger, MapBoard, EventInspector, ResourceInspector, CastlePanel, Reckoning, CommandPicker, NewResourceForm, TreasuryPage, RoundTablePage],
   templateUrl: './dm-screen.html',
   styleUrl: './dm-screen.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

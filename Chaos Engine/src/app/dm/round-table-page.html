@@ -1,18 +1,23 @@
 <header class="head">
-  <h2>The Round Table</h2>
-  <span class="muted">Turn {{ turn() }}: {{ seated() }} of {{ perTurn }} matter{{ perTurn === 1 ? '' : 's' }} at the table</span>
-  <span class="on-tv">{{ tvLine() }}</span>
+  <div>
+    <h1>The Round Table</h1>
+    <p class="sub">
+      Turn {{ turn() }} · {{ seated() }} of {{ perTurn }} matter{{ perTurn === 1 ? '' : 's' }} at the table
+      <span class="pill" [class.ok]="!!selected()?.entry">{{ tvLine() }}</span>
+    </p>
+  </div>
   @if (timerMinutes) {
     <div class="timer" [class.out]="remaining() === 0" role="timer" aria-label="Time at the table">
+      <svg ceIcon="clock"></svg>
       <span class="clock num">{{ clock() }}</span>
-      <button type="button" (click)="toggleTimer()">{{ running() ? 'Pause' : remaining() === 0 ? 'Again' : 'Start' }}</button>
-      <button type="button" class="quiet" (click)="resetTimer()">Reset</button>
+      <button type="button" class="ghost sm" (click)="toggleTimer()">{{ running() ? 'Pause' : remaining() === 0 ? 'Again' : 'Start' }}</button>
+      <button type="button" class="ghost sm" (click)="resetTimer()">Reset</button>
     </div>
   }
 </header>
 
 <aside class="lists" aria-label="Matters">
-  <section class="panel" aria-label="At the table">
+  <section class="group" aria-label="At the table">
     <h3>At the table</h3>
     @for (d of docket(); track d.matter.id) {
       <button type="button" class="item" [class.on]="selected()?.matter?.id === d.matter.id" [class.aside]="d.aside" (click)="select(d.matter.id)">
@@ -24,7 +29,7 @@
     }
   </section>
 
-  <section class="panel" aria-label="Ready to bring">
+  <section class="group" aria-label="Ready to bring">
     <h3>Ready to bring</h3>
     @for (r of ready(); track r.matter.id) {
       <div class="item-row">
@@ -41,7 +46,7 @@
     }
   </section>
 
-  <section class="panel" aria-label="Underway">
+  <section class="group" aria-label="Underway">
     <h3>Underway</h3>
     @for (w of underway(); track w.u.matterId) {
       <div class="underway">
@@ -64,7 +69,7 @@
   </section>
 
   @if (results().length) {
-    <section class="panel" aria-label="Settled">
+    <section class="group" aria-label="Settled">
       <h3>Settled</h3>
       @for (r of results(); track $index) {
         <div class="result" [class.lapsed]="r.how === 'lapsed'" [class.failed]="r.roll && !r.roll.success">
@@ -80,8 +85,8 @@
   }
 
   @if (rest().length) {
-    <details class="panel deck">
-      <summary>The rest of the deck <span class="num muted">{{ rest().length }}</span></summary>
+    <details class="group deck">
+      <summary>The rest of the deck <span class="num n">{{ rest().length }}</span></summary>
       @for (r of rest(); track r.matter.id) {
         <button type="button" class="item" [class.on]="selected()?.matter?.id === r.matter.id" (click)="select(r.matter.id)">
           <strong>{{ r.matter.title }}</strong>
@@ -92,13 +97,18 @@
   }
 </aside>
 
-<main class="matter panel" aria-label="The matter">
+<main class="matter" aria-label="The matter">
   @if (selected(); as sel) {
     @let m = sel.matter;
     <header class="matter-head">
       <div>
-        <h2>{{ m.title }}</h2>
-        <span class="muted">Brought by {{ m.from }}</span>
+        <h2 class="world">{{ m.title }}</h2>
+        <p class="sub">
+          Brought by {{ m.from }}
+          @if (sel.entry) {
+            <span class="tag">{{ sel.aside ? 'Set aside this turn' : deadlineText(sel.entry) }}</span>
+          }
+        </p>
       </div>
       <div class="actions">
         @if (sel.entry) {
@@ -107,7 +117,7 @@
         } @else if (sel.underway; as u) {
           <span class="settled-on">Settled on {{ u.title }}</span>
         } @else {
-          <button type="button" class="primary" [disabled]="!!refusalToBring(m)" [title]="refusalToBring(m) ?? ''" (click)="bring(m)">Bring to the table</button>
+          <button type="button" [disabled]="!!refusalToBring(m)" [title]="refusalToBring(m) ?? ''" (click)="bring(m)">Bring to the table</button>
         }
       </div>
     </header>
@@ -115,26 +125,31 @@
     @if (!sel.entry && !sel.underway && refusalToBring(m); as why) {
       <p class="muted">{{ why }}</p>
     }
-    <p class="text">{{ m.text }}</p>
-    @if (m.dmNotes) {
-      <p class="dm-notes"><span class="tag">Your notes</span> {{ m.dmNotes }}</p>
-    }
-
-    <div class="lapse">
-      <span class="tag">If it lapses</span>
-      <span class="muted">{{ lapseTurn(sel.entry, m) }}</span>
-      <p>{{ m.lapse.text || 'Nothing is said.' }}</p>
-      @for (e of effects(m.lapse.effects); track $index) {
-        <p class="effect">{{ e }}</p>
-      }
+    <div class="brief">
+      <p class="text">{{ m.text }}</p>
+      <div class="side">
+        @if (m.dmNotes) {
+          <div class="dm-notes">
+            <p class="label"><svg ceIcon="eyeoff"></svg>Your notes · never on the TV</p>
+            <p>{{ m.dmNotes }}</p>
+          </div>
+        }
+        <div class="lapse">
+          <p class="label"><svg ceIcon="clock"></svg>If it lapses <span class="when">{{ lapseTurn(sel.entry, m) }}</span></p>
+          <p>{{ m.lapse.text || 'Nothing is said.' }}</p>
+          @for (e of effects(m.lapse.effects); track $index) {
+            <p class="effect">{{ e }}</p>
+          }
+        </div>
+      </div>
     </div>
 
     <div class="courses">
       @for (v of sel.courses; track v.course.id) {
         <article class="course" [class.chosen]="sel.underway?.courseId === v.course.id">
           <header>
-            <span class="voice">{{ v.voice }}@if (v.speaker) {<span class="muted">, {{ v.speaker }}</span>}</span>
-            <h3>{{ v.course.title }}</h3>
+            <span class="voice"><b>{{ v.voice }}</b>@if (v.speaker) {<span>, {{ v.speaker }}</span>}</span>
+            <h3 class="world">{{ v.course.title }}</h3>
           </header>
           <p class="pitch">{{ v.course.pitch }}</p>
           <dl>
@@ -163,14 +178,15 @@
           </dl>
 
           <div class="truth">
+            <p class="label"><svg ceIcon="eyeoff"></svg>What it really does</p>
             @if (v.roll; as r) {
               <p class="roll">
-                d20{{ r.bonus > 0 ? ' + ' + r.bonus : r.bonus < 0 ? ' − ' + -r.bonus : '' }} against DC {{ r.dc }}:
-                <strong class="num">{{ pct(r.chance) }}</strong>
+                <span class="dice">d20{{ r.bonus > 0 ? ' + ' + r.bonus : r.bonus < 0 ? ' − ' + -r.bonus : '' }} against DC {{ r.dc }}: </span>
+                <strong class="num">{{ pct(r.chance) }}</strong><span class="bar" aria-hidden="true"><i [style.width.%]="r.chance * 100"></i></span>
               </p>
             }
-            @for (o of v.outcomes; track o.label) {
-              <div class="outcome">
+            @for (o of v.outcomes; track o.label; let i = $index) {
+              <div class="outcome" [class.win]="!!v.roll && i === 0" [class.loss]="!!v.roll && i > 0">
                 <span class="tag">{{ o.label }}</span>
                 <p>{{ o.text }}</p>
                 @for (e of o.effects; track $index) {
@@ -182,7 +198,7 @@
 
           @if (sel.entry) {
             <div class="settle">
-              <button type="button" class="primary" [disabled]="!!v.refusal" (click)="settle(m, v)">Settle on this course</button>
+              <button type="button" [disabled]="!!v.refusal" (click)="settle(m, v)">Settle on this course</button>
               @if (v.refusal) {
                 <span class="warn">{{ v.refusal }}</span>
               }

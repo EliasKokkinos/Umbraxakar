@@ -1,10 +1,16 @@
+@use '../../theme';
+
+// The map is night in both themes: everything drawn on or over it reads against the atlas,
+// not against the page.
 :host {
+  @include theme.dark;
   position: relative;
   display: block;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--ce-radius);
-  background: #10141f;
+  border-radius: var(--radius-lg);
+  background: var(--marker);
+  color: var(--text);
 }
 
 // The atlas and its markers move together when the map is zoomed and panned.
@@ -37,10 +43,10 @@
   align-items: center;
   gap: 0.9rem;
   padding: 0.3rem 0.35rem 0.3rem 0.75rem;
-  background: rgba(16, 20, 31, 0.82);
-  border: 1px solid var(--ce-rule);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  background: var(--night-plate);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
   backdrop-filter: blur(2px);
 }
 
@@ -181,14 +187,14 @@ g[role='button'] {
 
 .badge {
   circle {
-    fill: var(--ce-brass);
-    stroke: #10141f;
+    fill: var(--night-text);
+    stroke: var(--marker);
     stroke-width: 1.5;
   }
 
   text {
-    fill: #10141f;
-    font: 700 7.5px var(--ce-sans);
+    fill: var(--marker);
+    font: 700 7.5px var(--font);
     font-variant-numeric: lining-nums tabular-nums;
     font-feature-settings: 'lnum' 1, 'tnum' 1;
     text-anchor: middle;
@@ -198,7 +204,7 @@ g[role='button'] {
 // Chaos portals: embers that burn redder as corruption deepens (--heat, set per portal).
 .portal {
   .rift {
-    fill: #1c110d;
+    fill: var(--marker);
     stroke: var(--heat);
     stroke-width: 2;
   }
@@ -214,11 +220,10 @@ g[role='button'] {
     }
   }
 
-  // Lining figures: Alegreya's default old-style digits (3, 4, 5, 7, 9 dip below the
-  // baseline; 6 and 8 rise) never sit centred. A lightened tint of the heat stays legible.
+  // Lining, tabular figures, so every numeral sits centred in its disc.
   .difficulty {
-    fill: color-mix(in srgb, var(--heat) 45%, #fff4e8);
-    font: 700 11px var(--ce-sans);
+    fill: var(--night-text);
+    font: 600 10.5px var(--font);
     font-variant-numeric: lining-nums tabular-nums;
     font-feature-settings: 'lnum' 1, 'tnum' 1;
     text-anchor: middle;
@@ -250,14 +255,14 @@ g[role='button'] {
 
 // Mother Dark.
 .aura {
-  fill: rgba(157, 138, 230, 0.1);
-  stroke: rgba(157, 138, 230, 0.35);
+  fill: color-mix(in srgb, var(--ce-dark) 10%, transparent);
+  stroke: color-mix(in srgb, var(--ce-dark) 35%, transparent);
   stroke-width: 1;
 }
 
 .temple {
   .plate {
-    fill: #1d1a2e;
+    fill: var(--marker);
     stroke: color-mix(in srgb, var(--ce-galain) 45%, transparent);
     stroke-width: 1.2;
   }
@@ -275,7 +280,7 @@ g[role='button'] {
 
     .glyph {
       fill: var(--ce-galain);
-      filter: drop-shadow(0 0 2px rgba(157, 138, 230, 0.7));
+      filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ce-dark) 70%, transparent));
     }
   }
 

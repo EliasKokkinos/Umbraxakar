@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { GameStore } from '../data/game-store';
 import { TurnSnapshots } from '../data/turn-snapshots';
+import { Icon } from '../shared/icon';
 
 const clock = new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** "Earlier turns": the start of each of the last ten turns, any of which can be restored. */
 @Component({
   selector: 'ce-turn-history',
+  imports: [Icon],
   template: `
     <div class="history">
-      <button type="button" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-        Earlier turns <span class="num">{{ snapshots.list().length }}</span>
+      <button type="button" class="ghost" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+        <svg ceIcon="clock"></svg>Earlier turns <span class="num">{{ snapshots.list().length }}</span>
       </button>
       @if (open()) {
         <div class="panel" role="dialog" aria-label="Earlier turns">
@@ -56,7 +58,7 @@ const clock = new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: '2-digi
       background: var(--ce-iron);
       border: 1px solid var(--ce-rule);
       border-radius: var(--ce-radius);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: var(--shadow);
     }
     .sub {
       margin: 0 0 0.5rem;
@@ -78,8 +80,10 @@ const clock = new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: '2-digi
       padding: 0.4rem 0;
       border-top: 1px solid var(--ce-rule);
     }
-    li.current strong {
-      color: var(--ce-brass);
+    li.current strong::after {
+      content: ' · now';
+      color: var(--ce-ash);
+      font-weight: 400;
     }
     li div {
       display: grid;

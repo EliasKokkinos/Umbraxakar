@@ -1,9 +1,9 @@
 <ng-template #screenControls>
   <button type="button" class="sound" [class.on]="sound.enabled()" [attr.aria-pressed]="sound.enabled()" (click)="sound.toggle()">
-    {{ sound.enabled() ? 'Sound on' : 'Sound off' }}
+    <svg ceIcon="sound"></svg>{{ sound.enabled() ? 'Sound on' : 'Sound off' }}
   </button>
   <button type="button" class="sound" [class.on]="screenOpen()" [attr.aria-expanded]="screenOpen()" (click)="screenOpen.set(!screenOpen())">
-    Screen
+    <svg ceIcon="tv"></svg>Screen
   </button>
 </ng-template>
 
@@ -55,7 +55,7 @@
           }
         </button>
         @if (v.ledger) {
-          <button type="button" class="open-books" (click)="tvView.set('treasury')">The books</button>
+          <button type="button" class="open-books" (click)="tvView.set('treasury')"><svg ceIcon="coins"></svg>The books</button>
         }
       </div>
       @if (castleOpen()) {
@@ -133,7 +133,7 @@
       <dl>
         <div>
           <dt>Civilians lost</dt>
-          <dd class="num deaths">{{ fmt(v.civilianDeaths) }}</dd>
+          <dd class="num" [class.deaths]="v.civilianDeaths > 0">{{ fmt(v.civilianDeaths) }}</dd>
         </div>
         <div>
           <dt>Open portals</dt>

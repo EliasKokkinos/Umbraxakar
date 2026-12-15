@@ -15,7 +15,7 @@
   min-height: 0;
   overflow-y: auto;
   padding: 1rem 1.2rem 1.1rem;
-  background: rgba(37, 43, 60, 0.97);
+  background: var(--night-plate);
   border: 1px solid var(--ce-rule);
   border-top: 3px solid hsl(var(--hue) 40% 55%);
   border-radius: 6px;
@@ -109,7 +109,7 @@ header {
 
   &.held {
     --tone: var(--ce-oxblood);
-    color: #e3a19e;
+    color: var(--danger);
   }
 }
 
@@ -160,7 +160,7 @@ header {
 }
 
 .big {
-  font-family: var(--ce-serif);
+  font-family: var(--font);
   font-size: 2.1rem;
   font-weight: 700;
   line-height: 1;
@@ -212,7 +212,7 @@ header {
   max-width: 6.5rem;
   height: 5px;
   border-radius: 3px;
-  background: rgba(231, 225, 210, 0.1);
+  background: var(--bg-active);
   overflow: hidden;
 
   .fighting {
@@ -253,7 +253,7 @@ header {
 
     &.down {
       border-color: color-mix(in srgb, var(--ce-oxblood) 50%, var(--ce-rule));
-      color: #e3a19e;
+      color: var(--danger);
     }
   }
 }
@@ -415,7 +415,7 @@ header {
   .slot.first {
     border-color: var(--ce-brass);
     color: var(--ce-brass);
-    background: rgba(201, 165, 90, 0.08);
+    background: var(--bg-hover);
   }
 }
 
@@ -435,7 +435,7 @@ header {
 
   &.bad {
     border-color: color-mix(in srgb, var(--ce-oxblood) 55%, var(--ce-rule));
-    color: #e3a19e;
+    color: var(--danger);
   }
 }
 

@@ -10,7 +10,7 @@
 .detail {
   position: relative;
   padding: 1rem 1.2rem 1.1rem;
-  background: rgba(37, 43, 60, 0.97);
+  background: var(--night-plate);
   border: 1px solid var(--ce-rule);
   border-top: 3px solid var(--heat);
   border-radius: 6px;
@@ -98,7 +98,7 @@ header {
 }
 
 .big {
-  font-family: var(--ce-serif);
+  font-family: var(--font);
   font-size: 2.1rem;
   font-weight: 700;
   line-height: 1;
@@ -147,7 +147,7 @@ header {
   i {
     height: 5px;
     border-radius: 1px;
-    background: rgba(231, 225, 210, 0.12);
+    background: var(--bg-active);
 
     &.on {
       background: var(--ce-bone);
@@ -176,7 +176,7 @@ header {
 
 .warning {
   border-left: 3px solid var(--ce-oxblood);
-  color: #e3a19e;
+  color: var(--danger);
 }
 
 .blessing {
@@ -213,7 +213,7 @@ header {
   }
 
   .pct {
-    font-family: var(--ce-serif);
+    font-family: var(--font);
     font-size: 2.2rem;
     font-weight: 700;
     line-height: 1;
@@ -225,7 +225,7 @@ header {
     height: 6px;
     margin: 0.4rem 0 0.3rem;
     border-radius: 3px;
-    background: rgba(231, 225, 210, 0.1);
+    background: var(--bg-active);
     overflow: hidden;
 
     i {
@@ -342,6 +342,6 @@ header {
   .empty {
     border-color: var(--ce-brass);
     color: var(--ce-brass);
-    background: rgba(201, 165, 90, 0.08);
+    background: var(--bg-hover);
   }
 }

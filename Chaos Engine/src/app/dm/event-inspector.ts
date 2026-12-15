@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { Icon } from '../shared/icon';
 import { GameStore } from '../data/game-store';
 import { eventDifficulty } from '../engine/assignment';
 import { PortalPatch, TemplePatch, removeEvent, updatePortal, updateTemple } from '../engine/dm-edits';
@@ -10,6 +11,7 @@ import { fmt } from '../shared/format';
 
 @Component({
   selector: 'ce-event-inspector',
+  imports: [Icon],
   templateUrl: './event-inspector.html',
   styleUrl: './inspector.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -110,7 +110,7 @@
   }
 
   strong {
-    font-family: var(--ce-serif);
+    font-family: var(--font);
     font-size: 2.6rem;
     line-height: 1.1;
     white-space: nowrap;
@@ -311,7 +311,6 @@
 
 .reckoning {
   margin: 0.8rem 0 0;
-  font-family: var(--ce-serif);
   font-size: var(--ce-h3);
 
   &.warn {

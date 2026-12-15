@@ -1,8 +1,6 @@
 @if (state(); as s) {
   <ce-top-bar
     class="top"
-    [placing]="placing()?.kind === 'portal'"
-    (placePortal)="placing.set($event ? { kind: 'portal' } : null)"
     (resolve)="startReckoning()"
     [page]="page()"
     (pageChange)="page.set($event)"
@@ -15,6 +13,8 @@
   } @else {
 
   <ce-resource-ledger class="ledger" [selectedId]="selectedResourceId()" (select)="selectResource($event)" (create)="selection.set({ kind: 'new' })" />
+
+  <ce-field-head class="head" [placing]="placing()?.kind === 'portal'" (placePortal)="placing.set($event ? { kind: 'portal' } : null)" />
 
   <section class="board" aria-label="Map of Edar">
     <ce-map-board

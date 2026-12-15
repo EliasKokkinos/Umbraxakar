@@ -39,7 +39,7 @@
         @if (isRevealed(b.id)) {
           <span class="shown">On the table</span>
         } @else {
-          <button type="button" class="primary" (click)="table.reveal(b.id)">Show on the table</button>
+          <button type="button" (click)="table.reveal(b.id)">Show on the table</button>
         }
         <button type="button" (click)="store.reroll(b.id)">Reroll</button>
         <button type="button" [disabled]="b.battle.outcome === 'won'" (click)="force(b.id, 'won')">Make it a victory</button>

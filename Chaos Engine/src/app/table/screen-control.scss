@@ -4,7 +4,7 @@
   width: 30rem;
   max-width: calc(100% - 2rem);
   padding: 0.9rem 1.1rem;
-  background: rgba(37, 43, 60, 0.97);
+  background: var(--night-plate);
   border: 1px solid var(--ce-rule);
   border-radius: var(--ce-radius);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);

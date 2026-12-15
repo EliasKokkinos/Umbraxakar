@@ -133,3 +133,8 @@ li {
     cursor: pointer;
   }
 }
+
+// "Take command" stays on one line beside the name.
+button {
+  white-space: nowrap;
+}

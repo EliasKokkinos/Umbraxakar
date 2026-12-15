@@ -1,18 +1,23 @@
-<div class="ledger">
-  <button type="button" class="add" (click)="create.emit()">Add a hero or group</button>
-  <input
-    class="search"
-    type="search"
-    placeholder="Find a resource or faction"
-    aria-label="Find a resource"
-    [value]="filter()"
-    (input)="filter.set($any($event.target).value)"
-  />
+<div class="head">
+  <label class="search">
+    <svg ceIcon="search"></svg>
+    <input type="search" placeholder="Find a resource or faction" aria-label="Find a resource" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+  </label>
+  @if (!filter().trim()) {
+    <div class="seg" role="tablist" aria-label="Show">
+      @for (section of sections(); track section.kind) {
+        <button type="button" role="tab" [class.on]="shown() === section.kind" [attr.aria-selected]="shown() === section.kind" (click)="tab.set(section.kind)">
+          {{ section.title }} <span class="n">{{ section.count }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>
 
+<div class="list">
   @for (section of sections(); track section.kind) {
-    <section [class]="'kind ' + section.kind" [attr.aria-label]="section.title">
-      <h2 class="kind-head">
-        <span class="glyph" aria-hidden="true"></span>
+    <section [class]="'kind ' + section.kind" [attr.aria-label]="section.title" [hidden]="!filter().trim() && shown() !== section.kind">
+      <h2 class="kind-head" [class.sr-only]="!filter().trim()">
         {{ section.title }}
         <span class="count num">{{ section.count }}</span>
       </h2>
@@ -21,17 +26,24 @@
         <ul>
           @for (v of band.rows; track v.id) {
             <li>
-              <button type="button" class="row" [class.selected]="v.id === selectedId()" (click)="select.emit(v.id)">
-                <span class="name">{{ v.name }}</span>
-                <span class="power num" [title]="'Effective Power'">{{ v.power.total }}</span>
-                <span class="meta">
-                  <span class="strength num">{{ strength(v) }}</span>
-                  <ce-morale-marks [morale]="v.morale" />
+              <button type="button" class="row" [class.selected]="v.id === selectedId()" [class.locked]="v.locked" (click)="select.emit(v.id)">
+                <span class="tile" [style.--h]="hue(v.faction)" aria-hidden="true">
+                  @if (portraits.urlFor(v.id, v.image); as src) {
+                    <img [src]="src" alt="" />
+                  } @else {
+                    {{ initials(v.name) }}
+                  }
                 </span>
-                @if (v.status || v.location.kind === 'event') {
-                  <span class="where" [class.warn]="!!v.status">
-                    {{ v.status ?? (v.location.kind === 'event' ? v.location.name : '') }}
-                  </span>
+                <span class="name">{{ v.name }}</span>
+                <span class="meta">
+                  <ce-morale-marks [morale]="v.morale" />
+                  <span class="strength num">{{ strength(v) }}</span>
+                </span>
+                <span class="power num" [title]="'Effective Power'">{{ v.power.total }}</span>
+                @if (v.status) {
+                  <span class="where"><span class="pill warn">{{ v.status }}</span></span>
+                } @else if (v.location.kind === 'event') {
+                  <span class="where at-event">{{ v.location.name }}</span>
                 }
               </button>
               @if (attachedNames().get(v.id); as heroes) {
@@ -51,10 +63,14 @@
         </ul>
       }
       @if (section.withGroups; as n) {
-        <p class="aside">{{ n === 1 ? 'One more rides' : n + ' more ride' }} with a group, listed under it above.</p>
+        <p class="aside">{{ n === 1 ? 'One more rides' : n + ' more ride' }} with a group, listed under it.</p>
       }
     </section>
   } @empty {
     <p class="none">No resource matches “{{ filter() }}”.</p>
   }
+</div>
+
+<div class="foot">
+  <button type="button" class="ghost add" (click)="create.emit()"><svg ceIcon="plus"></svg>Add a hero or group</button>
 </div>

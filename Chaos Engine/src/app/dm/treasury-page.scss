@@ -9,25 +9,28 @@
     'chart next'
     'columns columns';
   align-content: start;
-  gap: 0.75rem;
+  gap: 1rem;
   min-height: 0;
   overflow-y: auto;
+  padding: 1.25rem 1.75rem 1.75rem;
 }
 
 .panel {
-  background: var(--ce-iron);
-  border-radius: var(--ce-radius);
-  padding: 0.8rem 1rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
 }
 
 h3 {
-  font-size: var(--ce-h3);
+  font-size: 14.5px;
+  font-weight: 600;
 }
 
 .muted,
 .hint {
-  color: var(--ce-ash);
-  font-size: var(--ce-small);
+  color: var(--text-2);
+  font-size: 12.5px;
 }
 
 .muted {
@@ -35,15 +38,16 @@ h3 {
 }
 
 .up {
-  color: var(--ce-verdigris);
+  color: var(--ce-win);
 }
 
 .down {
-  color: var(--ce-oxblood);
+  color: var(--ce-loss);
 }
 
+// The coffers are ink, like every other figure: gold is not a colour here.
 .gold {
-  color: var(--ce-brass);
+  color: var(--text);
 }
 
 // ---------------------------------------------------------------- head
@@ -54,20 +58,18 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.25rem;
-  padding: 0.6rem 1rem;
-  background: var(--ce-iron);
-  border-radius: var(--ce-radius);
 
   h2 {
-    font-size: var(--ce-h2);
+    font-size: 22px;
+    font-weight: 600;
     margin-right: auto;
   }
 
   .keeper {
-    font-family: var(--ce-sans);
-    font-size: var(--ce-body);
+    font-family: var(--font);
+    font-size: 14px;
     font-weight: 400;
-    color: var(--ce-ash);
+    color: var(--text-2);
     margin-left: 0.4rem;
   }
 
@@ -75,12 +77,46 @@ h3 {
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    color: var(--ce-ash);
+    color: var(--text-2);
   }
 
   input.num {
     width: 8rem;
-    color: var(--ce-brass);
+  }
+
+  // Show on the table: a switch.
+  .check input {
+    appearance: none;
+    width: 30px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    background: var(--border-control);
+    position: relative;
+    cursor: pointer;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.15s;
+    }
+
+    &:checked {
+      background: var(--accent);
+
+      &::after {
+        transform: translateX(12px);
+        background: var(--bg);
+      }
+    }
   }
 }
 
@@ -107,21 +143,23 @@ h3 {
 
   div {
     display: grid;
-    gap: 0.15rem;
-    background: var(--ce-iron);
-    border-radius: var(--ce-radius);
-    padding: 0.6rem 0.9rem;
+    gap: 0.3rem;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0.9rem 1.1rem;
   }
 
   span {
-    color: var(--ce-ash);
-    font-size: var(--ce-small);
+    color: var(--text-2);
+    font-size: 12.5px;
   }
 
   strong {
-    font-family: var(--ce-serif);
-    font-size: var(--ce-h2);
-    line-height: 1.1;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -129,24 +167,32 @@ h3 {
   grid-area: warning;
   margin: 0;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--ce-oxblood);
-  border-radius: var(--ce-radius);
-  color: var(--ce-bone);
+  border: 1px solid var(--ce-loss);
+  border-radius: var(--radius);
+  background: var(--ce-loss-bg);
+  color: var(--text);
 }
 
 // ---------------------------------------------------------------- chart
 
+// A heading over its note, with the panel's action to the right.
 .panel-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.75rem;
-  margin-bottom: 0.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.15rem 0.75rem;
+  margin-bottom: 0.75rem;
+
+  > :not(button) {
+    grid-column: 1;
+  }
 
   button {
-    margin-left: auto;
-    font-size: var(--ce-small);
-    padding: 0.15rem 0.55rem;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-height: 28px;
+    padding: 0 9px;
+    font-size: 12.5px;
   }
 }
 
@@ -161,56 +207,57 @@ h3 {
   }
 
   .grid line {
-    stroke: var(--ce-rule);
+    stroke: var(--border);
     stroke-width: 1;
   }
 
   .axis text {
-    fill: var(--ce-ash);
+    fill: var(--text-2);
     font-size: 12px;
   }
 
   .axis text.now {
-    fill: var(--ce-bone);
+    fill: var(--text);
     font-weight: 700;
   }
 
   .now-rule {
-    stroke: var(--ce-ash);
+    stroke: var(--text-2);
     stroke-dasharray: 2 4;
   }
 
   .band {
-    fill: var(--ce-brass);
-    fill-opacity: 0.16;
+    fill: var(--text);
+    fill-opacity: 0.08;
   }
 
   .past,
   .future {
     fill: none;
-    stroke: var(--ce-brass);
+    stroke: var(--text);
     stroke-linejoin: round;
     stroke-linecap: round;
   }
 
   .past {
-    stroke-width: 2.5;
+    stroke-width: 2;
   }
 
   .future {
-    stroke-width: 2;
-    stroke-dasharray: 6 5;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
   }
 
   .pt {
-    fill: var(--ce-brass);
-    stroke: var(--ce-iron);
+    fill: var(--text);
+    stroke: var(--bg-elev);
     stroke-width: 2;
   }
 
   .pt.projected {
-    fill: var(--ce-slate);
-    stroke: var(--ce-brass);
+    fill: var(--bg-elev);
+    stroke: var(--text);
+    stroke-width: 1.5;
   }
 
   .pt:hover {
@@ -218,7 +265,7 @@ h3 {
   }
 
   .label {
-    fill: var(--ce-bone);
+    fill: var(--text);
     font-size: 13px;
     font-weight: 700;
   }
@@ -230,18 +277,18 @@ h3 {
     th {
       text-align: left;
       font-weight: 400;
-      color: var(--ce-ash);
-      font-size: var(--ce-small);
+      color: var(--text-2);
+      font-size: 12.5px;
     }
 
     td,
     th {
       padding: 0.2rem 0.5rem;
-      border-bottom: 1px solid var(--ce-rule);
+      border-bottom: 1px solid var(--border);
     }
 
     .projected {
-      color: var(--ce-ash);
+      color: var(--text-2);
     }
   }
 }
@@ -253,9 +300,16 @@ h3 {
 
   dl {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.3rem 1rem;
-    margin: 0.6rem 0 0;
+    grid-template-columns: minmax(0, 1fr) 6rem auto;
+    align-items: center;
+    gap: 0.4rem 1rem;
+    margin: 0.75rem 0 0;
+    font-size: 13px;
+  }
+
+  // The two totals span the bar column.
+  dt.strong {
+    grid-column: 1 / 3;
   }
 
   dd {
@@ -263,14 +317,33 @@ h3 {
     text-align: right;
   }
 
+  // Each line as a bar: income in green, costs in grey; the figure beside it says which.
+  .bar {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--bg-active);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: var(--text-3);
+
+      &.in {
+        background: var(--ce-win);
+      }
+    }
+  }
+
   .strong {
     font-weight: 700;
   }
 
   .total {
-    border-top: 1px solid var(--ce-rule);
+    border-top: 1px solid var(--border);
     padding-top: 0.35rem;
-    color: var(--ce-brass);
+    font-weight: 600;
   }
 }
 
@@ -289,10 +362,10 @@ h3 {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.1rem 0.75rem;
   padding: 0.45rem 0;
-  border-bottom: 1px solid var(--ce-rule);
+  border-bottom: 1px solid var(--border);
 
   .name {
-    font-family: var(--ce-serif);
+    font-weight: 500;
   }
 
   .amount {
@@ -301,8 +374,8 @@ h3 {
 
   .meta {
     grid-column: 1 / -1;
-    color: var(--ce-ash);
-    font-size: var(--ce-small);
+    color: var(--text-2);
+    font-size: 12.5px;
   }
 
   .tools {
@@ -315,7 +388,7 @@ h3 {
   gap: 0.35rem;
 
   button {
-    font-size: var(--ce-small);
+    font-size: 12.5px;
     padding: 0.1rem 0.5rem;
   }
 }
@@ -338,20 +411,20 @@ h3 {
   gap: 0.4rem 0.6rem;
   margin: 0.5rem 0;
   padding: 0.6rem;
-  background: var(--ce-iron-raised);
-  border-radius: var(--ce-radius);
+  background: var(--bg-hover);
+  border-radius: var(--radius);
 
   label {
     display: grid;
     gap: 0.15rem;
-    color: var(--ce-ash);
-    font-size: var(--ce-small);
+    color: var(--text-2);
+    font-size: 12.5px;
   }
 
   input,
   select {
     width: 100%;
-    font-size: var(--ce-body);
+    font-size: 14px;
   }
 
   .wide,
@@ -385,10 +458,12 @@ h3 {
   color: var(--ce-rime);
 
   &.stopped {
-    color: var(--ce-oxblood);
+    color: var(--ce-loss);
   }
 }
 
+// Kept from the table: a quiet note, not a colour (violet is Mother Dark's).
 .kept {
-  color: var(--ce-galain);
+  color: var(--text-2);
+  font-style: italic;
 }

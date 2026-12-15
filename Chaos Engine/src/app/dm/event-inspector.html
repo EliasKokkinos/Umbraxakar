@@ -1,9 +1,17 @@
 @if (event(); as e) {
   <header>
-    <h2>{{ e.name }}</h2>
-    <p class="sub">
-      {{ e.type === 'chaos-portal' ? 'Chaos portal' : 'Temple of Mother Dark' }} in {{ region() }}{{ e.hidden ? '. Hidden from the table.' : '' }}
+    <p class="kind">
+      @if (e.type === 'chaos-portal') {
+        <span class="pill ember">Chaos portal</span>
+      } @else {
+        <span class="pill dark">Temple of Mother Dark</span>
+      }
+      @if (e.hidden) {
+        <span class="pill none"><svg ceIcon="eyeoff"></svg>Hidden from the table</span>
+      }
     </p>
+    <h2 class="world">{{ e.name }}</h2>
+    <p class="sub epithet">In {{ region() }}</p>
     @if (e.type === 'chaos-portal' && e.legendary) {
       <p class="status">A legendary spawn has emerged.</p>
     }
@@ -14,7 +22,17 @@
     @if (e.type === 'chaos-portal') {
       <table class="breakdown num">
         <tr><td>Difficulty</td><td>{{ e.difficulty }}</td></tr>
-        <tr><td>Corruption</td><td [class.warn]="e.corruption >= 3">{{ e.corruption }} of 5</td></tr>
+        <tr>
+          <td>Corruption</td>
+          <td [class.warn]="e.corruption >= 3">
+            <span class="corruption" aria-hidden="true">
+              @for (i of [1, 2, 3, 4, 5]; track i) {
+                <i [class.on]="i <= e.corruption"></i>
+              }
+            </span>
+            {{ e.corruption }} of 5
+          </td>
+        </tr>
         <tr><td>Impact</td><td>up to {{ fmt(maxLoss(e.impact)) }} civilians a turn</td></tr>
         <tr><td>Opened</td><td>turn {{ e.createdTurn }}</td></tr>
         @if (e.lastOutcome) {
@@ -88,7 +106,7 @@
             <option [value]="o.id" [disabled]="!o.ok">{{ o.name }} (Power {{ o.value }}){{ o.ok ? '' : ': ' + o.reason }}</option>
           }
         </select>
-        <button type="button" class="primary" (click)="add()">Send</button>
+        <button type="button" (click)="add()"><svg ceIcon="send"></svg>Send</button>
       </div>
     </section>
   }

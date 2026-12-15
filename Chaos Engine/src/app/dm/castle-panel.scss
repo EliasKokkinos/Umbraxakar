@@ -1,51 +1,51 @@
 .castle {
-  background: var(--ce-iron);
-  border-radius: var(--ce-radius);
-  padding: 0.75rem 1rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
-  margin-bottom: 0.6rem;
+  gap: 0.4rem 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--border);
 
   h2 {
-    font-size: var(--ce-h3);
-    margin-right: auto;
-  }
-
-  label {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--ce-ash);
-  }
-
-  input {
-    width: 7.5rem;
-    color: var(--ce-brass);
-  }
-
-  .check input {
-    width: auto;
+    font-size: 14px;
   }
 }
 
 .treasury {
-  font-size: var(--ce-small);
+  color: var(--text-2);
+}
 
-  .gold {
-    color: var(--ce-brass);
-    font-weight: 700;
+.slots {
+  display: flex;
+  gap: 1.1rem;
+  margin: 0;
+  font-size: 12.5px;
+
+  div {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  dt {
+    color: var(--text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
   }
 }
 
 .facilities {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 0.25rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -54,18 +54,15 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.25rem 0;
-    border-bottom: 1px solid var(--ce-rule);
+    min-height: 46px;
+    padding: 0.4rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 1px 0 0 var(--border);
   }
 
   .fname {
-    font-family: var(--ce-serif);
     flex: 1;
-  }
-
-  button {
-    font-size: var(--ce-small);
-    padding: 0.15rem 0.5rem;
+    font-weight: 500;
   }
 }
 
@@ -74,62 +71,31 @@
   gap: 3px;
 
   i {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    border: 1px solid var(--ce-brass);
+    border: 1px solid var(--border-control);
   }
 
   i.on {
-    background: var(--ce-brass);
+    background: var(--text-2);
+    border-color: var(--text-2);
   }
 }
 
 .building {
-  color: var(--ce-ash);
-  font-size: var(--ce-small);
-}
-
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.75rem 1.5rem;
-  margin-top: 0.7rem;
-}
-
-.slots {
-  display: flex;
-  gap: 1rem;
-  margin: 0;
-
-  div {
-    display: grid;
-  }
-
-  dt {
-    color: var(--ce-ash);
-    font-size: var(--ce-small);
-  }
-
-  dd {
-    margin: 0;
-  }
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  color: var(--text-2);
+  font-size: 12.5px;
 }
 
 .projects {
   margin: 0;
-  padding-left: 1.1rem;
-  color: var(--ce-ash);
-  font-size: var(--ce-small);
+  padding: 0.5rem 0.9rem 0.6rem 2rem;
+  color: var(--text-2);
+  font-size: 12.5px;
 }
 
 .proposals {
-  margin: 0.4rem 0;
+  display: block;
+  margin: 0.5rem 0.9rem 0;
 }

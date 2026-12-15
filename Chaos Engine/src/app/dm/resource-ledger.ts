@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { GameStore } from '../data/game-store';
 import { ResourceView, resourceView } from '../engine/views';
 import { MoraleMarks } from '../shared/morale-marks';
+import { Icon } from '../shared/icon';
+import { PortraitStore } from '../data/portrait-store';
+import { factionHue, monogram } from '../table/resource-card';
 
 interface Band {
   title: string;
@@ -21,7 +24,7 @@ interface Section {
 /** Every resource, as a ledger: who is home, who is in the field, who cannot be called. */
 @Component({
   selector: 'ce-resource-ledger',
-  imports: [MoraleMarks],
+  imports: [MoraleMarks, Icon],
   templateUrl: './resource-ledger.html',
   styleUrl: './resource-ledger.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,7 +36,12 @@ export class ResourceLedger {
   /** The DM wants to bring a new hero or group into the game. */
   readonly create = output<void>();
 
+  protected readonly portraits = inject(PortraitStore);
   protected readonly filter = signal('');
+  /** Groups or heroes; a search shows both. */
+  protected readonly tab = signal<Section['kind']>('groups');
+  protected readonly hue = factionHue;
+  protected readonly initials = monogram;
 
   private readonly views = computed(() => {
     const s = this.store.state()!;
@@ -74,6 +82,12 @@ export class ResourceLedger {
         withGroups: q ? 0 : this.views().filter((v) => v.kind !== 'group' && v.attachedTo).length,
       },
     ].filter((s) => s.count || s.withGroups);
+  });
+
+  /** The tab in force, or the one that still has rows. */
+  protected readonly shown = computed(() => {
+    const kinds = this.sections().map((x) => x.kind);
+    return kinds.includes(this.tab()) ? this.tab() : (kinds[0] ?? 'groups');
   });
 
   protected strength(v: ResourceView): string {

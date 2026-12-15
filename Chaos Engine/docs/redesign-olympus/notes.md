@@ -1,6 +1,6 @@
 # Chaos Engine on Olympus: design notes
 
-Mockups and a UI kit only. Nothing in `src/` has changed. `live/` holds today's screens, captured from the app with a fresh state, so the two can be compared.
+**Built into the app on 15 Dec 2026** with the Bone accent: the tokens and mixins are in `src/styles.scss` and `src/_theme.scss`, and `Chaos Engine/CLAUDE.md` carries the rules (section 7's wording, as built). The mocks stay as the reference. `live/` holds the screens from before the change, captured from the app with a fresh state.
 
 The Codex and Chaos Maps have already moved onto Olympus (`Codex/docs/redesign-olympus/`, `Chaos Maps/docs/redesign-olympus/`). This pass follows their rules wherever the Engine's needs match theirs, and says so where it departs.
 
@@ -126,7 +126,7 @@ Inter operates; Alegreya speaks for the world; JetBrains Mono rolls the dice.
 
 ## 7. CLAUDE.md changes the re-theme would need
 
-If the DM takes this direction, the **UI tokens** paragraph in `Chaos Engine/CLAUDE.md` would become:
+Done: the paragraph below is now in `Chaos Engine/CLAUDE.md`, extended with what building it settled (the DM's light theme, the night map, one filled button a screen). As first proposed:
 
 > **UI tokens** follow Olympus (`docs/redesign-olympus/kit/kit.css`): its grounds, inks, borders, radius and building blocks, plus `--border-control` for inputs. The accent is **Bone** (`#e7e1d2` dark, `#2b2620` light): the hand is ink, and it is never a domain colour. Domain colours mean one thing each: embers `--ember-1..5` for corruption (the same in both themes, never text), `--ce-dark` for Mother Dark, `--ce-win` for victory and income, `--ce-loss` for loss, `--ce-warn` the only amber (morale 1, unpaid, due now), each carried with a word or an icon. "All is well" is a neutral pill with a green dot. Faction tiles are tinted by `FACTION_HUES` with the faction's name beside them. The TV is always night (`data-theme="dark"`, true black, no accent); rime is the reveal's light alone. Type is Inter for the UI, Alegreya only for the world's voice (record names, matters, pitches, the TV's title cards), JetBrains Mono for dice and DCs. No all-caps labels.
 

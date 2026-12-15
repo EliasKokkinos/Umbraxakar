@@ -1,81 +1,93 @@
 @let s = state()!;
 <header class="bar">
-  <div class="when">
-    <h1>Turn {{ s.events.turn }}</h1>
-    <span class="day">Day {{ day() }}</span>
-  </div>
+  <span class="brand">
+    <span class="mark" aria-hidden="true"><svg ceIcon="portal"></svg></span>
+    Chaos Engine
+  </span>
 
-  <nav class="pages" aria-label="Page">
-    <button type="button" [class.on]="page() === 'council'" [attr.aria-pressed]="page() === 'council'" (click)="pageChange.emit('council')">Round table</button>
-    <button type="button" [class.on]="page() === 'field'" [attr.aria-pressed]="page() === 'field'" (click)="pageChange.emit('field')">The field</button>
-    <button type="button" [class.on]="page() === 'treasury'" [attr.aria-pressed]="page() === 'treasury'" (click)="pageChange.emit('treasury')">Treasury</button>
+  <h1 class="when">Turn {{ s.events.turn }} <span>Day {{ day() }}</span></h1>
+
+  <nav class="seg pages" aria-label="Page">
+    <button type="button" [class.on]="page() === 'council'" [attr.aria-pressed]="page() === 'council'" (click)="pageChange.emit('council')">
+      <svg ceIcon="scroll"></svg>Round table
+      @if (s.council.docket.length) {
+        <span class="n">{{ s.council.docket.length }}</span>
+      }
+    </button>
+    <button type="button" [class.on]="page() === 'field'" [attr.aria-pressed]="page() === 'field'" (click)="pageChange.emit('field')">
+      <svg ceIcon="swords"></svg>The field
+    </button>
+    <button type="button" [class.on]="page() === 'treasury'" [attr.aria-pressed]="page() === 'treasury'" (click)="pageChange.emit('treasury')">
+      <svg ceIcon="coins"></svg>Treasury
+    </button>
   </nav>
 
-  <div class="commander">
-    <span>Commander</span>
-    @if (commander(); as c) {
-      <strong>{{ c.name }}</strong>
-    } @else {
-      <strong class="missing">Not yet chosen</strong>
-    }
-  </div>
+  <span class="spacer"></span>
 
-  <dl class="tallies">
-    <div>
-      <dt>Civilians lost</dt>
-      <dd class="num deaths">{{ fmt(s.events.civilianDeaths) }}</dd>
-    </div>
-    <div>
-      <dt>Open portals</dt>
-      <dd class="num">{{ openPortals() }}</dd>
-    </div>
-    <div>
-      <dt>Treasury</dt>
-      <dd class="num gold">{{ fmt(s.castle.treasury) }} gp</dd>
-    </div>
-  </dl>
-
-  <div class="history">
-    <button type="button" [disabled]="!store.canUndo()" (click)="store.undo()" [title]="'Ctrl+Z'">
-      Undo{{ store.undoLabel() ? ': ' + store.undoLabel() : '' }}
-    </button>
-    <button type="button" [disabled]="!store.canRedo()" (click)="store.redo()" [title]="'Ctrl+Y'">Redo</button>
-  </div>
-
-  <div class="portals">
-    <button type="button" [class.primary]="placing()" (click)="placePortal.emit(!placing())">
-      {{ placing() ? 'Cancel placing' : 'Place a portal' }}
-    </button>
-    <input type="number" min="1" max="20" aria-label="Portals to seed" [value]="seedCount()" (input)="seedCount.set(+$any($event.target).value)" />
-    <button type="button" (click)="seedPortals()">Seed at random</button>
-  </div>
-
-  <div class="table-link">
-    <button type="button" (click)="table.openTableWindow()">Open the table screen</button>
-    <span class="link-state" [class.on]="table.connected()">{{ table.connected() ? 'Table connected' : 'No table yet' }}</span>
-  </div>
+  @if (table.connected()) {
+    <span class="pill ok">Table connected</span>
+  } @else {
+    <button type="button" class="sm" (click)="table.openTableWindow()"><svg ceIcon="tv"></svg>Open the table screen</button>
+  }
 
   <span class="saved-in" [class.fault]="!!saveError()" [title]="saveError() ?? ''">
     {{ saveError() ? 'Not saved: the Umbrel is unreachable' : storage.kind === 'server' ? 'Saved on the Umbrel' : 'Saved in this browser' }}
   </span>
 
-  <div class="files">
-    <ce-turn-history />
-    <button type="button" (click)="save()">Save</button>
-    <label class="load">
-      <span>Load</span>
-      <input type="file" accept=".json,application/json" (change)="load($event)" />
-    </label>
-    @if (confirmingNew()) {
-      <span class="confirm">
-        Start over? The current session is replaced.
-        <button type="button" class="danger" (click)="newSession()">Start a new session</button>
-        <button type="button" (click)="confirmingNew.set(false)">Keep playing</button>
-      </span>
-    } @else {
-      <button type="button" (click)="confirmingNew.set(true)">New session</button>
+  <span class="vr"></span>
+
+  <button
+    type="button"
+    class="icon-btn"
+    [disabled]="!store.canUndo()"
+    (click)="store.undo()"
+    [attr.aria-label]="'Undo' + (store.undoLabel() ? ': ' + store.undoLabel() : '')"
+    [title]="'Undo' + (store.undoLabel() ? ': ' + store.undoLabel() : '') + ' (Ctrl+Z)'"
+  >
+    <svg ceIcon="undo"></svg>
+  </button>
+  <button type="button" class="icon-btn" [disabled]="!store.canRedo()" (click)="store.redo()" aria-label="Redo" title="Redo (Ctrl+Y)">
+    <svg ceIcon="redo"></svg>
+  </button>
+
+  <ce-turn-history />
+
+  <div class="more">
+    <button type="button" class="icon-btn" aria-label="Session" title="Session" [attr.aria-expanded]="menu()" (click)="menu.set(!menu())">
+      <svg ceIcon="more"></svg>
+    </button>
+    @if (menu()) {
+      <div class="pop" role="menu" aria-label="Session">
+        @if (table.connected()) {
+          <button type="button" role="menuitem" (click)="table.openTableWindow(); menu.set(false)"><svg ceIcon="tv"></svg>Open the table screen</button>
+          <hr />
+        }
+        <button type="button" role="menuitem" (click)="save(); menu.set(false)"><svg ceIcon="save"></svg>Save to a file</button>
+        <label role="menuitem">
+          <svg ceIcon="load"></svg>Load a file
+          <input class="sr-only" type="file" accept=".json,application/json" (change)="load($event); menu.set(false)" />
+        </label>
+        <hr />
+        @if (confirmingNew()) {
+          <p class="confirm">Start over? The current session is replaced.</p>
+          <button type="button" class="danger" (click)="newSession(); menu.set(false)"><svg ceIcon="restart"></svg>Start a new session</button>
+          <button type="button" (click)="confirmingNew.set(false)">Keep playing</button>
+        } @else {
+          <button type="button" role="menuitem" (click)="confirmingNew.set(true)"><svg ceIcon="restart"></svg>New session</button>
+        }
+      </div>
     }
   </div>
+
+  <button
+    type="button"
+    class="icon-btn"
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.theme() === 'dark' ? 'Use the light theme' : 'Use the dark theme'"
+    [title]="theme.theme() === 'dark' ? 'Light theme' : 'Dark theme'"
+  >
+    <svg [ceIcon]="theme.theme() === 'dark' ? 'sun' : 'moon'"></svg>
+  </button>
 
   <button
     type="button"

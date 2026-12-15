@@ -25,8 +25,8 @@ export function turnedChip(name: string, detail: string, turn: Turn): HTMLCanvas
   const scale = window.devicePixelRatio || 1;
   const css = getComputedStyle(document.documentElement);
   const color = (token: string, fallback: string) => css.getPropertyValue(token).trim() || fallback;
-  const titleFont = `700 26px ${color('--ce-serif', 'Georgia, serif')}`;
-  const detailFont = `20px ${color('--ce-sans', 'sans-serif')}`;
+  const titleFont = `600 26px ${color('--font', 'sans-serif')}`;
+  const detailFont = `20px ${color('--font', 'sans-serif')}`;
 
   ctx.font = titleFont;
   const titleW = ctx.measureText(name).width;
@@ -45,20 +45,20 @@ export function turnedChip(name: string, detail: string, turn: Turn): HTMLCanvas
   ctx.rotate((turn * Math.PI) / 180);
   ctx.translate(-w / 2, -h / 2);
 
-  ctx.fillStyle = color('--ce-iron', '#252b3c');
-  ctx.strokeStyle = color('--ce-brass', '#c9a55a');
+  ctx.fillStyle = color('--night-card', '#111114');
+  ctx.strokeStyle = color('--night-text', '#ececef');
   ctx.lineWidth = 2;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(1, 1, w - 2, h - 2, 6);
+  if (ctx.roundRect) ctx.roundRect(1, 1, w - 2, h - 2, 12);
   else ctx.rect(1, 1, w - 2, h - 2);
   ctx.fill();
   ctx.stroke();
 
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = color('--ce-bone', '#e7e1d2');
+  ctx.fillStyle = color('--night-text', '#ececef');
   ctx.font = titleFont;
   ctx.fillText(name, 20, 36);
-  ctx.fillStyle = color('--ce-ash', '#a39e92');
+  ctx.fillStyle = color('--night-text-2', '#a1a1aa');
   ctx.font = detailFont;
   ctx.fillText(detail, 20, 66);
   return canvas;

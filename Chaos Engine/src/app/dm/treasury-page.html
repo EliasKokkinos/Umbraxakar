@@ -107,6 +107,7 @@
     <dt class="strong">In the coffers now</dt><dd class="strong">{{ fmt(c.treasury) }}</dd>
     @for (s of nextTurn().settled; track s.lineId) {
       <dt>{{ s.name }}</dt>
+      <dd class="bar" aria-hidden="true"><i [class.in]="s.delta > 0" [style.width.%]="(s.delta < 0 ? -s.delta : s.delta) / largest() * 100"></i></dd>
       @if (s.paid) {
         <dd [class.up]="s.delta > 0">{{ delta(s.delta) }}</dd>
       } @else {

@@ -5,6 +5,7 @@ import { facilityLevel, facilityValue, healSlots, upgradeFacility } from '../eng
 import { ledgerTotals } from '../engine/ledger';
 import { castleWork } from '../engine/views';
 import { delta, fmt } from '../shared/format';
+import { Icon } from '../shared/icon';
 
 /** The castle strip: facilities, slots and work in progress. Gold, wages and hires are on the Treasury page. */
 @Component({
@@ -12,7 +13,7 @@ import { delta, fmt } from '../shared/format';
   templateUrl: './castle-panel.html',
   styleUrl: './castle-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TableProposals],
+  imports: [TableProposals, Icon],
 })
 export class CastlePanel {
   protected readonly store = inject(GameStore);

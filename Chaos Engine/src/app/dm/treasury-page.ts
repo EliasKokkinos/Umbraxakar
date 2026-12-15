@@ -76,6 +76,8 @@ export class TreasuryPage {
 
   /** The next castle phase as it stands: each line settled against the coffers. */
   protected readonly nextTurn = computed(() => settleLines(this.castle().treasury, this.castle().ledger));
+  /** The largest line next turn: the bars' full width. */
+  protected readonly largest = computed(() => Math.max(1, ...this.nextTurn().settled.map((s) => Math.abs(s.delta))));
   /** Gold spent or gained since this turn began: orders, upgrades, the DM's corrections. */
   protected readonly sinceTurnBegan = computed(() => this.castle().treasury - this.castle().turnStartTreasury);
 

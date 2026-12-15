@@ -6,50 +6,49 @@ import { PERSISTENCE, serverWriteError } from '../data/persistence';
 import { PortraitStore } from '../data/portrait-store';
 import { TableHost } from '../data/table-sync';
 import { hasCommanderThisTurn } from '../engine/commanders';
-import { seedMorePortals } from '../engine/dm-edits';
 import { dayOfTurn } from '../engine/views';
-import { fmt } from '../shared/format';
 import { TurnHistory } from './turn-history';
+import { ThemeService } from '../data/theme.service';
+import { Icon } from '../shared/icon';
 
 export type DmPage = 'council' | 'field' | 'treasury';
 
 @Component({
   selector: 'ce-top-bar',
-  imports: [TurnHistory],
+  imports: [TurnHistory, Icon],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:click)': 'outside($event)', '(document:keydown.escape)': 'menu.set(false)' },
 })
 export class TopBar {
   protected readonly store = inject(GameStore);
   private readonly session = inject(SessionService);
+  protected readonly theme = inject(ThemeService);
   private readonly seeds = inject(SeedService);
   protected readonly table = inject(TableHost);
   private readonly portraits = inject(PortraitStore);
   protected readonly storage = inject(PERSISTENCE);
   protected readonly saveError = serverWriteError;
 
-  readonly placing = input(false);
-  readonly placePortal = output<boolean>();
   readonly resolve = output<void>();
   /** Which page fills the DM screen. */
   readonly page = input<DmPage>('field');
   readonly pageChange = output<DmPage>();
 
-  protected readonly fmt = fmt;
   protected readonly state = this.store.state;
+  protected readonly menu = signal(false);
   protected readonly commander = computed(() => {
     const s = this.state()!;
     return hasCommanderThisTurn(s) ? (this.seeds.seed()?.commanders.find((c) => c.id === s.commanderId) ?? null) : null;
   });
   protected readonly day = computed(() => dayOfTurn(this.state()!.events.turn, this.store.rules.events.turn.daysPerTurn));
-  protected readonly openPortals = computed(() => this.state()!.events.portals.filter((p) => p.status === 'open').length);
   protected readonly confirmingNew = signal(false);
-  protected readonly seedCount = signal(3);
-
-  protected seedPortals(): void {
-    const n = Math.max(1, Math.min(20, this.seedCount()));
-    this.store.act(`Seed ${n} more portal${n === 1 ? '' : 's'}`, (s, r) => seedMorePortals(s, n, r));
+  protected outside(ev: MouseEvent): void {
+    if (this.menu() && !(ev.target as Element).closest?.('.more')) {
+      this.menu.set(false);
+      this.confirmingNew.set(false);
+    }
   }
 
   protected newSession(): void {
