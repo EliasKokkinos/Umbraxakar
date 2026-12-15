@@ -221,8 +221,8 @@ export function recallCourse(state: GameState, matterId: string): Result {
 
 // ---------------------------------------------------------------- the reckoning
 
-function land(state: GameState, outcome: OutcomeSeed, rules: Rules, source: string, turn: number): { state: GameState; applied: string[] } {
-  const r = applyEffects(state, outcome.effects, rules, { source, turn });
+function land(state: GameState, outcome: OutcomeSeed, rules: Rules, source: string, turn: number, rng: Rng): { state: GameState; applied: string[] } {
+  const r = applyEffects(state, outcome.effects, rules, { source, turn, rng });
   // An outcome that cannot be applied must never stop the turn: the DM sees why and edits by hand.
   return r.ok ? { state: r.state.state, applied: r.state.notes } : { state, applied: [`Not applied: ${r.error}`] };
 }
@@ -246,7 +246,7 @@ export function runCouncilPhase(state: GameState, rules: Rules, rng: Rng, turn: 
     }
     const o = course.outcome;
     if (o.kind === 'certain') {
-      const landed = land(s, o, rules, `${m!.title}: ${u.title}`, turn);
+      const landed = land(s, o, rules, `${m!.title}: ${u.title}`, turn, rng);
       s = landed.state;
       results.push({ ...base, how: 'certain', text: o.text, applied: landed.applied });
       continue;
@@ -254,7 +254,7 @@ export function runCouncilPhase(state: GameState, rules: Rules, rng: Rng, turn: 
     const d20 = rng.d(20);
     const total = d20 + u.bonus;
     const success = d20 === 20 || (d20 !== 1 && total >= o.dc);
-    const landed = land(s, success ? o.success : o.failure, rules, `${m!.title}: ${u.title}`, turn);
+    const landed = land(s, success ? o.success : o.failure, rules, `${m!.title}: ${u.title}`, turn, rng);
     s = landed.state;
     results.push({
       ...base,
@@ -269,7 +269,7 @@ export function runCouncilPhase(state: GameState, rules: Rules, rng: Rng, turn: 
   for (const d of lapsing) {
     const m = matterById(rules, d.matterId);
     if (!m) continue;
-    const landed = land(s, m.lapse, rules, `${m.title}: lapsed`, turn);
+    const landed = land(s, m.lapse, rules, `${m.title}: lapsed`, turn, rng);
     s = landed.state;
     results.push({ matterId: m.id, courseId: null, title: m.title, turn, how: 'lapsed', text: m.lapse.text, applied: landed.applied });
   }

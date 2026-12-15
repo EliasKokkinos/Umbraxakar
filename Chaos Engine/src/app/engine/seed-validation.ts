@@ -1,4 +1,4 @@
-import { CastleSeed, Effect, GroupSeed, HeroSeed, LEDGER_KINDS, MattersSeed, OutcomeSeed, Point, Seed } from './seed-types';
+import { CastleSeed, Effect, FacilitySeed, GroupSeed, HeroSeed, LEDGER_KINDS, LineBoost, MattersSeed, OutcomeSeed, Point, Seed } from './seed-types';
 
 /** Returns human-readable problems with the seed data; empty when valid. */
 export function validateSeed(seed: Seed): string[] {
@@ -95,6 +95,7 @@ export function validateSeed(seed: Seed): string[] {
     check(l.low === undefined || (l.low >= 0 && l.low <= l.amount), `Ledger line ${l.id}: low outside 0..amount`);
     check(l.high === undefined || l.high >= l.amount, `Ledger line ${l.id}: high below amount`);
     check(l.turnsLeft === null || l.turnsLeft >= 1, `Ledger line ${l.id}: turnsLeft below 1`);
+    if (l.boost) for (const p of boostProblems(l.boost, seed.castle.facilities)) check(false, `Ledger line ${l.id}: ${p}`);
   }
   for (const f of seed.castle.facilities) {
     check(inRange(f.level, 1, 3), `Facility ${f.id}: level out of 1-3`);
@@ -155,6 +156,11 @@ export function validateMatters(m: MattersSeed, ctx: MatterContext): string[] {
         case 'ledgerLine':
           check(LEDGER_KINDS.includes(e.line.kind) && !!e.line.name?.trim() && e.line.amount >= 0, `${at} needs a kind, a name and an amount`);
           check(e.line.turnsLeft === null || whole(e.line.turnsLeft, 1), `${at} runs at least one turn, or for good`);
+          if (e.line.boost) for (const p of boostProblems(e.line.boost, ctx.castle.facilities)) check(false, `${at}: ${p}`);
+          break;
+        case 'openPortals':
+          check(whole(e.count, 1) && e.count <= 10, `${at} opens 1 to 10 portals`);
+          check(!e.regionId || ctx.regionIds.has(e.regionId), `${at} names unknown region ${e.regionId}`);
           break;
         case 'morale': {
           const t = e.target;
@@ -230,4 +236,14 @@ export function validateMatters(m: MattersSeed, ctx: MatterContext): string[] {
     }
   }
   return errors;
+}
+
+/** What is wrong with a ledger line's boost, if anything: a known facility, one of its numbers, a real change. */
+export function boostProblems(b: LineBoost, facilities: FacilitySeed[]): string[] {
+  const f = facilities.find((x) => x.id === b.facilityId);
+  const problems: string[] = [];
+  if (!f) problems.push(`boost names unknown facility ${b.facilityId}`);
+  else if (!Object.values(f.levels).some((l) => typeof l[b.key] === 'number')) problems.push(`boost: ${b.facilityId} has no number ${b.key}`);
+  if (!Number.isInteger(b.delta) || b.delta === 0 || Math.abs(b.delta) > 5) problems.push('boost changes a number by −5..5, not 0');
+  return problems;
 }

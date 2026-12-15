@@ -245,9 +245,20 @@
   }
 
   .name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: grid;
+    min-width: 0;
+
+    .label,
+    .boost {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .boost {
+      color: var(--ce-rime);
+      font-size: 0.85em;
+    }
   }
 
   .track {

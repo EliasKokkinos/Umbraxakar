@@ -1,5 +1,5 @@
 import { CastleState, GameState, Result, Rules, fail, isAtCastle, isOccupied, ok, resourceById } from './game-state';
-import { ENTERTAINERS_ID, LedgerSettlement, settleLedger } from './ledger';
+import { ENTERTAINERS_ID, LedgerSettlement, lineBoostTo, settleLedger } from './ledger';
 import { clampMorale } from './morale';
 import { GroupState, HeroState, Injury, ResourceState } from './resource-state';
 
@@ -14,7 +14,24 @@ export function facilityValue(state: GameState, rules: Rules, id: string, key: s
   const f = rules.castle.facilities.find((x) => x.id === id);
   const v = f?.levels[String(facilityLevel(state, id))]?.[key];
   const boost = state.castle.boosts.filter((b) => b.facilityId === id && b.key === key).reduce((sum, b) => sum + b.delta, 0);
-  return (typeof v === 'number' ? v : 0) + boost;
+  return (typeof v === 'number' ? v : 0) + boost + lineBoostTo(state, id, key);
+}
+
+/** A castle number in words the table reads: "healing slots", not healSlots. */
+export const FACILITY_KEY_NAMES: Record<string, string> = {
+  moraleRecovery: 'morale recovered a turn',
+  healSlots: 'healing slots',
+  injuredRecovery: 'injured recovered a turn',
+  trainSlots: 'training slots',
+  powerBonus: 'Power from training',
+  recruitMultiplier: 'recruits mustered',
+  forgeSlots: 'forge slots',
+  forgeTurns: 'turns to forge',
+  casksPerTurn: 'casks a turn',
+};
+
+export function facilityKeyName(key: string): string {
+  return FACILITY_KEY_NAMES[key] ?? key;
 }
 
 export function facilityFlag(state: GameState, rules: Rules, id: string, key: string): boolean {

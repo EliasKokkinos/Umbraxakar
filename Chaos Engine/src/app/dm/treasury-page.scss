@@ -381,6 +381,14 @@ h3 {
   grid-area: proposals;
 }
 
+.boost {
+  color: var(--ce-rime);
+
+  &.stopped {
+    color: var(--ce-oxblood);
+  }
+}
+
 .kept {
   color: var(--ce-galain);
 }

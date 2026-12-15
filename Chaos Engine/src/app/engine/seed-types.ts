@@ -259,6 +259,14 @@ export interface LedgerLine {
   note?: string;
   /** Kept from the table: the TV folds it into "Other income" or "Other costs", so the totals still hold. */
   private?: boolean;
+  /** What a retainer or a work does while its line is paid: a castle number raised (or lowered). Stops in a turn it goes unpaid. */
+  boost?: LineBoost;
+}
+
+export interface LineBoost {
+  facilityId: string;
+  key: string;
+  delta: number;
 }
 
 export interface CastleSeed {
@@ -312,13 +320,15 @@ export type Effect =
   /** Gold in (+) or out (−). The coffers never go below 0. */
   | { kind: 'gold'; amount: number }
   /** A standing line on the books, for some turns or for good (turnsLeft null). */
-  | { kind: 'ledgerLine'; line: { kind: LedgerKind; name: string; amount: number; turnsLeft: number | null; low?: number; high?: number; note?: string; private?: boolean } }
+  | { kind: 'ledgerLine'; line: { kind: LedgerKind; name: string; amount: number; turnsLeft: number | null; low?: number; high?: number; note?: string; private?: boolean; boost?: LineBoost } }
   | { kind: 'morale'; target: EffectTarget; delta: number }
   /** A resource joins the Company, or leaves play (with the reason the DM screen gives). */
   | { kind: 'unlock'; resourceId: string }
   | { kind: 'lock'; resourceId: string; reason: string }
   /** Every open portal in a region (or anywhere, with no region): Impact, Difficulty, or closed. */
   | { kind: 'portals'; regionId?: string; impact?: number; difficulty?: number; close?: boolean }
+  /** New portals torn open at random, in a region or anywhere on land. */
+  | { kind: 'openPortals'; count: number; regionId?: string }
   /** A temple: found (shown on the table), and its activation made easier or harder. */
   | { kind: 'temple'; templeId: string; discover?: boolean; difficulty?: number }
   /** Civilians lost (+), added to the count. */

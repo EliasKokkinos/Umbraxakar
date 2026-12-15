@@ -1,6 +1,7 @@
 // What the table (the TV) may know. This is the only data that ever leaves the DM window,
 // so DM-only information cannot leak by construction: it is simply never put in.
 import { BattleResult } from './battle';
+import { boostText } from './effects';
 import { appliedSway, hasCommanderThisTurn } from './commanders';
 import { auraRadiusOf } from './events';
 import { bondsOf } from './bonds';
@@ -14,7 +15,7 @@ import { TableCouncil, tableCouncil } from './table-council';
 import { PendingResolution } from './turn';
 import { ResourceView, TurnReport, castleWork, dayOfTurn, lastTurnReport, resourceView } from './views';
 
-export const TABLE_VIEW_VERSION = 4;
+export const TABLE_VIEW_VERSION = 5;
 
 export type TableMap = Omit<MapDef, 'source'>;
 
@@ -83,6 +84,8 @@ export interface TableLedgerLine {
   /** + coming in, − paid out, 0 for a cost the coffers cannot cover. */
   delta: number;
   paid: boolean;
+  /** What it does while paid, in words ("Healers' Hall: healing slots +1"); never for a line kept from the table. */
+  boost?: string;
 }
 
 export interface TableTreasury {
@@ -238,7 +241,8 @@ export function tableTreasury(state: GameState, rules: Rules, proposed: Proposal
   const other = { income: { delta: 0, paid: true, any: false }, cost: { delta: 0, paid: true, any: false } };
   for (const s of next.settled) {
     if (!privateIds.has(s.lineId)) {
-      lines.push({ name: s.name, kind: s.kind, delta: s.delta, paid: s.paid });
+      const boost = ledger.find((l) => l.id === s.lineId)?.boost;
+      lines.push({ name: s.name, kind: s.kind, delta: s.delta, paid: s.paid, ...(boost ? { boost: boostText(boost, rules) } : {}) });
       continue;
     }
     const o = isIncome(s) ? other.income : other.cost;

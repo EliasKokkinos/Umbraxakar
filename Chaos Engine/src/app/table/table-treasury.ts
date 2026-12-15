@@ -11,6 +11,8 @@ interface Bar {
   width: number;
   income: boolean;
   paid: boolean;
+  /** What the line does while paid, if anything. */
+  boost?: string;
 }
 
 /** The plain reckoning under the bars: one sentence the whole table can read. */
@@ -29,6 +31,7 @@ export function bars(lines: TableLedgerLine[]): Bar[] {
   const widest = Math.max(1, ...lines.map((l) => Math.abs(l.delta)));
   return lines.map((l) => ({
     name: l.name,
+    ...(l.boost ? { boost: l.boost } : {}),
     amount: l.paid ? delta(l.delta) : 'Unpaid',
     width: l.paid ? Math.max(1, (Math.abs(l.delta) / widest) * 100) : 0,
     income: l.kind === 'income',

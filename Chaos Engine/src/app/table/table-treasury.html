@@ -82,7 +82,12 @@
     <ul>
       @for (b of bars(); track $index) {
         <li [class.income]="b.income" [class.unpaid]="!b.paid">
-          <span class="name">{{ b.name }}</span>
+          <span class="name">
+            <span class="label">{{ b.name }}</span>
+            @if (b.boost) {
+              <small class="boost">{{ b.paid ? b.boost : b.boost + ', stopped while unpaid' }}</small>
+            }
+          </span>
           <span class="track"><i [style.width.%]="b.width"></i></span>
           <span class="num amount">{{ b.amount }}</span>
         </li>

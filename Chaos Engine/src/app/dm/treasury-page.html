@@ -147,6 +147,9 @@
               @if (rangeText(l); as r) {
                 · {{ r }}
               }
+              @if (boostLine(l); as b) {
+                · <span class="boost" [class.stopped]="b.stopped">while paid, {{ b.text }}{{ b.stopped ? ' (stopped: unpaid last turn)' : '' }}</span>
+              }
               @if (l.note) {
                 · {{ l.note }}
               }
@@ -216,6 +219,16 @@
     <label>Turns <input class="num" name="turns" type="number" min="1" step="1" placeholder="until removed" [value]="line?.turnsLeft ?? ''" /></label>
     <label>Least <input class="num" name="low" type="number" min="0" step="50" placeholder="optional" [value]="line?.low ?? ''" /></label>
     <label>Most <input class="num" name="high" type="number" min="0" step="50" placeholder="optional" [value]="line?.high ?? ''" /></label>
+    <label class="wide">
+      While paid
+      <select name="boostOn" aria-label="What the line does while paid">
+        <option value="" [selected]="!line?.boost">Nothing</option>
+        @for (o of boostOptions; track o.value) {
+          <option [value]="o.value" [selected]="line?.boost && o.value === line.boost.facilityId + ':' + line.boost.key">{{ o.label }}</option>
+        }
+      </select>
+    </label>
+    <label>By <input class="num" name="boostBy" type="number" min="-5" max="5" step="1" [value]="line?.boost?.delta ?? 1" aria-label="By how much" /></label>
     <label class="wide">Note <input name="note" type="text" [value]="line?.note ?? ''" placeholder="What it does, who keeps it" /></label>
     <label class="check wide" title="The TV counts it in Other income or Other costs, without its name">
       <input name="private" type="checkbox" [checked]="line?.private ?? false" /> Keep from the table

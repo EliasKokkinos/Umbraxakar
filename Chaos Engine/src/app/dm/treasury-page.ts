@@ -2,13 +2,15 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TableProposals } from './table-proposals';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { GameStore } from '../data/game-store';
-import { adjustTreasury, entertainerCost, facilityFlag, hireEntertainers, musterMilitia } from '../engine/castle';
+import { adjustTreasury, entertainerCost, facilityFlag, facilityKeyName, hireEntertainers, musterMilitia } from '../engine/castle';
+import { boostText } from '../engine/effects';
 import { setTreasury, setTreasuryVisibility } from '../engine/dm-edits';
 import {
   ENTERTAINERS_ID,
   LedgerLineInput,
   addLedgerLine,
   ledgerTotals,
+  lineInForce,
   projectTreasury,
   removeLedgerLine,
   runway,
@@ -148,12 +150,25 @@ export class TreasuryPage {
       note: String(data.get('note') ?? ''),
       private: data.get('private') === 'on',
     };
+    const [facilityId, key] = String(data.get('boostOn') ?? '').split(':');
+    const by = num('boostBy');
+    input.boost = facilityId && key && by ? { facilityId, key, delta: by } : undefined;
     const e = this.editing();
     const done =
       e?.mode === 'edit'
         ? this.store.act(`Change ${input.name.trim() || 'a ledger line'}`, (s) => updateLedgerLine(s, e.id, input))
         : this.store.act(`Add ${input.name.trim() || 'a ledger line'} to the books`, (s) => addLedgerLine(s, input));
     if (done) this.editing.set(null);
+  }
+
+  /** Every castle number a retainer's or a work's line may raise while paid. */
+  protected readonly boostOptions = this.store.rules.castle.facilities.flatMap((f) => {
+    const keys = [...new Set(Object.values(f.levels).flatMap((l) => Object.keys(l).filter((k) => typeof l[k] === 'number')))];
+    return keys.map((k) => ({ value: `${f.id}:${k}`, label: `${f.name}: ${facilityKeyName(k)}` }));
+  });
+
+  protected boostLine(l: LedgerLine): { text: string; stopped: boolean } | null {
+    return l.boost ? { text: boostText(l.boost, this.store.rules), stopped: !lineInForce(this.state(), l) } : null;
   }
 
   protected removeLine(l: LedgerLine): void {

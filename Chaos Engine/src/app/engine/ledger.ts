@@ -77,6 +77,21 @@ export function settleLines(
 }
 
 /** Step 1 of the castle phase: the books are settled against the treasury. */
+/**
+ * A line's boost holds unless the line went unpaid at the last castle phase: wages unpaid, the
+ * retainer's work stops that turn. A line not yet settled (hired this turn) is in force.
+ */
+export function lineInForce(state: GameState, line: LedgerLine): boolean {
+  return state.log.at(-1)?.ledger?.find((s) => s.lineId === line.id)?.paid !== false;
+}
+
+/** What the books add to a castle number now: every boost of a line in force. */
+export function lineBoostTo(state: GameState, facilityId: string, key: string): number {
+  return state.castle.ledger
+    .filter((l) => l.boost?.facilityId === facilityId && l.boost.key === key && lineInForce(state, l))
+    .reduce((sum, l) => sum + l.boost!.delta, 0);
+}
+
 export function settleLedger(state: GameState): { state: GameState; settled: LedgerSettlement[] } {
   const r = settleLines(state.castle.treasury, state.castle.ledger);
   return { state: { ...state, castle: { ...state.castle, treasury: r.treasury, ledger: r.lines } }, settled: r.settled };
@@ -159,6 +174,11 @@ function cleanLine(input: LedgerLineInput): Result<LedgerLineInput> {
   if (high !== undefined) line.high = high;
   if (input.note?.trim()) line.note = input.note.trim();
   if (input.private) line.private = true;
+  if (input.boost) {
+    const b = input.boost;
+    if (!b.facilityId || !b.key || !Number.isInteger(b.delta) || b.delta === 0 || Math.abs(b.delta) > 5) return fail('A line’s boost changes a castle number by −5..5, not 0');
+    line.boost = { facilityId: b.facilityId, key: b.key, delta: b.delta };
+  }
   return ok(line);
 }
 

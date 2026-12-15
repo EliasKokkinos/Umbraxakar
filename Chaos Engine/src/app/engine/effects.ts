@@ -1,15 +1,21 @@
 // The shared vocabulary of outcomes: what a matter's course (and later a retainer or a work) can
 // do to the game. Pure; every effect is applied the same way wherever it comes from.
+import { facilityKeyName } from './castle';
 import { updatePortal, updateResource, updateTemple } from './dm-edits';
+import { seedPortals } from './events';
 import { GameState, Result, Rules, fail, ok, resourceById } from './game-state';
+import { regionAt } from './geometry';
 import { addLedgerLine } from './ledger';
 import { clampMorale } from './morale';
-import { Effect, EffectTarget } from './seed-types';
+import { Rng } from './rng';
+import { Effect, EffectTarget, LineBoost } from './seed-types';
 
 /** Where an effect comes from, and the turn being reckoned when it lands. */
 export interface EffectContext {
   source: string;
   turn: number;
+  /** The reckoning's dice, for effects that roll (new portals); without it they roll from the state's own. */
+  rng?: Rng;
 }
 
 export interface Applied {
@@ -76,6 +82,19 @@ export function applyEffect(state: GameState, effect: Effect, rules: Rules, ctx:
         .join(', ');
       return done(s, `${hit.length} portal${hit.length === 1 ? '' : 's'}${effect.regionId ? ` in ${effect.regionId}` : ''}: ${what || 'unchanged'}`);
     }
+    case 'openPortals': {
+      const own = ctx.rng ? null : new Rng(state.rngState);
+      const rng = ctx.rng ?? own!;
+      const regions = rules.map.map.regions;
+      const where = effect.regionId
+        ? { ...rules.map, isLand: (p: { x: number; y: number }) => rules.map.isLand(p) && regionAt(p, regions)?.id === effect.regionId }
+        : rules.map;
+      const seeded = seedPortals(state.events, effect.count, where, rng, rules.events);
+      const next = { ...state, events: seeded.state, ...(own ? { rngState: own.state } : {}) };
+      const n = seeded.created.length;
+      const region = effect.regionId ? ` in ${regions.find((r) => r.id === effect.regionId)?.name ?? effect.regionId}` : '';
+      return done(next, `${n} new portal${n === 1 ? '' : 's'}${region}${seeded.unplaced ? `, ${seeded.unplaced} found no room` : ''}`);
+    }
     case 'temple': {
       const t = state.events.temples.find((x) => x.id === effect.templeId);
       if (!t) return done(state, `Temple: no temple ${effect.templeId}`);
@@ -138,7 +157,8 @@ export function describeEffect(effect: Effect, state: GameState, rules: Rules): 
       const l = effect.line;
       const range = l.low !== undefined || l.high !== undefined ? ` (${(l.low ?? l.amount).toLocaleString('en-GB')} to ${(l.high ?? l.amount).toLocaleString('en-GB')})` : '';
       const span = l.turnsLeft === null ? 'for good' : `for ${turnsWord(l.turnsLeft)}`;
-      return `On the books: ${l.name}, ${l.kind === 'income' ? '+' : '−'}${l.amount.toLocaleString('en-GB')} a turn${range}, ${span}${l.private ? ', kept from the table' : ''}`;
+      const boost = l.boost ? `; while paid, ${boostText(l.boost, rules)}` : '';
+      return `On the books: ${l.name}, ${l.kind === 'income' ? '+' : '−'}${l.amount.toLocaleString('en-GB')} a turn${range}, ${span}${l.private ? ', kept from the table' : ''}${boost}`;
     }
     case 'morale': {
       const t = effect.target;
@@ -158,6 +178,10 @@ export function describeEffect(effect: Effect, state: GameState, rules: Rules): 
       ].filter(Boolean);
       return `Every open portal${region ? ` in ${region}` : ''}: ${changes.join(', ')}`;
     }
+    case 'openPortals': {
+      const region = effect.regionId ? (rules.map.map.regions.find((r) => r.id === effect.regionId)?.name ?? effect.regionId) : null;
+      return `${effect.count} new portal${effect.count === 1 ? '' : 's'} torn open${region ? ` in ${region}` : ''}`;
+    }
     case 'temple': {
       const t = state.events.temples.find((x) => x.id === effect.templeId);
       const parts = [effect.discover && 'found', effect.difficulty && `activation ${minus(effect.difficulty)}`].filter(Boolean);
@@ -175,4 +199,10 @@ export function describeEffect(effect: Effect, state: GameState, rules: Rules): 
       return `${f?.name ?? effect.facilityId}: ${effect.key} ${minus(effect.delta)} for ${turnsWord(effect.turns)}`;
     }
   }
+}
+
+/** A line's boost in words: "Healers' Hall: healing slots +1". */
+export function boostText(b: LineBoost, rules: Rules): string {
+  const f = rules.castle.facilities.find((x) => x.id === b.facilityId);
+  return `${f?.name ?? b.facilityId}: ${facilityKeyName(b.key)} ${minus(b.delta)}`;
 }
