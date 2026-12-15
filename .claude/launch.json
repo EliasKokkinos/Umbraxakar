@@ -31,6 +31,18 @@
       ],
       "cwd": "Portal",
       "port": 7404
+    },
+    {
+      "name": "chaos-engine",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start",
+        "--",
+        "--port",
+        "4200"
+      ],
+      "cwd": "Chaos Engine",
+      "port": 4200
     }
   ]
 }
