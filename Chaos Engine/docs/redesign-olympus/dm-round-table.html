@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chaos Engine on Olympus: the Round table</title>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/mock.css">
+<script src="kit/mock.js"></script>
+<style>
+  body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: var(--topbar) 1fr; }
+  .work { display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+  aside.docket { background: var(--bg); border-right: 1px solid var(--border); padding: 6px 6px 16px; overflow: hidden; }
+  .m-item { display: grid; gap: 1px; }
+  .m-item .t { font-size: 13.5px; font-weight: 500; }
+  .m-item .s { font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+  .docket .nav-item.on { box-shadow: inset 0 0 0 1px var(--accent); }
+  main { overflow: hidden; padding: 22px 28px 28px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; }
+  .page-head { display: flex; align-items: flex-end; gap: 16px; }
+  .page-head h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .page-head p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .page-head .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .timer { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; height: 32px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); }
+  .timer b { font-family: var(--mono); font-size: 13.5px; font-weight: 500; min-width: 44px; }
+  .matter { display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .matter h2 { font-family: var(--serif); font-weight: 700; font-size: 30px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+  .matter .from { font-size: 13px; color: var(--text-2); margin: 6px 0 12px; display: flex; gap: 10px; align-items: center; }
+  .matter .text { font-family: var(--serif); font-size: 18px; line-height: 1.5; margin: 0; }
+  .side { display: grid; gap: 10px; }
+  .side .card { padding: 12px 14px; font-size: 13px; }
+  .side .card h4 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+  .side .lapse { border-style: dashed; border-color: var(--border-strong); }
+  .courses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .course dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+  .course dt { color: var(--text-2); } .course dd { margin: 0; }
+  .course .foot { margin-top: auto; display: flex; gap: 8px; }
+  .course .foot .btn { flex: 1; justify-content: center; }
+  .truth .label { margin: 0; font-size: 12px; font-weight: 600; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+  .effect { color: var(--text-2); font-size: 12.5px; }
+  .chance { display: flex; align-items: center; gap: 10px; }
+  .chance .bar { flex: 1; height: 5px; border-radius: 99px; background: var(--bg-active); overflow: hidden; }
+  .chance .bar i { display: block; height: 100%; background: var(--text); }
+</style>
+</head>
+<body data-default="hand">
+<header class="topbar">
+  <span class="brand"><span class="brand-mark" data-icon="portal"></span>Chaos Engine</span>
+  <span class="vr"></span>
+  <span class="crumb"><b>Turn 1</b><small>Day 1</small></span>
+  <nav class="seg" aria-label="Page">
+    <button type="button" class="on" aria-current="page" data-icon="scroll">Round table <span class="n">2</span></button>
+    <button type="button" data-icon="swords">The field</button>
+    <button type="button" data-icon="coins">Treasury</button>
+  </nav>
+  <span class="spacer"></span>
+  <span class="status ok">Table connected</span>
+  <span class="faint" style="font-size:12px">Saved on the Umbrel</span>
+  <span class="vr"></span>
+  <button type="button" class="icon-btn" aria-label="Undo" data-icon="undo"></button>
+  <button type="button" class="icon-btn" aria-label="Redo" disabled data-icon="redo"></button>
+  <button type="button" class="icon-btn" aria-label="More" data-icon="more"></button>
+  <button type="button" class="icon-btn" aria-label="Switch theme" data-theme-icon></button>
+  <button type="button" class="btn primary">Resolve turn 1 <span class="kbd">R</span></button>
+</header>
+
+<div class="work">
+  <aside class="docket" aria-label="Matters">
+    <div class="group-label">At the table <span class="n">1 of 2</span></div>
+    <button type="button" class="nav-item on"><span class="m-item"><span class="t">Land for the people of Scadrial</span><span class="s"><span data-when="hand">Decide by turn 2</span><span data-when="settled">Settled on Buy land</span></span></span></button>
+    <div class="group-label">Ready to bring <span class="n">5</span></div>
+    <button type="button" class="nav-item"><span class="m-item"><span class="t">What becomes of Rhulad Sengar</span><span class="s">Brought by Trull Sengar</span></span></button>
+    <button type="button" class="nav-item"><span class="m-item"><span class="t">Where is the cursed sword?</span><span class="s">Brought by Johanna the Shrike</span></span></button>
+    <button type="button" class="nav-item"><span class="m-item"><span class="t">The Rat Catchers want their bottles</span><span class="s">Brought by Julius Julius</span></span></button>
+    <button type="button" class="nav-item"><span class="m-item"><span class="t">Bug’s dam</span><span class="s">Brought by Tehol Beddict</span></span></button>
+    <button type="button" class="nav-item"><span class="m-item"><span class="t">The Seguleh’s Second is in Malazan</span><span class="s">Brought by Sanjuro Sawa</span></span></button>
+    <div class="group-label">Underway <span class="n">0</span></div>
+    <p class="faint" style="margin:0 12px;font-size:12.5px">No course is out.</p>
+    <div class="group-label">The rest of the deck <span class="n">3</span></div>
+    <button type="button" class="nav-item"><span class="m-item"><span class="t">The smith who forged it</span><span class="s">After “Where is the cursed sword?”</span></span></button>
+    <button type="button" class="nav-item"><span class="m-item"><span class="t">The coffers run low</span><span class="s">When the coffers fall below 30,000 gp</span></span></button>
+    <button type="button" class="nav-item"><span class="m-item"><span class="t">Lether asks for help</span><span class="s">When a portal in Lether reaches 4</span></span></button>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>The Round Table</h1>
+        <p>Turn 1 · 1 of 2 matters at the table <span class="status ok" style="height:22px">The TV shows this matter</span></p>
+      </div>
+      <div class="actions">
+        <span class="timer"><span data-icon="clock" class="faint" style="display:inline-flex"></span><b>07:42</b><button type="button" class="btn sm ghost">Pause</button><button type="button" class="btn sm ghost">Reset</button></span>
+        <button type="button" class="btn">Set aside</button>
+        <button type="button" class="btn ghost">Withdraw</button>
+      </div>
+    </div>
+
+    <div class="matter">
+      <div>
+        <h2>Land for the people of Scadrial</h2>
+        <div class="from">Brought by Ancora <span class="tag">Decide by turn 2</span></div>
+        <p class="text">The Lord Ruler is bringing his people out through Kurald Galain, nobles and skaa alike, before the Chaos Beasts close his world. The Company promised them land on Edar to settle. That debt falls due the moment they arrive, and nothing has been set aside for it.</p>
+      </div>
+      <div class="side">
+        <div class="card"><h4><span data-icon="eyeoff"></span>Your notes · never on the TV</h4>Arc XII, Threads Left Open 1–2: the evacuation through Kurald Galain is not yet recorded as done; bring this once they are coming. Every figure is [P]. The Church course assumes Erin would bargain over land: your call.</div>
+        <div class="card lapse"><h4><span data-icon="clock"></span>If it lapses at the end of turn 2</h4>They come through with nowhere to go. Camps rise on Einhart Island, and the Company feeds them.<div class="effect" style="margin-top:6px">On the books: Feeding the people of Scadrial, −6,000 a turn, for 4 turns</div></div>
+      </div>
+    </div>
+
+    <div class="courses">
+      <article class="card course" data-course="buy">
+        <div class="voice"><b>Coin</b> Tehol Beddict</div>
+        <h3>Buy land from the Letheri crown</h3>
+        <p class="pitch">Coin settles what promises cannot. A stretch of coast, bought outright, and no one owed for it after.</p>
+        <dl><dt>Costs</dt><dd class="num">40,000 gp</dd><dt>Returns</dt><dd>next turn, at the reckoning of turn 2</dd><dt>They expect</dt><dd>Land by the end of next turn, paid in full</dd></dl>
+        <div class="truth"><p class="label"><span data-icon="eyeoff"></span>What it really does</p><div class="branch"><b>Certain</b><span>The deeds are signed. The people of Scadrial will have ground of their own to stand on, under an ashless sky.</span></div></div>
+        <div class="foot"><button type="button" class="btn" data-when="hand">Settle on this</button><span class="status win" data-when="settled">Settled · returns next turn</span></div>
+      </article>
+      <article class="card course" data-course="church">
+        <div class="voice"><b>Whispers</b> Ancora</div>
+        <h3>Ask the Church of Einhart for land</h3>
+        <p class="pitch">The Church holds more of Lether than the crown admits. Erin can be asked, and Erin always names a price.</p>
+        <dl><dt>Costs</dt><dd>No gold</dd><dt>Returns</dt><dd>next turn, at the reckoning of turn 2</dd><dt>They expect</dt><dd>An answer next turn, and a price to be named</dd></dl>
+        <div class="truth"><p class="label"><span data-icon="eyeoff"></span>What it really does</p>
+          <div class="chance"><span class="roll">d20 vs DC 13</span><span class="bar"><i style="width:40%"></i></span><b class="num">40%</b></div>
+          <div class="branch"><b class="up">13 or more</b><span>Erin grants the land. Her price is a tithe.<br><span class="effect">On the books: Tithe to the Church of Einhart, −2,000 a turn, for 10 turns</span></span></div>
+          <div class="branch"><b style="color:var(--ce-loss)">Under 13</b><span>Erin asks more than the Company will give.<br><span class="effect">On the books: Feeding the people of Scadrial, −6,000 a turn, for 3 turns</span></span></div>
+        </div>
+        <div class="foot"><button type="button" class="btn" data-when="hand">Settle on this</button></div>
+      </article>
+      <article class="card course" data-course="camps">
+        <div class="voice"><b>Steel</b> Morgran Lightforge</div>
+        <h3>Camp them on Einhart Island, under guard</h3>
+        <p class="pitch">Keep them close until the war allows better. A legion keeps the order, and the castle feeds them.</p>
+        <dl><dt>Costs</dt><dd class="num">10,000 gp</dd><dt>Sends</dt><dd><select class="select" style="height:28px;width:100%" aria-label="Who goes"><option>Malazan Third Legion</option></select></dd><dt>Returns</dt><dd>in 2 turns, at the reckoning of turn 3</dd><dt>They expect</dt><dd>Crowded but safe; the legion back in two turns</dd></dl>
+        <div class="truth"><p class="label"><span data-icon="eyeoff"></span>What it really does</p><div class="branch"><b>Certain</b><span>The camps hold.<br><span class="effect">On the books: Camps on Einhart Island, −3,000 a turn, for 4 turns</span></span></div></div>
+        <div class="foot"><button type="button" class="btn" data-when="hand">Settle on this</button></div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<div class="mock-panel" aria-label="Mockup controls">
+  <b>Mockup</b>
+  <div class="seg"><button type="button" data-set-state="hand">In hand</button><button type="button" data-set-state="settled">Settled</button></div>
+  <div class="seg"><button type="button" data-set-accent="bone">Bone</button><button type="button" data-set-accent="moonlight">Moonlight</button><button type="button" data-set-accent="brass">Brass</button></div>
+  <div class="seg"><button type="button" data-set-theme="dark">Dark</button><button type="button" data-set-theme="light">Light</button></div>
+</div>
+<script>
+  // Settled: the chosen course is ringed, the others step back.
+  const apply = () => {
+    const settled = document.documentElement.dataset.state === 'settled';
+    document.querySelectorAll('.course').forEach((c) => { c.classList.toggle('chosen', settled && c.dataset.course === 'buy'); c.classList.toggle('passed', settled && c.dataset.course !== 'buy'); });
+  };
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-state'] });
+  document.addEventListener('DOMContentLoaded', apply);
+</script>
+</body>
+</html>

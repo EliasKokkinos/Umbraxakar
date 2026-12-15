@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Chaos Engine on Olympus: the TV</title>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/mock.css">
+<script src="kit/mock.js"></script>
+<script src="kit/data.js"></script>
+<style>
+  html, body { height: 100%; }
+  body.tv { overflow: hidden; }
+  .screen { position: absolute; inset: 0; padding: 22px; }
+  .muted-n { color: var(--night-text-2); }
+  .tv h2.band { font-size: 0.8em; font-weight: 600; color: var(--night-text-2); margin: 0; display: flex; align-items: baseline; gap: 10px; }
+  .tv h2.band .n { font-weight: 500; color: var(--night-mark); font-variant-numeric: tabular-nums; }
+  .tv .group-label { font-size: 0.62em; padding: 10px 2px 6px; color: var(--night-mark); }
+
+  /* ---------- the field, landscape */
+  .tv-field { display: grid; grid-template-columns: 640px 1fr; grid-template-rows: minmax(0, 1fr); gap: 20px; }
+  .left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; min-height: 0; }
+  .castle { padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; }
+  .castle .title-card { font-size: 1.3em; }
+  .castle .gp { font-size: 1em; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .castle .hint { grid-column: 1 / 3; font-size: 0.72em; color: var(--night-text-2); display: flex; align-items: center; justify-content: space-between; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; overflow: hidden; }
+  .col { display: grid; align-content: start; gap: 10px; }
+  .right { display: grid; grid-template-rows: auto 1fr; gap: 16px; min-width: 0; }
+  .band-top { display: flex; align-items: center; gap: 34px; padding: 14px 22px; }
+  .band-top .turn { display: flex; align-items: baseline; gap: 12px; }
+  .band-top .turn .title-card { font-size: 2.2em; }
+  .band-top .cmd { display: grid; line-height: 1.25; }
+  .band-top .cmd span { font-size: 0.66em; color: var(--night-text-2); }
+  .band-top .cmd b { font-size: 1.05em; font-weight: 600; }
+  .sway-chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 99px; background: #1b1b1f; font-size: 0.68em; color: var(--night-text); }
+  .sway-chip b { font-variant-numeric: tabular-nums; }
+  .band-top .ctl { margin-left: auto; display: flex; gap: 10px; }
+  .counter.big { text-align: right; } .counter.big b { font-size: 1.7em; }
+  .map-wrap { position: relative; align-self: start; }
+  .tv .map { border-radius: 14px; }
+  .plate { position: absolute; display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 10px; border-radius: 14px; background: var(--night-plate); color: var(--night-text); backdrop-filter: blur(6px); box-shadow: 0 10px 40px rgba(0,0,0,.5); font-size: 0.8em; }
+  .plate .pct { font-size: 1.6em; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .plate .t { display: grid; line-height: 1.25; } .plate .t span { color: var(--night-text-2); font-size: 0.85em; }
+
+  /* ---------- the reveal */
+  .reveal { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, rgba(20, 34, 38, 0.92), rgba(0, 0, 0, 0.96) 70%); }
+  .reveal .inner { display: grid; justify-items: center; gap: 18px; text-align: center; }
+  .reveal .where { font-family: var(--serif); font-style: italic; font-size: 1.6em; color: var(--night-text-2); }
+  .die { width: 260px; height: 260px; position: relative; display: grid; place-items: center; }
+  .die svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--night-rime); fill: rgba(168, 236, 242, 0.06); stroke-width: 2.5; filter: drop-shadow(0 0 22px rgba(168, 236, 242, 0.45)); }
+  .die svg path + path { opacity: 0.4; }
+  .die b { position: relative; padding: 0 18px; border-radius: 40%; background: radial-gradient(closest-side, rgba(0,0,0,.92) 60%, rgba(0,0,0,0)); font-size: 104px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--night-text); text-shadow: 0 0 30px rgba(168, 236, 242, 0.5); }
+  .verdict { font-family: var(--serif); font-weight: 700; font-size: 5.2em; line-height: 1; color: var(--night-text); letter-spacing: -0.01em; }
+  .reveal .why { font-size: 1.1em; color: var(--night-text-2); }
+  .reveal .list { position: absolute; right: 40px; top: 40px; width: 420px; display: grid; gap: 10px; font-size: 0.8em; }
+  .reveal .list .card { padding: 12px 16px; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; }
+  .reveal .list .card .t { color: var(--night-text-2); font-size: 0.85em; grid-column: 2; }
+
+  /* ---------- portrait: the Round Table and the books */
+  .portrait { font-size: 24px; padding: 64px 60px 56px; display: grid; align-content: start; gap: 30px; }
+  .p-head { display: flex; align-items: center; gap: 18px; font-size: 0.8em; color: var(--night-text-2); }
+  .p-head .title-card { font-size: 1.5em; color: var(--night-text); }
+  .p-head .r { margin-left: auto; }
+  .m-title { font-family: var(--serif); font-weight: 700; font-size: 3em; line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
+  .m-from { font-size: 0.85em; color: var(--night-text-2); margin-top: 12px; display: flex; gap: 14px; align-items: center; }
+  .m-text { font-family: var(--serif); font-size: 1.4em; line-height: 1.45; margin: 0; color: var(--night-text); }
+  .tv-course { padding: 24px 26px; display: grid; gap: 10px; }
+  .tv-course .voice { font-size: 0.8em; color: var(--night-text-2); } .tv-course .voice b { color: var(--night-text); }
+  .tv-course h3 { font-family: var(--serif); font-weight: 700; font-size: 1.55em; line-height: 1.15; margin: 0; }
+  .tv-course .pitch { font-size: 1.1em; color: var(--night-text-2); }
+  .tv-course .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 0.85em; color: var(--night-text-2); }
+  .tv-course .facts b { color: var(--night-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tv-course.chosen { box-shadow: inset 0 0 0 2px var(--night-text); }
+  .tv-course.passed { opacity: 0.45; }
+  .rt-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rt-foot .card { padding: 18px 22px; font-size: 0.9em; }
+  .rt-foot h4 { margin: 0 0 6px; font-size: 0.9em; font-weight: 600; color: var(--night-text-2); }
+
+  .coffers { display: grid; gap: 6px; }
+  .coffers span { font-size: 0.85em; color: var(--night-text-2); }
+  .coffers b { font-size: 4.4em; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .coffers b small { font-size: 0.4em; font-weight: 500; color: var(--night-text-2); letter-spacing: 0; }
+  .coffers p { margin: 8px 0 0; font-size: 1.05em; }
+  .tvchart svg { width: 100%; height: 460px; display: block; }
+  .tvchart .grid line { stroke: #26262b; }
+  .tvchart .axis text { fill: var(--night-text-2); font-size: 22px; font-family: var(--font); font-variant-numeric: tabular-nums; }
+  .tvchart .band { fill: rgba(236, 236, 239, 0.08); }
+  .tvchart .hist { stroke: var(--night-text); stroke-width: 4; fill: none; }
+  .tvchart .proj { stroke: var(--night-text-2); stroke-width: 4; stroke-dasharray: 10 10; fill: none; }
+  .tvchart .pt { fill: var(--night-text); stroke: #111114; stroke-width: 4; }
+  .tvchart .pt.p { fill: #111114; stroke: var(--night-text-2); }
+  .tvchart .lab { fill: var(--night-text); font-size: 24px; font-weight: 600; font-family: var(--font); font-variant-numeric: tabular-nums; }
+  .tvbars { display: grid; gap: 16px; padding: 22px 26px; }
+  .tvbar { display: grid; grid-template-columns: minmax(0, 1fr) 200px 130px; gap: 16px; align-items: center; font-size: 0.9em; }
+  .tvbar .n { display: grid; } .tvbar .n small { font-size: 0.75em; color: var(--night-text-2); }
+  .tvbar .track { height: 14px; border-radius: 99px; background: #222227; overflow: hidden; }
+  .tvbar .track i { display: block; height: 100%; border-radius: 99px; background: #8b8b94; }
+  .tvbar.in .track i { background: var(--k-done); }
+  .tvbar .v { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tvbar.in .v { color: var(--k-done); }
+  .propose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .propose .card { padding: 18px 22px; display: grid; gap: 4px; font-size: 0.85em; }
+  .propose .card .t { color: var(--night-text-2); font-size: 0.85em; }
+  .propose .btn { justify-self: start; margin-top: 8px; color: var(--night-text); }
+</style>
+</head>
+<body class="tv" data-default="field">
+
+<!-- ================= The field ================= -->
+<section class="screen tv-field" data-when="field" aria-label="The table">
+  <div class="left">
+    <div class="card castle">
+      <span class="title-card">The Iron Company Castle</span>
+      <span class="gp">181,000 gp</span>
+      <span class="hint"><span>Einhart Island · drop a card here to call it home</span><button type="button" class="btn" style="height:40px" data-icon="coins">The books</button></span>
+    </div>
+    <div class="cols">
+      <div class="col" id="groups"></div>
+      <div class="col" id="heroes"></div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="card band-top">
+      <span class="turn"><span class="title-card">Turn 1</span><span class="muted-n" style="font-size:.75em">Day 1</span></span>
+      <span class="cmd"><span>Commander</span><b>Morgran Lightforge</b></span>
+      <span class="sway-chip"><b>+1</b> Bridgeburners</span>
+      <span class="ctl"><span class="counter big"><span>Civilians lost</span><b>0</b></span><span class="counter big"><span>Open portals</span><b>14</b></span></span>
+      <span style="display:flex;gap:10px"><button type="button" class="btn" data-icon="sound">Sound</button><button type="button" class="btn" data-icon="screen">Screen</button></span>
+    </div>
+    <div class="map-wrap">
+      <div class="map" id="tvmap"></div>
+      <div class="plate" style="left:43%;top:58%">
+        <span class="rcard held" style="padding:8px 10px;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.8em" id="heldcard"></span>
+        <span class="t"><span>At The Hungering Tear</span><b class="pct">70%</b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= The reveal ================= -->
+<section class="screen reveal" data-when="reveal" aria-label="The reveal">
+  <div class="list">
+    <div class="card"><span class="status win">Held</span><b>The Weeping Rift</b><span class="t">Bluerose Cavalry: First Wing</span></div>
+    <div class="card"><span class="status loss">Lost</span><b>The Burning Stair</b><span class="t">Letheri Army: Southern Host · 88 dead</span></div>
+  </div>
+  <div class="inner">
+    <span class="where">The Hungering Tear of Quon Tali</span>
+    <div class="die"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 90 27v46L50 96 10 73V27Z"/><path d="M50 4 30 40h40Z M30 40 10 27 M70 40 90 27 M30 40 50 76 70 40 M30 40 10 73 M70 40 90 73 M50 76 50 96 M50 76 10 73 M50 76 90 73" fill="none"/></svg><b>14</b></div>
+    <span class="verdict">Held</span>
+    <span class="why">Avowed: The Prince’s Company needed 6 or more, and stood.</span>
+  </div>
+</section>
+
+<!-- ================= The Round Table, portrait ================= -->
+<section class="screen portrait" data-when="council council-settled" aria-label="The Round Table">
+  <div class="p-head"><span class="title-card">The Round Table</span><span>Turn 1</span><span class="r">1 of 2 matters</span></div>
+  <div>
+    <h1 class="m-title">Land for the people of Scadrial</h1>
+    <div class="m-from">Brought by Ancora <span class="sway-chip" style="height:30px">Decide by the end of turn 2</span></div>
+  </div>
+  <p class="m-text">The Lord Ruler is bringing his people out through Kurald Galain, nobles and skaa alike, before the Chaos Beasts close his world. The Company promised them land on Edar to settle. That debt falls due the moment they arrive, and nothing has been set aside for it.</p>
+  <div style="display:grid;gap:16px" id="tvcourses">
+    <article class="card tv-course" data-c="buy"><div class="voice"><b>Coin</b> · Tehol Beddict</div><h3>Buy land from the Letheri crown</h3><p class="pitch serif" style="font-style:italic;margin:0">Coin settles what promises cannot. A stretch of coast, bought outright, and no one owed for it after.</p><div class="facts"><span><b>40,000 gp</b></span><span>Back next turn</span><span>They expect: land by the end of next turn, paid in full</span></div></article>
+    <article class="card tv-course" data-c="church"><div class="voice"><b>Whispers</b> · Ancora</div><h3>Ask the Church of Einhart for land</h3><p class="pitch serif" style="font-style:italic;margin:0">The Church holds more of Lether than the crown admits. Erin can be asked, and Erin always names a price.</p><div class="facts"><span><b>No gold</b></span><span>Back next turn</span><span>They expect: an answer next turn, and a price to be named</span></div></article>
+    <article class="card tv-course" data-c="camps"><div class="voice"><b>Steel</b> · Morgran Lightforge</div><h3>Camp them on Einhart Island, under guard</h3><p class="pitch serif" style="font-style:italic;margin:0">Keep them close until the war allows better. A legion keeps the order, and the castle feeds them.</p><div class="facts"><span><b>10,000 gp</b></span><span>Malazan Third Legion away 2 turns</span><span>They expect: crowded but safe</span></div></article>
+  </div>
+  <div class="rt-foot">
+    <div class="card"><h4>Underway</h4><span data-when="council">Nothing yet.</span><span data-when="council-settled">Buy land from the Letheri crown · back next turn</span></div>
+    <div class="card"><h4>Settled last turn</h4>Nothing yet: this is the first turn.</div>
+  </div>
+</section>
+
+<!-- ================= The books, portrait ================= -->
+<section class="screen portrait" data-when="books" aria-label="The books">
+  <div class="p-head"><span class="title-card">The books</span><span>Turn 4</span><span class="r">Kept by Tehol Beddict</span></div>
+  <div class="coffers"><span>In the coffers</span><b>181,000 <small>gp</small></b><p>The books gain 3,500 gp a turn, and the coffers hold.</p></div>
+  <div class="card tvchart" style="padding:20px 22px 12px"><svg id="tvchart" viewBox="0 0 900 420" role="img" aria-label="The coffers by turn, with three turns projected"></svg></div>
+  <div class="card tvbars" id="tvbars"></div>
+  <div class="propose">
+    <div class="card"><b>Hire entertainers</b><span class="t">A week at 1,000 a turn: +1 morale at the castle</span><button type="button" class="btn">Propose</button></div>
+    <div class="card" style="opacity:.6"><b>Muster militia</b><span class="t">Needs a level 2 Barracks</span><button type="button" class="btn" disabled>Propose</button></div>
+  </div>
+</section>
+
+<div class="mock-panel" aria-label="Mockup controls">
+  <b>Mockup</b>
+  <div class="seg"><button type="button" data-set-state="field">The field</button><button type="button" data-set-state="reveal">The reveal</button><button type="button" data-set-state="council">Round Table</button><button type="button" data-set-state="council-settled">Settled</button><button type="button" data-set-state="books">The books</button></div>
+</div>
+
+<script>
+  const card = (r, extra = '') => `<div class="rcard">${tile(r.name, r.f)}<span class="name">${r.name}</span><span class="power">${r.p}</span><span class="sub">${pips(r.m)}<span>${r.f}</span></span>${r.n ? `<span class="str"><span class="stack"><i style="width:${(r.n / r.max) * 100}%"></i></span>${r.n}/${r.max}</span>` : ''}${extra}</div>`;
+  const G = MOCK.groups.filter((r) => r.band !== 'locked');
+  document.getElementById('groups').innerHTML =
+    `<h2 class="band">Groups <span class="n">12</span></h2><div class="group-label">In the field</div>` +
+    card(G[0], `<div class="riders"><span class="rider">${tile('Blues', 'Avowed')}Blues</span><span class="rider" style="padding-left:12px"><span class="dot" style="color:var(--ember-1)"></span>The Hungering Tear</span></div>`) +
+    `<div class="group-label">Ready</div>` + G.slice(2, 6).map((r) => card(r)).join('');
+  const H = MOCK.heroes.filter((h) => !h.riding);
+  document.getElementById('heroes').innerHTML =
+    `<h2 class="band">Heroes <span class="n">11</span></h2><div class="group-label">Ready</div>` + H.slice(0, 6).map((r) => card(r)).join('') +
+    `<div class="group-label">Resting</div>` + card({ ...H[9] }, `<span class="str"><span class="status warn" style="font-size:1em;height:28px">Injured · healing next turn</span></span>`);
+  document.getElementById('heldcard').innerHTML = `${tile('Bluerose Cavalry: First Wing', 'Bluerose')}<span class="name">Bluerose Cavalry: First Wing</span><span class="sub">${pips(4)} Power 6</span>`;
+  document.getElementById('tvmap').innerHTML = mapMarkup({ size: 38, selected: false });
+
+  // The books' chart, at TV size: the same geometry as the DM's, drawn heavier.
+  const hist = [200000, 168000, 174500, 181000], proj = [184500, 188000, 191500], spread = [0, 1000, 2000, 3000];
+  const W = 900, Hh = 420, L = 70, R = 20, T = 30, B = 44, lo = 150000, hi = 210000;
+  const x = (i) => L + (i * (W - L - R)) / 6, y = (v) => T + ((hi - v) * (Hh - T - B)) / (hi - lo);
+  let s = '<g class="grid">'; for (let v = lo; v <= hi; v += 20000) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`; s += '</g><g class="axis">';
+  for (let v = lo; v <= hi; v += 20000) s += `<text x="${L - 12}" y="${y(v) + 7}" text-anchor="end">${v / 1000}k</text>`;
+  for (let i = 0; i < 7; i++) s += `<text x="${x(i)}" y="${Hh - 10}" text-anchor="middle">${i + 1}</text>`; s += '</g>';
+  const pall = [hist[3], ...proj];
+  s += `<polygon class="band" points="${[...pall.map((v, i) => `${x(3 + i)},${y(v + spread[i])}`), ...pall.map((v, i) => `${x(3 + i)},${y(v - spread[i])}`).reverse()].join(' ')}"/>`;
+  s += `<polyline class="hist" points="${hist.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/><polyline class="proj" points="${pall.map((v, i) => `${x(3 + i)},${y(v)}`).join(' ')}"/>`;
+  hist.forEach((v, i) => (s += `<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="8"/>`)); proj.forEach((v, i) => (s += `<circle class="pt p" cx="${x(4 + i)}" cy="${y(v)}" r="8"/>`));
+  s += `<text class="lab" x="${x(3)}" y="${y(181000) - 22}" text-anchor="middle">Now</text><text class="lab" x="${x(6)}" y="${y(194500) - 18}" text-anchor="end">191,500 by turn 7</text>`;
+  document.getElementById('tvchart').innerHTML = s;
+  const lines = [['Returns on Tehol’s investments', 4000], ['The Island’s produce', 2500], ['Tom’s Winery sales', 1500], ['A second furnace at the forge', -2000, 'Draconus’s Forge: forge slots +1'], ['Healers for the hall', -1500, 'Healers’ Hall: healing slots +1'], ['Entertainers', -1000]];
+  document.getElementById('tvbars').innerHTML = '<h2 class="band" style="margin-bottom:4px">Next turn, line by line</h2>' + lines.map(([n, v, b]) => `<div class="tvbar ${v > 0 ? 'in' : ''}"><span class="n">${n}${b ? `<small>${b}</small>` : ''}</span><span class="track"><i style="width:${(Math.abs(v) / 4000) * 100}%"></i></span><span class="v">${v > 0 ? '+' : '−'}${Math.abs(v).toLocaleString('en-GB')}</span></div>`).join('');
+  const apply = () => {
+    const st = document.documentElement.dataset.state;
+    document.querySelectorAll('.tv-course').forEach((c) => { c.classList.toggle('chosen', st === 'council-settled' && c.dataset.c === 'buy'); c.classList.toggle('passed', st === 'council-settled' && c.dataset.c !== 'buy'); });
+  };
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-state'] });
+  document.addEventListener('DOMContentLoaded', apply);
+</script>
+</body>
+</html>

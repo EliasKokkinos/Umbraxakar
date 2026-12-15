@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chaos Engine on Olympus: the field</title>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/mock.css">
+<script src="kit/mock.js"></script>
+<script src="kit/data.js"></script>
+<style>
+  body { height: 100vh; overflow: hidden; display: grid; grid-template-rows: var(--topbar) 1fr; }
+  .work { display: grid; grid-template-columns: var(--roster) 1fr var(--inspector); min-height: 0; }
+  aside.roster { background: var(--bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+  .roster-head { padding: 12px 12px 6px; display: grid; gap: 10px; }
+  .roster-head .seg { width: 100%; } .roster-head .seg button { flex: 1; justify-content: center; }
+  .roster-list { overflow: hidden; padding: 0 6px 12px; flex: 1; }
+  main { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; min-width: 0; min-height: 0; background: var(--bg); }
+  .toolbar { display: flex; align-items: center; gap: 22px; }
+  .toolbar .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .seed { display: flex; }
+  .seed .input { width: 46px; border-radius: var(--radius) 0 0 var(--radius); text-align: center; height: 32px; }
+  .seed .btn { border-radius: 0 var(--radius) var(--radius) 0; border-left: 0; }
+  .map-card { padding: 0; overflow: hidden; }
+  .map-card .map { border-radius: 0; }
+  .castle-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px 10px; border-bottom: 1px solid var(--border); }
+  .castle-head h3 { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .castle-head .slots { margin-left: auto; display: flex; gap: 18px; font-size: 12.5px; color: var(--text-2); }
+  .castle-head .slots b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .facilities { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .facilities .facility { border-top: 0; }
+  .facilities .facility:nth-child(n+4) { border-top: 1px solid var(--border); }
+  .facilities .facility:not(:nth-child(3n+1)) { border-left: 1px solid var(--border); }
+  .facility { min-width: 0; }
+  .facility > div { min-width: 0; }
+  .facility .fname { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .facility .fsub { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  aside.inspector { background: var(--bg); border-left: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; }
+  .insp-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 0 18px; }
+  .insp-body { padding: 10px 18px 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
+  aside.inspector { min-width: 0; overflow: auto; }
+  .sent { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px; }
+  .sent .name { font-size: 13.5px; font-weight: 500; } .sent .sub { font-size: 12px; color: var(--text-2); }
+  .send-row { display: flex; gap: 8px; } .send-row .select { flex: 1; min-width: 0; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--text-2); list-style: none; display: flex; align-items: center; gap: 6px; }
+  details summary .icon { width: 14px; height: 14px; }
+  .cmd { padding: 14px; display: grid; gap: 10px; }
+  .cmd-head { display: flex; align-items: flex-start; gap: 10px; }
+  .cmd-head .who { flex: 1; } .cmd-head .who b { display: block; font-size: 14px; font-weight: 600; } .cmd-head .who span { font-size: 12.5px; color: var(--text-2); }
+  .sway { display: grid; grid-template-columns: 26px 1fr; gap: 2px 8px; font-size: 12.5px; }
+  .sway .d { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .sway .who { font-weight: 500; } .sway .why { grid-column: 2; color: var(--text-2); }
+  .sway .locked { color: var(--text-3); }
+</style>
+</head>
+<body data-default="portal">
+<header class="topbar">
+  <span class="brand"><span class="brand-mark" data-icon="portal"></span>Chaos Engine</span>
+  <span class="vr"></span>
+  <span class="crumb"><b>Turn 1</b><small>Day 1</small></span>
+  <nav class="seg" aria-label="Page">
+    <button type="button" data-icon="scroll">Round table <span class="n">2</span></button>
+    <button type="button" class="on" aria-current="page" data-icon="swords">The field</button>
+    <button type="button" data-icon="coins">Treasury</button>
+  </nav>
+  <span class="spacer"></span>
+  <span class="status ok" title="The TV window is open">Table connected</span>
+  <span class="faint" style="font-size:12px">Saved on the Umbrel</span>
+  <span class="vr"></span>
+  <button type="button" class="icon-btn" title="Undo: Send Avowed: The Prince’s Company to The Hungering Tear (Ctrl+Z)" aria-label="Undo" data-icon="undo"></button>
+  <button type="button" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled data-icon="redo"></button>
+  <button type="button" class="icon-btn" title="Earlier turns, save, load, new session" aria-label="More" data-icon="more"></button>
+  <button type="button" class="icon-btn" aria-label="Switch theme" data-theme-icon></button>
+  <button type="button" class="btn primary">Resolve turn 1 <span class="kbd">R</span></button>
+</header>
+
+<div class="work">
+  <aside class="roster" aria-label="Resources">
+    <div class="roster-head">
+      <label class="field"><span data-icon="search"></span><input placeholder="Find a resource or faction" aria-label="Find a resource or faction"></label>
+      <div class="seg" role="tablist"><button type="button" class="on" role="tab">Groups <span class="n">15</span></button><button type="button" role="tab">Heroes <span class="n">18</span></button></div>
+    </div>
+    <div class="roster-list" id="roster"></div>
+    <div style="padding:10px 12px;border-top:1px solid var(--border)"><button type="button" class="btn ghost" style="width:100%;justify-content:center" data-icon="plus">Add a hero or group</button></div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <div class="counter"><span>Commander</span><b style="font-size:14px" data-when="portal">Morgran Lightforge</b><b style="font-size:14px;color:var(--ce-warn)" data-when="command">Not yet chosen</b></div>
+      <div class="counter"><span>Civilians lost</span><b>0</b></div>
+      <div class="counter"><span>Open portals</span><b>14</b></div>
+      <div class="counter"><span>Treasury</span><b>200,000 gp</b></div>
+      <div class="tools">
+        <button type="button" class="btn" data-icon="plus">Place a portal</button>
+        <span class="seed"><input class="input num" value="3" aria-label="Portals to seed"><button type="button" class="btn">Seed at random</button></span>
+      </div>
+    </div>
+
+    <section class="card map-card" aria-label="The map">
+      <div class="map" id="map">
+        <div class="map-tools"><span class="sel">The atlas <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="m6 9 6 6 6-6"/></svg></span><span class="lbl">Icons</span><button type="button" class="icon-btn" aria-label="Smaller" data-icon="minus"></button><span class="val">100%</span><button type="button" class="icon-btn" aria-label="Larger" data-icon="plus"></button></div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="The castle">
+      <div class="castle-head">
+        <h3>The castle</h3><span class="faint" style="font-size:12.5px">Einhart Island</span>
+        <div class="slots"><span>Healing <b>0 of 3</b></span><span>Training <b>0 of 1</b></span><span>Casks <b>0 of 1</b></span></div>
+      </div>
+      <div class="facilities" id="facilities"></div>
+    </section>
+  </main>
+
+  <aside class="inspector" aria-label="Inspector">
+    <!-- A portal's record -->
+    <div data-when="portal">
+      <div class="insp-head"><span class="status ember">Chaos portal</span><span class="spacer"></span><button type="button" class="icon-btn sm" aria-label="Close" data-icon="x"></button></div>
+      <div class="insp-body">
+        <div class="record-head">
+          <h2>The Hungering Tear of Quon Tali</h2>
+          <div class="epithet">Opened in Quon Tali on the first day</div>
+        </div>
+        <div>
+          <h4 class="section-title">The breach</h4>
+          <dl class="kv">
+            <dt>Corruption</dt><dd><span class="corruption" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span>&nbsp; 1 of 5</dd>
+            <dt>Difficulty</dt><dd>3</dd>
+            <dt>Impact</dt><dd>up to 1,500 civilians a turn</dd>
+            <dt>Opened</dt><dd>turn 1</dd>
+          </dl>
+        </div>
+        <p class="note" style="margin:0"><span class="dot" style="color:var(--ce-dark)"></span><span>Warded by the Temple of Mother Dark (Quon Tali): corruption cannot rise above 2, and the Tiste Andii fight at +3.</span></p>
+        <hr class="rule">
+        <div>
+          <h4 class="section-title">Sent here</h4>
+          <div class="odds">
+            <div class="fig"><b>75%</b><span>chance to win · needs <span class="roll">d20 ≥ 6</span> at Power 7</span></div>
+            <div class="bar" role="img" aria-label="75 percent"><i style="width:75%"></i></div>
+          </div>
+          <div class="card sent" style="margin-top:12px">
+            <span id="sent-tile"></span>
+            <div><div class="name">Avowed: The Prince’s Company</div><div class="sub">Power 7 · with Blues · 70 of 70</div></div>
+            <button type="button" class="btn sm ghost">Recall</button>
+          </div>
+        </div>
+        <div class="send-row">
+          <select class="select" aria-label="Send another card"><option>The strongest available card</option><option>Bluerose Cavalry: First Wing (Power 6)</option></select>
+          <button type="button" class="btn" data-icon="send">Send</button>
+        </div>
+        <label class="switch"><span class="toggle on"></span> Shown on the table</label>
+        <details><summary><svg class="icon" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Change by hand</summary></details>
+      </div>
+    </div>
+
+    <!-- Choosing the commander -->
+    <div data-when="command">
+      <div class="insp-head"><h2 class="serif" style="margin:4px 0 0;font-size:22px;font-weight:700">Who commands turn 1?</h2></div>
+      <div class="insp-body">
+        <p class="muted" style="margin:0;font-size:13px">Taking command sways those who share the commander’s story, at once. The choice holds for the turn; undo to change it.</p>
+        <div id="commanders" style="display:grid;gap:10px"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="mock-panel" aria-label="Mockup controls">
+  <b>Mockup</b>
+  <div class="seg"><button type="button" data-set-state="portal">A portal</button><button type="button" data-set-state="command">Choosing the commander</button></div>
+  <div class="seg"><button type="button" data-set-accent="bone">Bone</button><button type="button" data-set-accent="moonlight">Moonlight</button><button type="button" data-set-accent="brass">Brass</button></div>
+  <div class="seg"><button type="button" data-set-theme="dark">Dark</button><button type="button" data-set-theme="light">Light</button></div>
+</div>
+
+<script>
+  const row = (r, extra = '') => `
+    <div class="res-row ${r.band === 'locked' ? 'locked' : ''} ${r.on ? 'on' : ''}">
+      ${tile(r.name, r.f)}
+      <div style="min-width:0"><div class="name">${r.name}</div>
+        <div class="sub">${pips(r.m)}<span class="num">${r.n}/${r.max}</span>${r.band === 'locked' ? '<span class="faint" style="display:inline-flex;align-items:center;gap:4px">' + icon('lock', 'sm') + ' Locked</span>' : ''}</div></div>
+      <span class="meta" title="Power">${r.p}</span>
+      ${r.m === 1 ? '<div class="rider"><span class="status warn" style="height:20px;font-size:11.5px">Morale 1: refuses to deploy</span></div>' : ''}${extra}
+    </div>`;
+  const g = MOCK.groups;
+  const band = (label, list, fn = row) => `<div class="group-label">${label} <span class="n">${list.length}</span></div>` + list.map((r) => fn(r)).join('');
+  document.getElementById('roster').innerHTML =
+    band('In the field', g.filter((r) => r.band === 'field'), (r) => row(r, `<div class="rider"><span class="dot" style="color:var(--ember-1)"></span>${r.at}</div>`)) +
+    band('At the castle', g.filter((r) => r.band === 'castle')) +
+    band('Unavailable', g.filter((r) => r.band === 'locked'));
+  document.getElementById('sent-tile').outerHTML = tile("Avowed: The Prince's Company", 'Avowed');
+  const map = document.getElementById('map');
+  map.insertAdjacentHTML('afterbegin', mapMarkup());
+  const fac = [['Great Hall', 1, 'Morale +1 a turn at the castle'], ['Healers’ Hall', 1, '3 healing slots'], ['Training Grounds', 1, '1 training slot'], ['Barracks', 1, 'Recruits at the base rate'], ['Draconus’s Forge', 1, '1 forge slot'], ['Tom’s Winery', 1, '1 cask a turn']];
+  document.getElementById('facilities').innerHTML = fac.map(([n, l, s]) => `<div class="facility"><div><div class="fname">${n}</div><div class="fsub">${s}</div></div><span class="level" role="img" aria-label="Level ${l} of 3"><i class="on"></i><i></i><i></i></span><button type="button" class="btn sm" title="Upgrade for 20,000 gp">${icon('up')}<span class="num">20,000</span></button></div>`).join('');
+  document.getElementById('commanders').innerHTML = MOCK.commanders.map((c) => `
+    <div class="card cmd">
+      <div class="cmd-head"><div class="who"><b>${c.name}</b><span>${c.title}</span></div><button type="button" class="btn sm primary">Take command</button></div>
+      <div class="sway">${c.sway.map(([d, w, why, l]) => `<span class="d ${l ? 'locked' : ''}">${d > 0 ? '+' : '−'}${Math.abs(d)}</span><span class="who ${l ? 'locked' : ''}">${w}${l ? ' <span class="faint">(not yet in play)</span>' : ''}</span><span class="why">${why}</span>`).join('')}</div>
+    </div>`).join('');
+</script>
+</body>
+</html>

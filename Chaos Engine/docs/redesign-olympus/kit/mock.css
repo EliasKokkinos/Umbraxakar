@@ -1,0 +1,10 @@
+/* Mockup-only chrome: the switcher in the corner. Not part of the kit. */
+.mock-panel {
+  position: fixed; right: 14px; bottom: 14px; z-index: 100; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 6px 8px 6px 12px; border-radius: 12px; background: var(--bg-elev); border: 1px dashed var(--border-strong); box-shadow: var(--shadow);
+  font-family: var(--font); font-size: 12px; color: var(--text-2);
+}
+.mock-panel .seg button { height: 26px; padding: 0 9px; font-size: 12px; }
+.mock-panel b { font-weight: 600; color: var(--text-3); }
+.shot .mock-panel { display: none; }
+[hidden] { display: none !important; }

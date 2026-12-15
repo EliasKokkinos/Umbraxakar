@@ -1,0 +1,386 @@
+/* Chaos Engine on Olympus: the UI kit.
+   Olympus's tokens and building blocks, copied as they are from E:\Projects\Olympus\src\styles.css,
+   then the Engine's own: the accent (Bone), the domain colours (embers, Mother Dark, loss, victory),
+   the night tokens for the TV, and the Engine's components. Mockups only. */
+
+@font-face { font-family: 'Inter Variable'; src: url('fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'JetBrains Mono'; src: url('fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'Alegreya'; src: url('fonts/alegreya-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Alegreya'; src: url('fonts/alegreya-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: block; }
+@font-face { font-family: 'Alegreya'; src: url('fonts/alegreya-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'Alegreya'; src: url('fonts/alegreya-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: block; }
+
+/* ------------------------------------------------------------------ tokens: Olympus */
+:root {
+  --font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  --serif: 'Alegreya', Georgia, serif;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --topbar: 52px;
+  --roster: 300px;
+  --inspector: 380px;
+  color-scheme: dark;
+}
+[data-theme='dark'] {
+  --bg: #0c0c0e; --bg-elev: #131316; --bg-hover: #1b1b1f; --bg-active: #222227;
+  --border: #26262b; --border-strong: #34343b; --border-control: #6b6b74;
+  --text: #ececef; --text-2: #a1a1aa; --text-3: #6b6b74;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.5); --scrim: rgba(0, 0, 0, 0.45);
+  --k-want: #7aa2f7; --k-want-bg: rgba(122, 162, 247, 0.13);
+  --k-active: #e0b25c; --k-active-bg: rgba(224, 178, 92, 0.14);
+  --k-done: #6fcf97; --k-done-bg: rgba(111, 207, 151, 0.13);
+  --k-dropped: #f2849e; --k-dropped-bg: rgba(242, 132, 158, 0.13);
+  --k-ignored: #8b8b94; --k-ignored-bg: rgba(139, 139, 148, 0.14);
+  --k-other: #b79cf2; --k-other-bg: rgba(183, 156, 242, 0.14);
+  --c-teal: #5cc8c0;
+  --danger: #f87171; --danger-bg: rgba(248, 113, 113, 0.12);
+  /* The Engine's accent: Bone. The hand is ink. */
+  --accent: #e7e1d2; --accent-soft: rgba(231, 225, 210, 0.12); --accent-text: #16140f;
+  /* Faction tiles: one quiet hue per banner, set per card as --h. */
+  --fx-l: 0.34; --fx-c: 0.06; --fx-ink-l: 0.86; --fx-ink-c: 0.07;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fafaf9; --bg-elev: #ffffff; --bg-hover: #f2f2f0; --bg-active: #eaeae7;
+  --border: #e6e6e3; --border-strong: #d6d6d2; --border-control: #8a8a92;
+  --text: #18181b; --text-2: #52525b; --text-3: #8a8a92;
+  --shadow: 0 12px 40px rgba(20, 20, 20, 0.12); --scrim: rgba(20, 20, 20, 0.25);
+  --k-want: #2f5fd0; --k-want-bg: rgba(47, 95, 208, 0.09);
+  --k-active: #a46a00; --k-active-bg: rgba(196, 132, 0, 0.12);
+  --k-done: #17824a; --k-done-bg: rgba(23, 130, 74, 0.1);
+  --k-dropped: #c2385a; --k-dropped-bg: rgba(194, 56, 90, 0.09);
+  --k-ignored: #6b6b74; --k-ignored-bg: rgba(107, 107, 116, 0.1);
+  --k-other: #7a4fd6; --k-other-bg: rgba(122, 79, 214, 0.1);
+  --c-teal: #0f8a83;
+  --danger: #dc2626; --danger-bg: rgba(220, 38, 38, 0.08);
+  --accent: #2b2620; --accent-soft: rgba(43, 38, 32, 0.08); --accent-text: #ffffff;
+  --fx-l: 0.93; --fx-c: 0.035; --fx-ink-l: 0.42; --fx-ink-c: 0.09;
+}
+/* The two alternatives, for comparison only (#moonlight, #brass in a mockup's URL). */
+[data-theme='dark'][data-accent='moonlight'] { --accent: #8c9eff; --accent-soft: rgba(140, 158, 255, 0.14); --accent-text: #0b0f26; }
+[data-theme='light'][data-accent='moonlight'] { --accent: #3d50d4; --accent-soft: rgba(61, 80, 212, 0.09); --accent-text: #ffffff; }
+[data-theme='dark'][data-accent='brass'] { --accent: #c9a55a; --accent-soft: rgba(201, 165, 90, 0.13); --accent-text: #1a1408; }
+[data-theme='light'][data-accent='brass'] { --accent: #8a6a1f; --accent-soft: rgba(138, 106, 31, 0.1); --accent-text: #ffffff; }
+
+/* ------------------------------------------------------------------ tokens: the Engine's domain */
+:root {
+  /* Embers: corruption 1..5. Drawn on the map, so the same in both themes. Never text. */
+  --ember-1: #f5b04a; --ember-2: #f18f3b; --ember-3: #e86b30; --ember-4: #d9472a; --ember-5: #c22a26;
+  /* Night: the TV, and anything drawn on or over the map, in both themes (Chaos Maps' rule). */
+  --night-stage: #000000;
+  --night-plate: rgba(12, 12, 14, 0.86);
+  --night-text: #ececef;
+  --night-text-2: #a1a1aa;
+  --night-mark: #8b8b94;
+  --night-rime: #a8ecf2; /* the reveal's cold light, and nothing else */
+  --marker: #141417;   /* the disc under every map marker */
+}
+[data-theme] {
+  --ce-dark: var(--k-other);     /* Mother Dark: temples, their reach, Tiste Andii */
+  --ce-dark-bg: var(--k-other-bg);
+  --ce-win: var(--k-done);       /* a battle won, a course that succeeded */
+  --ce-win-bg: var(--k-done-bg);
+  --ce-loss: var(--danger);      /* lost, slain, civilians dead */
+  --ce-loss-bg: var(--danger-bg);
+  --ce-warn: var(--k-active);    /* the only amber: morale 1, an unpaid line, a deadline this turn */
+  --ce-warn-bg: var(--k-active-bg);
+}
+/* Light: Olympus's green, red and amber miss 4.5:1 as small text on their own tints (4.1, 4.1, 4.3),
+   and the Engine writes in them ("Lost · 88 dead", "Morale 1: refuses to deploy"). One step darker. */
+[data-theme='light'] {
+  --ce-win: #137540;   /* 4.8:1 on its tint, 5.5:1 on the page */
+  --ce-loss: #c41f1f;  /* 5.0:1 on its tint, 5.6:1 on the page */
+  --ce-warn: #8f5c00;  /* 4.6:1 on its tint, 5.4:1 on the page */
+}
+
+/* ------------------------------------------------------------------ base */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--font); font-size: 14px; line-height: 1.5;
+  background: var(--bg); color: var(--text);
+  -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01';
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+button:disabled { cursor: default; opacity: 0.5; }
+input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--accent-soft); }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.num { font-variant-numeric: tabular-nums; }
+.serif { font-family: var(--serif); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-3); white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; background: currentColor; }
+.spacer { flex: 1; }
+.icon { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ------------------------------------------------------------------ Olympus building blocks */
+.card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.empty { padding: 32px 20px; text-align: center; color: var(--text-3); }
+.empty b { display: block; color: var(--text-2); font-weight: 500; margin-bottom: 4px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; white-space: nowrap;
+  border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg-elev);
+  font-weight: 500; font-size: 13px; color: var(--text);
+}
+.btn:hover:not(:disabled) { background: var(--bg-hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.07); }
+.btn.danger { color: var(--danger); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover:not(:disabled) { color: var(--text); background: var(--bg-hover); }
+.btn.sm { height: 28px; padding: 0 9px; font-size: 12.5px; }
+.btn.lg { height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600; }
+.btn .kbd { margin-left: 2px; }
+.btn.primary .kbd { color: inherit; border-color: currentColor; opacity: 0.55; }
+.icon-btn { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: var(--radius); color: var(--text-2); flex: none; }
+.icon-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+.icon-btn.sm { width: 26px; height: 26px; }
+
+.field {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px;
+  border: 1px solid var(--border-control); border-radius: var(--radius); background: var(--bg-elev); color: var(--text-3);
+}
+.field input { border: 0; outline: 0; background: none; flex: 1; min-width: 0; color: var(--text); font-size: 13px; }
+.field input::placeholder { color: var(--text-3); }
+.field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.input { width: 100%; height: 32px; padding: 0 10px; border-radius: var(--radius); border: 1px solid var(--border-control); background: var(--bg); outline: 0; font-size: 13px; }
+.input.num { text-align: right; }
+.input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: 0; }
+.select {
+  height: 32px; padding: 0 28px 0 10px; border-radius: var(--radius); border: 1px solid var(--border-control);
+  background: var(--bg-elev) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238f8f97' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+  appearance: none; font-size: 13px; color: var(--text);
+}
+.label { display: block; font-size: 12.5px; font-weight: 500; color: var(--text-2); margin-bottom: 6px; }
+.hint { font-size: 12px; color: var(--text-3); }
+.toggle { width: 30px; height: 18px; border-radius: 99px; background: var(--border-control); position: relative; flex: none; }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { transform: translateX(12px); background: var(--bg); }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg-elev); }
+.seg button { height: 30px; min-width: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; font-weight: 500; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button.on { background: var(--bg-active); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.seg button .n { color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 12px; }
+
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border-radius: 99px;
+  border: 1px solid var(--border); color: var(--text-2); font-size: 12.5px; font-weight: 500; background: var(--bg-elev); white-space: nowrap;
+}
+.chip:hover { color: var(--text); border-color: var(--border-strong); }
+.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chip .n { font-variant-numeric: tabular-nums; opacity: 0.65; }
+
+.status {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 8px; border-radius: 99px;
+  font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--k, var(--text-2)); background: var(--kb, var(--bg-active));
+}
+.status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status.ok { color: var(--text-2); background: var(--bg-active); }
+.status.ok::before { background: var(--ce-win); }
+.status.warn { --k: var(--ce-warn); --kb: var(--ce-warn-bg); }
+.status.loss { --k: var(--ce-loss); --kb: var(--ce-loss-bg); }
+.status.win { --k: var(--ce-win); --kb: var(--ce-win-bg); }
+.status.dark { --k: var(--ce-dark); --kb: var(--ce-dark-bg); }
+.status.ember { color: var(--text-2); background: var(--bg-active); }
+.status.ember::before { background: var(--ember-2); box-shadow: 0 0 0 1.5px var(--marker); }
+.status.none { color: var(--text-3); background: none; border: 1px dashed var(--border-strong); }
+.status.none::before { display: none; }
+.tag { font-size: 11.5px; padding: 1px 7px; border-radius: 5px; background: var(--bg-active); color: var(--text-2); white-space: nowrap; }
+.tag.dm { display: inline-flex; align-items: center; gap: 4px; }
+.meta {
+  display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding: 0 5px; border-radius: 6px;
+  font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; border: 1px solid var(--border-control); color: var(--text);
+}
+.stack { display: flex; height: 4px; border-radius: 99px; overflow: hidden; background: var(--bg-active); }
+.stack i { display: block; height: 100%; background: var(--text-2); border-radius: 99px; }
+
+.group-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-3); padding: 14px 12px 6px; }
+.group-label .n { font-weight: 500; font-variant-numeric: tabular-nums; }
+.nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border-radius: var(--radius); text-align: left; color: var(--text); }
+.nav-item:hover { background: var(--bg-hover); }
+.nav-item.on { background: var(--bg-active); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 13px; }
+.kv dt { color: var(--text-2); }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.rule { border: 0; border-top: 1px solid var(--border); margin: 0; }
+
+.pop { min-width: 210px; padding: 5px; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: var(--shadow); }
+.pop .opt { display: flex; width: 100%; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 6px; font-size: 13px; text-align: left; }
+.pop .opt:hover, .pop .opt.hl { background: var(--bg-hover); }
+.pop .opt .kbd, .pop .opt .faint { margin-left: auto; }
+.pop hr { border: 0; border-top: 1px solid var(--border); margin: 5px 2px; }
+
+/* ------------------------------------------------------------------ the shell: top bar */
+.topbar {
+  height: var(--topbar); display: flex; align-items: center; gap: 12px; padding: 0 14px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--accent-text); display: grid; place-items: center; }
+.crumb { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.crumb .sep { color: var(--text-3); }
+.crumb b { font-weight: 600; }
+.crumb small { color: var(--text-2); font-size: 12.5px; }
+.vr { width: 1px; height: 22px; background: var(--border); flex: none; }
+
+/* A counter: a small label over a figure. The figure is ink; only civilians lost turns red, and only when above 0. */
+.counter { display: grid; line-height: 1.2; white-space: nowrap; }
+.counter span { font-size: 11.5px; color: var(--text-2); }
+.counter b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.counter b.loss { color: var(--ce-loss); }
+
+/* ------------------------------------------------------------------ the Engine's components */
+
+/* Faction tile: the portrait's stand-in. The faction's hue at low chroma, its initials in the same hue. */
+.tile {
+  --h: 260; width: 34px; height: 34px; flex: none; border-radius: var(--radius); display: grid; place-items: center;
+  background: oklch(var(--fx-l) var(--fx-c) var(--h)); color: oklch(var(--fx-ink-l) var(--fx-ink-c) var(--h));
+  font-weight: 600; font-size: 12.5px; letter-spacing: 0.02em;
+}
+.tile.lg { width: 48px; height: 48px; font-size: 15px; border-radius: 10px; }
+
+/* Morale: five pips; filled ones in ink. Morale 1 adds the amber "Refuses to deploy" status: the pips alone never say it. */
+.morale { display: inline-flex; gap: 2px; vertical-align: middle; }
+.morale i { width: 5px; height: 9px; border-radius: 1.5px; background: var(--border-strong); }
+.morale i.on { background: var(--text-2); }
+
+/* A row in the roster. */
+.res-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--radius); }
+.res-row:hover { background: var(--bg-hover); }
+.res-row.on { background: var(--bg-active); box-shadow: inset 0 0 0 1px var(--accent); }
+.res-row .name { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res-row .sub { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+.res-row .sub .num { color: var(--text-2); }
+.res-row.locked .name, .res-row.locked .tile { opacity: 0.55; }
+.res-row .rider { grid-column: 2 / 4; font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+
+/* Corruption: five segments in the ember ramp, always with the words "n of 5" beside it. */
+.corruption { display: inline-flex; gap: 3px; vertical-align: middle; }
+.corruption i { width: 14px; height: 6px; border-radius: 2px; background: var(--bg-active); }
+.corruption i:nth-child(1).on { background: var(--ember-1); }
+.corruption i:nth-child(2).on { background: var(--ember-2); }
+.corruption i:nth-child(3).on { background: var(--ember-3); }
+.corruption i:nth-child(4).on { background: var(--ember-4); }
+.corruption i:nth-child(5).on { background: var(--ember-5); }
+
+/* The record: a portal, temple or resource opened in the inspector. Alegreya carries the world's names. */
+.record-head h2 { font-family: var(--serif); font-weight: 700; font-size: 24px; line-height: 1.15; margin: 0; letter-spacing: -0.005em; }
+.record-head .epithet { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--text-2); margin-top: 2px; }
+.section-title { font-size: 12.5px; font-weight: 600; color: var(--text-2); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.note { font-size: 13px; color: var(--text-2); display: flex; gap: 8px; }
+.note .dot { margin-top: 7px; }
+
+/* Odds: the public chance to win, a figure and a bar. */
+.odds { display: grid; gap: 6px; }
+.odds .fig { display: flex; align-items: baseline; gap: 8px; }
+.odds .fig b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.odds .fig span { font-size: 12.5px; color: var(--text-2); }
+.odds .bar { height: 6px; border-radius: 99px; background: var(--bg-active); overflow: hidden; }
+.odds .bar i { display: block; height: 100%; background: var(--text); border-radius: 99px; }
+
+/* Dice and DCs: JetBrains Mono. */
+.roll { font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+
+/* Facility: name, level pips, the upgrade. */
+.facility { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 8px 12px; }
+.facility + .facility { border-top: 1px solid var(--border); }
+.level { display: inline-flex; gap: 3px; }
+.level i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--border-control); }
+.level i.on { background: var(--text-2); border-color: var(--text-2); }
+
+/* A course at the Round Table. */
+.course { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.course.chosen { box-shadow: inset 0 0 0 1px var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg-elev); }
+.course.passed { opacity: 0.55; }
+.voice { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+.voice b { color: var(--text); font-weight: 600; }
+.course h3 { font-family: var(--serif); font-weight: 700; font-size: 19px; line-height: 1.2; margin: 0; }
+.pitch { font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.45; color: var(--text-2); margin: 0; }
+.truth { border-top: 1px dashed var(--border-strong); padding-top: 10px; display: grid; gap: 6px; font-size: 13px; }
+.truth .branch { display: grid; grid-template-columns: 74px 1fr; gap: 8px; }
+.truth .branch b { font-weight: 600; font-size: 12.5px; }
+
+/* Ledger line. */
+.line { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 14px; }
+.line + .line { border-top: 1px solid var(--border); }
+.line .name { font-weight: 500; }
+.line .amt { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.line .meta-line { grid-column: 1 / 3; font-size: 12px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.boost { display: inline-flex; align-items: center; gap: 4px; color: var(--text); }
+.boost.stopped { color: var(--ce-warn); }
+.up { color: var(--ce-win); }
+
+/* Stat tile. */
+.stat { padding: 14px 16px; display: grid; gap: 2px; }
+.stat span { font-size: 12.5px; color: var(--text-2); }
+.stat b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.stat small { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ the map and its markers (night tokens: same in both themes) */
+.map { position: relative; aspect-ratio: 3000 / 1671; background: #d4e4f4 center / cover no-repeat; border-radius: 10px; overflow: hidden; }
+.map img.atlas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.marker { position: absolute; transform: translate(-50%, -50%); width: var(--m, 26px); height: var(--m, 26px); border-radius: 50%; display: grid; place-items: center; }
+.marker.portal { background: var(--marker); color: var(--night-text); font-weight: 650; font-size: calc(var(--m, 26px) * 0.48); font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--marker), 0 1px 6px rgba(0, 0, 0, 0.45); }
+.marker.portal::before { content: ''; position: absolute; inset: -3px; border-radius: 50%;
+  background: conic-gradient(var(--ember) calc(var(--c) * 20%), rgba(255, 255, 255, 0.22) 0); -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%); mask: radial-gradient(circle, transparent 58%, #000 60%); }
+.marker.portal[data-c='1'] { --ember: var(--ember-1); --c: 1; }
+.marker.portal[data-c='2'] { --ember: var(--ember-2); --c: 2; }
+.marker.portal[data-c='3'] { --ember: var(--ember-3); --c: 3; }
+.marker.portal[data-c='4'] { --ember: var(--ember-4); --c: 4; }
+.marker.portal[data-c='5'] { --ember: var(--ember-5); --c: 5; }
+.marker.portal.legendary { box-shadow: 0 0 0 2px var(--marker), 0 0 0 4px var(--ember-5), 0 1px 8px rgba(0, 0, 0, 0.5); }
+.marker.portal.sel { outline: 2px solid var(--marker); outline-offset: 5px; box-shadow: 0 0 0 2px var(--marker), 0 0 0 8px rgba(255, 255, 255, 0.85); }
+.marker.temple { background: var(--marker); color: #c9b6ff; box-shadow: 0 0 0 2px #c9b6ff, 0 1px 6px rgba(0, 0, 0, 0.45); }
+.marker.temple.dormant { color: #8b8b94; box-shadow: 0 0 0 2px #8b8b94; opacity: 0.8; }
+.aura { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(150, 120, 230, 0.13); border: 1px solid rgba(122, 79, 214, 0.45); pointer-events: none; }
+.marker.castle { background: var(--marker); color: var(--night-text); box-shadow: 0 0 0 2px var(--night-text), 0 1px 6px rgba(0, 0, 0, 0.45); }
+.marker .icon { width: 58%; height: 58%; }
+.map-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; align-items: center; padding: 5px; border-radius: 10px;
+  background: var(--night-plate); color: var(--night-text); backdrop-filter: blur(4px); }
+.map-tools .lbl { font-size: 12px; color: var(--night-text-2); padding: 0 4px 0 6px; }
+.map-tools .icon-btn { color: var(--night-text-2); width: 28px; height: 28px; }
+.map-tools .icon-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--night-text); }
+.map-tools .val { min-width: 42px; text-align: center; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.map-tools .sel { height: 28px; border-radius: 6px; border: 1px solid #3a3a42; background: rgba(255,255,255,0.04); color: var(--night-text); font-size: 12.5px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; }
+
+/* ------------------------------------------------------------------ the TV: Olympus dark chrome on a black stage */
+/* The TV is always night: put data-theme="dark" on the .tv element (or any night stage) so it brings its own tokens. */
+.tv { --tv: 20px; font-size: var(--tv); background: var(--night-stage); color: var(--night-text); }
+.tv .card { background: #111114; border-color: #222227; }
+.tv .title-card { font-family: var(--serif); font-weight: 700; letter-spacing: -0.005em; line-height: 1.05; }
+.tv .counter span { font-size: 0.7em; color: var(--night-text-2); }
+.tv .counter b { font-size: 1.6em; }
+.tv .btn { height: 44px; padding: 0 16px; font-size: 0.8em; background: #111114; border-color: #2a2a30; color: var(--night-text-2); }
+
+/* A resource card on the TV: portrait tile left, stats right, read at three metres. */
+.rcard { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #111114; border: 1px solid #222227; }
+.rcard .tile { width: 56px; height: 56px; border-radius: 10px; font-size: 19px; grid-row: span 2; }
+.rcard .name { font-weight: 600; font-size: 0.95em; line-height: 1.2; }
+.rcard .sub { display: flex; align-items: center; gap: 10px; font-size: 0.7em; color: var(--night-text-2); }
+.rcard .power { grid-row: span 2; min-width: 46px; height: 40px; border-radius: 9px; border: 1.5px solid #4a4a52; display: grid; place-items: center; font-weight: 650; font-size: 1.05em; font-variant-numeric: tabular-nums; }
+.rcard .str { grid-column: 1 / 4; display: flex; align-items: center; gap: 10px; font-size: 0.65em; color: var(--night-text-2); font-variant-numeric: tabular-nums; }
+.rcard .str .stack { flex: 1; height: 5px; background: #222227; }
+.rcard .str .stack i { background: #8b8b94; }
+.rcard .morale i { width: 7px; height: 13px; background: #2e2e35; }
+.rcard .morale i.on { background: #c9c9d1; }
+.rcard.held { outline: 2px solid var(--night-text); outline-offset: 3px; }
+.rcard .riders { grid-column: 1 / 4; display: flex; gap: 8px; flex-wrap: wrap; }
+.rcard .rider { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 4px; border-radius: 99px; background: #1b1b1f; font-size: 0.7em; }
+.rcard .rider .tile { width: 26px; height: 26px; font-size: 11px; border-radius: 99px; grid-row: auto; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* A status inside a card sits at its own width. */
+.course > .status, .card > .status { justify-self: start; align-self: flex-start; }
