@@ -49,6 +49,8 @@ export class TableHost {
   private readonly _showReport = signal(false);
   private readonly _connected = signal(false);
   private readonly _proposed = signal<ProposalAction[]>([]);
+  /** The DM at the Round Table, and the matter in hand; null away from it. Never in GameState or undo. */
+  private readonly _council = signal<{ matterId: string | null } | null>(null);
   /** Why the table's last request was refused, when the store did not say. */
   private refusal: string | null = null;
 
@@ -67,6 +69,7 @@ export class TableHost {
       revealed: this._revealed(),
       showReport: this._showReport(),
       proposed: this._proposed(),
+      council: this._council(),
     });
   });
 
@@ -106,6 +109,16 @@ export class TableHost {
     }
     this._proposed.update((p) => p.filter((a) => a !== action));
     return true;
+  }
+
+  /** The DM sits at the Round Table: the TV shows it, with this matter in hand if the table may see it. */
+  presentCouncil(matterId: string | null): void {
+    if (this._council()?.matterId !== matterId || !this._council()) this._council.set({ matterId });
+  }
+
+  /** The DM leaves the Round Table: the TV goes back to the field. */
+  leaveCouncil(): void {
+    this._council.set(null);
   }
 
   openTableWindow(): void {

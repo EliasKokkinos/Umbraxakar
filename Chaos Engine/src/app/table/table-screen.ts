@@ -12,6 +12,7 @@ import { ResourceCard } from './resource-card';
 import { RevealStage } from './reveal-stage';
 import { ScreenControl } from './screen-control';
 import { TableSound } from './table-sound';
+import { TvRoundTable } from './table-round-table';
 import { TvTreasury } from './table-treasury';
 
 /** Readable from across the room: the whole screen scales from the root size. Portrait is narrower but read from as far. */
@@ -30,7 +31,7 @@ interface HeldHero {
 
 @Component({
   selector: 'ce-table-screen',
-  imports: [MapBoard, ResourceCard, RevealStage, EventDetail, ResourceDetail, ScreenControl, TvTreasury, NgTemplateOutlet],
+  imports: [MapBoard, ResourceCard, RevealStage, EventDetail, ResourceDetail, ScreenControl, TvTreasury, TvRoundTable, NgTemplateOutlet],
   templateUrl: './table-screen.html',
   styleUrl: './table-screen.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +42,7 @@ interface HeldHero {
     '[style.transform]': 'frame().transform',
     '[class.portrait]': "frame().orientation === 'portrait'",
     '[class.on-treasury]': "shown() === 'treasury'",
+    '[class.on-council]': "shown() === 'table'",
   },
 })
 export class TableScreen {
@@ -49,20 +51,23 @@ export class TableScreen {
   /** The view the players chose on the TV. The Treasury opens from the castle strip. */
   protected readonly tvView = signal<TvView>('field');
   /**
-   * The view on the screen: the field whenever the Treasury cannot be shown (the DM keeps the
-   * books off the table) and while the reckoning or the turn report holds the stage.
+   * The view on the screen. The Round Table whenever the DM sits at it: the DM leads that
+   * phase from the laptop. Otherwise the Treasury if the players opened it and the DM shows the
+   * books, and the field while the reckoning or the turn report holds the stage.
    */
   protected readonly shown = computed<TvView>(() => {
     const v = this.view();
+    if (v?.council && !v.reckoning && !v.report) return 'table';
     if (this.tvView() === 'treasury' && v?.ledger && !v.reckoning && !v.report) return 'treasury';
     return 'field';
   });
   /** The shown view's picture on the window: turned, and in its landscape or portrait layout. */
   protected readonly frame = computed(() => this.screen.frame(this.shown()));
   protected readonly screenOpen = signal(false);
-  /** The TV views the Screen control lays out. The Round Table joins them when it reaches the TV. */
+  /** The TV views the Screen control lays out. */
   protected readonly tvViews: { view: TvView; name: string }[] = [
     { view: 'field', name: 'The field' },
+    { view: 'table', name: 'The Round Table' },
     { view: 'treasury', name: 'The Treasury' },
   ];
   protected readonly sound = inject(TableSound);

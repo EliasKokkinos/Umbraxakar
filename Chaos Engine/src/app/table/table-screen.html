@@ -20,7 +20,12 @@
 </ng-template>
 
 @if (view(); as v) {
-  @if (shown() === 'treasury' && v.ledger) {
+  @if (shown() === 'table' && v.council) {
+    <ce-table-round-table [council]="v.council" [turn]="v.turn" [day]="v.day" [portrait]="frame().orientation === 'portrait'">
+      <span controls class="controls"><ng-container [ngTemplateOutlet]="screenControls" /></span>
+      <ng-container [ngTemplateOutlet]="overlays" />
+    </ce-table-round-table>
+  } @else if (shown() === 'treasury' && v.ledger) {
     <ce-table-treasury
       [ledger]="v.ledger"
       [turn]="v.turn"
@@ -277,6 +282,19 @@
             <ul>
               @for (h of r.harm; track $index) {
                 <li>{{ h }}</li>
+              }
+            </ul>
+          }
+          @if (r.matters.length) {
+            <h3>From the Round Table</h3>
+            <ul class="matters">
+              @for (m of r.matters; track $index) {
+                <li>
+                  <strong>{{ m.matter }}:</strong> {{ m.course }}.
+                  @if (m.text) {
+                    <em>{{ m.text }}</em>
+                  }
+                </li>
               }
             </ul>
           }

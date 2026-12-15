@@ -1,0 +1,116 @@
+@let c = council();
+<header class="head">
+  <div class="title">
+    <h1>The Round Table</h1>
+    <span class="when">Turn {{ turn() }}, day {{ day() }}</span>
+  </div>
+  <div class="controls">
+    <ng-content select="[controls]" />
+  </div>
+</header>
+
+@if (c.matters.length) {
+  <ul class="docket" aria-label="This turn's matters">
+    @for (m of c.matters; track m.id) {
+      <li [class.on]="m.id === c.inHand?.id" [class.settled]="m.settled" [class.aside]="m.aside">
+        <strong>{{ m.title }}</strong>
+        <span>{{ standing(m, turn()) }}</span>
+      </li>
+    }
+  </ul>
+}
+
+<section class="matter panel" aria-label="The matter before the table">
+  @if (c.inHand; as m) {
+    <header class="matter-head">
+      <h2>{{ m.title }}</h2>
+      <p class="from">
+        Brought by {{ m.from }}
+        <span class="standing" [class.urgent]="urgent()" [class.settled]="m.settled">{{ standing(m, turn()) }}</span>
+      </p>
+    </header>
+    <p class="text">{{ m.text }}</p>
+
+    <div class="courses" [style.--courses]="m.courses.length">
+      @for (course of m.courses; track $index) {
+        <article class="course" [class.chosen]="course.chosen" [class.passed]="m.settled && !course.chosen">
+          <div class="voice">
+            <span class="voice-name">{{ course.voice ?? 'The table' }}</span>
+            @if (course.speaker) {
+              <span class="speaker">{{ course.speaker }}</span>
+            }
+          </div>
+          <div class="body">
+            <h3>{{ course.title }}</h3>
+            <p class="pitch">{{ course.pitch }}</p>
+            <dl class="price">
+              <div>
+                <dt>Costs</dt>
+                <dd class="num" [class.gold]="course.gold > 0">{{ course.gold ? fmt(course.gold) + ' gp' : 'No gold' }}</dd>
+              </div>
+              @if (course.away.length) {
+                <div>
+                  <dt>Sends</dt>
+                  <dd>{{ course.away.join(', ') }}</dd>
+                </div>
+              }
+              <div>
+                <dt>Returns</dt>
+                <dd>{{ returnsText(course.turns) }}</dd>
+              </div>
+            </dl>
+            @if (course.expect) {
+              <p class="expect">{{ course.expect }}</p>
+            }
+          </div>
+          @if (course.chosen) {
+            <span class="seal">Chosen</span>
+          }
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="quiet">
+      @if (c.matters.length) {
+        <h2>The table gathers</h2>
+        <p>The next matter is about to be put before you.</p>
+      } @else {
+        <h2>No matter before the table</h2>
+        <p>Nothing calls for the Company's word this turn.</p>
+      }
+    </div>
+  }
+</section>
+
+<section class="panel underway" aria-label="Underway">
+  <h2>Underway</h2>
+  @for (u of c.underway; track $index) {
+    <div class="row">
+      <strong>{{ u.course }}</strong>
+      <span class="sub">{{ u.matter }}@if (u.voice) {<span>, {{ u.voice }}</span>}</span>
+      <span class="returns">{{ returnsText(u.returnsIn) }}</span>
+      @if (u.away.length) {
+        <span class="sub">Away: {{ u.away.join(', ') }}</span>
+      }
+    </div>
+  } @empty {
+    <p class="none">Nothing is out.</p>
+  }
+</section>
+
+<section class="panel settled-last" aria-label="Settled last turn">
+  <h2>Settled last turn</h2>
+  @for (o of c.settled; track $index) {
+    <div class="row">
+      <span class="sub">{{ o.matter }}</span>
+      <strong>{{ o.course }}</strong>
+      @if (o.text) {
+        <span class="told">{{ o.text }}</span>
+      }
+    </div>
+  } @empty {
+    <p class="none">Nothing came back last turn.</p>
+  }
+</section>
+
+<ng-content />

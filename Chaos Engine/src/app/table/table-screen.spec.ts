@@ -6,7 +6,8 @@ import { assign } from '../engine/assignment';
 import { GameState, Result, newGame } from '../engine/game-state';
 import { NO_REVEAL, TableView, tableView } from '../engine/table-view';
 import { resolveAll } from '../engine/turn';
-import { RULES, SEED } from '../engine/testing';
+import { COUNCIL_RULES, RULES, SEED } from '../engine/testing';
+import { bringMatter } from '../engine/council';
 import { TableClient } from '../data/table-sync';
 import { ScreenService } from '../data/screen.service';
 import { TableScreen } from './table-screen';
@@ -166,5 +167,20 @@ describe('TableScreen', () => {
     await f.whenStable();
     expect(el(f).querySelector('.command-banner')?.textContent).toContain('Col (911) takes command');
     expect(sound.command).toHaveBeenCalledTimes(1);
+  });
+  it('shows the Round Table while the DM sits at it, and returns to the field when the DM leaves', () => {
+    let game = newGame(SEED, COUNCIL_RULES, 8);
+    game = unwrap(bringMatter(game, 'envoy', COUNCIL_RULES));
+    view.set(tableView(game, COUNCIL_RULES, SEED.commanders, { ...NO_REVEAL, council: { matterId: 'envoy' } }));
+    const f = mount();
+    expect(el(f).querySelector('ce-table-round-table')).not.toBeNull();
+    expect(el(f).classList.contains('on-council')).toBe(true);
+    expect(el(f).textContent).toContain('An envoy at the gate');
+    expect([...el(f).querySelectorAll('ce-table-round-table button')].some((b) => b.textContent?.trim() === 'Screen')).toBe(true);
+
+    view.set(tableView(game, COUNCIL_RULES, SEED.commanders));
+    f.detectChanges();
+    expect(el(f).querySelector('ce-table-round-table')).toBeNull();
+    expect(el(f).classList.contains('on-council')).toBe(false);
   });
 });

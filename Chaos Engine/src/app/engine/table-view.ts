@@ -10,10 +10,11 @@ import { ENTERTAINERS_ID, ProjectedTurn, isIncome, ledgerTotals, projectTreasury
 import { PortalState, TempleState } from './event-state';
 import { GameState, resourceById, Rules, shownMap } from './game-state';
 import { Commander, LedgerKind, MapDef } from './seed-types';
+import { TableCouncil, tableCouncil } from './table-council';
 import { PendingResolution } from './turn';
 import { ResourceView, TurnReport, castleWork, dayOfTurn, lastTurnReport, resourceView } from './views';
 
-export const TABLE_VIEW_VERSION = 3;
+export const TABLE_VIEW_VERSION = 4;
 
 export type TableMap = Omit<MapDef, 'source'>;
 
@@ -57,6 +58,8 @@ export interface TableView {
   odds: { current: Record<string, Odds>; send: Record<string, Record<string, SendOdds>> };
   /** Every bond between a hero and a group the table can see, by hero then group. */
   bonds: Record<string, Record<string, TableBond>>;
+  /** The Round Table, while the DM sits at it; null otherwise. */
+  council: TableCouncil | null;
 }
 
 /** Castle-wide hires the players may propose from the TV; the DM confirms on the laptop. */
@@ -112,6 +115,8 @@ export interface Reveal {
   showReport: boolean;
   /** What the table has proposed and the DM has not yet answered. */
   proposed?: ProposalAction[];
+  /** The DM is at the Round Table, with this matter in hand (null for none); absent or null when not. */
+  council?: { matterId: string | null } | null;
 }
 
 export const NO_REVEAL: Reveal = { pending: null, revealed: [], showReport: false };
@@ -217,6 +222,7 @@ export function tableView(state: GameState, rules: Rules, commanders: Commander[
     report: reveal.showReport ? lastTurnReport(state, rules) : null,
     odds: tableOdds(state, rules, portals, temples, resources),
     bonds: tableBonds(state, rules, shownIds),
+    council: reveal.council ? tableCouncil(state, rules, commander, reveal.council.matterId, shownIds) : null,
   };
 }
 

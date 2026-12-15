@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { GameStore } from '../data/game-store';
+import { TableHost } from '../data/table-sync';
 import {
   atTable,
   bringMatter,
@@ -112,7 +113,8 @@ export class RoundTablePage {
     const matter = id ? matterById(this.rules, id) : undefined;
     if (!matter) return null;
     const entry = this.state().council.docket.find((d) => d.matterId === matter.id) ?? null;
-    return { matter, entry, aside: entry?.asideTurn === this.turn(), courses: matter.courses.map((c) => this.courseView(c, entry)) };
+    const underway = this.state().council.underway.find((u) => u.matterId === matter.id) ?? null;
+    return { matter, entry, underway, aside: entry?.asideTurn === this.turn(), courses: matter.courses.map((c) => this.courseView(c, entry)) };
   });
 
   /** Everyone a course could send: free, at the castle, with the Company. */
@@ -254,8 +256,28 @@ export class RoundTablePage {
   });
   private tick: ReturnType<typeof setInterval> | undefined;
 
+  /** What the TV shows of the matter in hand: it sees a matter only once it is at the table. */
+  protected readonly onTable = computed(() => {
+    const sel = this.selected();
+    if (!sel) return null;
+    const settledNow = this.state().council.underway.some((u) => u.matterId === sel.matter.id && u.settledTurn === this.turn());
+    return sel.entry || settledNow ? sel.matter.id : null;
+  });
+
+  /** For the DM: what the players see now. */
+  protected readonly tvLine = computed(() => {
+    const id = this.onTable();
+    return id ? `The TV shows ${this.matterTitle(id)}` : 'The TV shows the Round Table, no matter in hand';
+  });
+
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearInterval(this.tick));
+    const host = inject(TableHost);
+    // The TV follows the DM to the Round Table, and back to the field when the DM leaves.
+    effect(() => host.presentCouncil(this.onTable()));
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(this.tick);
+      host.leaveCouncil();
+    });
   }
 
   protected toggleTimer(): void {

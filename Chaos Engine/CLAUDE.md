@@ -92,6 +92,7 @@ The source of truth for requirements is **`Mission Statement.md`**. Read it befo
   - The TV window never boots a session and never sees `GameState`.
   - The table can only request assign, unassign, attach or detach (`TableHost` in `data/table-sync.ts`, over `BroadcastChannel`). The DM window runs these as undoable actions.
   - It may also **propose** a castle-wide hire from the Treasury (`PROPOSAL_ACTIONS`: the entertainers, militia). A proposal changes nothing: `TableHost` holds it, outside `GameState` and undo, until the DM grants it or lets it go.
+  - **The Round Table on the TV** (`table/table-round-table.ts`) takes the stage whenever the DM is on the Round table page (`TableHost.presentCouncil`, never in `GameState` or undo) and gives way to the reckoning and the report. `tableView.council` (`engine/table-council.ts`) carries only this turn's matters, the one in hand once it is at the table, each course's pitch and price, the chosen course, what is underway, and last turn's outcomes in the players' words: never effects, DCs, odds, lapses, DM notes or the deck. The TV takes no input there.
   - **The Treasury on the TV** (`table/table-treasury.ts`) opens from **The books** on the castle strip while the DM shows the treasury on the table (`tableView.ledger`, built by `tableTreasury`: no notes, no ids, kept lines folded together). The reckoning, the turn report or hidden books send the TV back to the field.
   - Anything new shown on the TV goes into `tableView` and needs a leak test.
 - `DmGate` boots the session for `/dm` only.

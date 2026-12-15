@@ -1,6 +1,7 @@
 <header class="head">
   <h2>The Round Table</h2>
   <span class="muted">Turn {{ turn() }}: {{ seated() }} of {{ perTurn }} matter{{ perTurn === 1 ? '' : 's' }} at the table</span>
+  <span class="on-tv">{{ tvLine() }}</span>
   @if (timerMinutes) {
     <div class="timer" [class.out]="remaining() === 0" role="timer" aria-label="Time at the table">
       <span class="clock num">{{ clock() }}</span>
@@ -103,13 +104,15 @@
         @if (sel.entry) {
           <button type="button" (click)="aside(m, !sel.aside)">{{ sel.aside ? 'Take it up again' : 'Set aside this turn' }}</button>
           <button type="button" class="quiet" (click)="withdraw(m)">Back to the deck</button>
+        } @else if (sel.underway; as u) {
+          <span class="settled-on">Settled on {{ u.title }}</span>
         } @else {
           <button type="button" class="primary" [disabled]="!!refusalToBring(m)" [title]="refusalToBring(m) ?? ''" (click)="bring(m)">Bring to the table</button>
         }
       </div>
     </header>
 
-    @if (!sel.entry && refusalToBring(m); as why) {
+    @if (!sel.entry && !sel.underway && refusalToBring(m); as why) {
       <p class="muted">{{ why }}</p>
     }
     <p class="text">{{ m.text }}</p>
@@ -128,7 +131,7 @@
 
     <div class="courses">
       @for (v of sel.courses; track v.course.id) {
-        <article class="course">
+        <article class="course" [class.chosen]="sel.underway?.courseId === v.course.id">
           <header>
             <span class="voice">{{ v.voice }}@if (v.speaker) {<span class="muted">, {{ v.speaker }}</span>}</span>
             <h3>{{ v.course.title }}</h3>

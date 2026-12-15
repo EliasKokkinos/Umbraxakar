@@ -7,6 +7,7 @@ import { GameState, Rules, allEvents, attachedTo, eventById, eventOf, isOccupied
 import { ENTERTAINERS_ID } from './ledger';
 import { canDeploy } from './morale';
 import { activeBonds, bondBetween } from './bonds';
+import { TableOutcome, tableOutcome } from './table-council';
 import { PowerBreakdown, effectivePower } from './power';
 import { InjurySeverity, ResourceState } from './resource-state';
 
@@ -202,6 +203,8 @@ export interface TurnReport {
   completed: string[];
   /** Morale the groups took from the heroes riding with them. */
   bonds: string[];
+  /** What came of the Round Table's matters, in the words the players hear. */
+  matters: TableOutcome[];
 }
 
 /** The most recent turn, in names rather than ids. */
@@ -231,6 +234,7 @@ export function lastTurnReport(state: GameState, rules: Rules): TurnReport | nul
     bonds: (last.bondMorale ?? []).map(
       (b) => `${nameOf(state, b.groupId)}: morale ${b.delta > 0 ? '+' + b.delta : '−' + -b.delta} with ${nameOf(state, b.heroId)}`,
     ),
+    matters: (last.matters ?? []).map((r) => tableOutcome(r, rules)),
   };
 }
 

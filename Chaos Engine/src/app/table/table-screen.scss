@@ -510,6 +510,15 @@
     margin: 0.4rem 0;
   }
 
+  h3 {
+    margin: 0.8rem 0 0.2rem;
+    font-size: var(--ce-h3);
+  }
+
+  .matters strong {
+    font-family: var(--ce-serif);
+  }
+
   // Something legendary came through: the report flares red, once.
   &.legendary {
     border-color: var(--ce-oxblood);
@@ -588,7 +597,8 @@
 
 // ---------------------------------------------------------------- the Treasury view
 
-:host(.on-treasury) {
+:host(.on-treasury),
+:host(.on-council) {
   display: block;
 
   // Below the Treasury's own header, by its Screen button.

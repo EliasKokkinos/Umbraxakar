@@ -4,6 +4,7 @@ import { PERSISTENCE, memoryChosen } from '../data/persistence';
 import { bringMatter } from '../engine/council';
 import { GameState, Rules } from '../engine/game-state';
 import { COUNCIL_RULES, SEED } from '../engine/testing';
+import { TableHost } from '../data/table-sync';
 import { RoundTablePage, conditionText } from './round-table-page';
 
 describe('RoundTablePage', () => {
@@ -110,3 +111,24 @@ describe('RoundTablePage', () => {
 });
 
 const bringMatterFor = (s: GameState, r: Rules) => bringMatter(s, 'envoy', r);
+
+describe('RoundTablePage and the TV', () => {
+  it('puts the matter in hand on the TV once it is at the table, and takes the TV back when the DM leaves', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: PERSISTENCE, useFactory: memoryChosen }] });
+    const store = TestBed.inject(GameStore);
+    store.start(SEED, COUNCIL_RULES, 5);
+    const host = TestBed.inject(TableHost);
+    const f = TestBed.createComponent(RoundTablePage);
+    await f.whenStable();
+    expect(host.view()!.council).toMatchObject({ inHand: null, matters: [] });
+    expect((f.nativeElement as HTMLElement).textContent).toContain('The TV shows the Round Table, no matter in hand');
+
+    store.act('Bring', (s, r) => bringMatter(s, 'envoy', r));
+    await f.whenStable();
+    expect(host.view()!.council!.inHand!.title).toBe('An envoy at the gate');
+    expect((f.nativeElement as HTMLElement).textContent).toContain('The TV shows An envoy at the gate');
+
+    f.destroy();
+    expect(host.view()!.council).toBeNull();
+  });
+});
