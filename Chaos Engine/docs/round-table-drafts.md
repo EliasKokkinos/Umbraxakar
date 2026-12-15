@@ -1,6 +1,6 @@
 # Round Table: the first deck, for the DM's review
 
-Johanna's drafts in `data/matters.json`, December 2026. Each is marked `"draft": true` and is **never ready to bring** until you remove that line. The Round table page lists drafts under *The rest of the deck* as "A draft awaiting your approval", so you can read each one there in full: the text, every course, and what each really does.
+Johanna's drafts in `data/matters.json`, December 2026. **Released to the app on 15 December 2026** at the DM's word, for checking there: none carries `"draft": true` any more, so each is ready to bring once its condition holds. To hold one back again, add `"draft": true` to it and redeploy; the Round table page then lists it as "A draft awaiting your approval".
 
 **How they were written**
 - The words the players see (titles, texts, pitches, what they expect and what comes back) use only what has happened at the table: the Recaps and the Iron Company record. Nothing from `DM/secrets.md` or `DM/mythology.md`. The `DM/` files informed only the DM notes.

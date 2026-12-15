@@ -1,5 +1,5 @@
-// The deck as shipped in data/matters.json: Johanna's drafts wait for the DM, and each one works
-// the moment the DM approves it.
+// The deck as shipped in data/matters.json: every matter works, and a matter marked as a draft
+// waits for the DM.
 import { bringMatter, readyMatters, settleMatter } from './council';
 import { applyEffects } from './effects';
 import { GameState, Rules, newGame } from './game-state';
@@ -18,12 +18,16 @@ describe('the deck as shipped', () => {
     expect(validateSeed(SEED)).toEqual([]);
   });
 
-  it('holds every draft back from the table, even when its condition is met', () => {
-    let s = newGame(SEED, RULES, 2);
+  it('holds a draft back from the table, even when its condition is met', () => {
+    const asDrafts: Rules = { ...RULES, council: { ...RULES.council, matters: deck.map((m) => ({ ...m, draft: true })) } };
+    let s = newGame(SEED, asDrafts, 2);
     s = { ...s, castle: { ...s.castle, treasury: 1000 } };
-    const drafts = new Set(deck.filter((m) => m.draft).map((m) => m.id));
-    expect(readyMatters(s, RULES).filter((r) => drafts.has(r.matter.id))).toEqual([]);
-    for (const id of drafts) expect(bringMatter(s, id, RULES).ok).toBe(false);
+    expect(readyMatters(s, asDrafts)).toEqual([]);
+    for (const m of deck) expect(bringMatter(s, m.id, asDrafts).ok).toBe(false);
+  });
+
+  it('ships no drafts: every matter is the DM’s to bring', () => {
+    expect(deck.filter((m) => m.draft).map((m) => m.id)).toEqual([]);
   });
 
   describe.each(deck.map((m) => [m.id, m] as const))('%s, once approved', (_id, m) => {
