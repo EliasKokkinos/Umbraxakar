@@ -175,9 +175,9 @@ Each step is testable on its own and leaves the app playable.
 ## 7. Open questions for the DM
 
 1. ~~Do forces at the castle cost provisions?~~ **No upkeep** (DM, 14 Dec 2026).
-2. The real income lines and figures. Is there a Letheri levy, or Church money?
-3. Who sits at the table: Steel, Coin and Whispers as proposed, or others (Erin, Quick Ben, a Malazan general)?
+2. ~~The real income lines?~~ **Three standing incomes** (DM, 15 Dec 2026): returns on Tehol Beddict's investments; the Island's agricultural produce (the arrangement Onos set up with the island people, whose representative gave stocks to the farmers); and Tom's Winery sales. Figures still to set: the DM adds them on the Treasury page.
+3. ~~Who sits at the table?~~ **Steel, Coin and Whispers, as proposed** (DM, 15 Dec 2026).
 4. ~~Votes or the commander?~~ **Neither: decided live, the DM settles it** (DM, 14 Dec 2026).
-5. How many matters a turn, and is the 10-minute timer welcome?
-6. Should matters be able to start or stop resources' availability (lock or unlock a group)?
+5. ~~How many matters a turn, and the timer?~~ **Two a turn, with the 10-minute soft timer** (DM, 15 Dec 2026).
+6. ~~May matters lock or unlock resources?~~ **Yes** (DM, 15 Dec 2026); the Seguleh's Second stays as written.
 7. ~~Portrait for the whole session?~~ **Every TV view can switch layout, and the picture can be turned** (DM, 14 Dec 2026).
