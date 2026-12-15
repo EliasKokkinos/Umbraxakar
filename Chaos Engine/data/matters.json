@@ -1,10 +1,769 @@
 {
-  "_note": "The Round Table. The voices are Johanna's proposal [P] from the archive (Steel: the commander; Coin: Tehol Beddict; Whispers: Ancora and the Church of Einhart's network), awaiting the DM. The deck starts empty: drafted matters arrive with \"draft\": true and are never ready to bring until the DM removes it.",
-  "settings": { "perTurn": 2, "timerMinutes": 10 },
+  "_note": "The Round Table. The voices are Johanna's proposal [P] from the archive (Steel: the commander; Coin: Tehol Beddict; Whispers: Ancora and the Church of Einhart's network), awaiting the DM. Every matter below is Johanna's draft (\"draft\": true) and is never ready to bring until the DM removes it. Their words for the players come only from what has happened at the table (Recaps, the Iron Company record); every price, DC, deadline and outcome is a proposal [P]. Review sheet: docs/round-table-drafts.md.",
+  "settings": {
+    "perTurn": 2,
+    "timerMinutes": 10
+  },
   "voices": [
-    { "id": "steel", "name": "Steel", "speaker": "The commander", "commander": true, "bonus": 0 },
-    { "id": "coin", "name": "Coin", "speaker": "Tehol Beddict", "bonus": 0 },
-    { "id": "whispers", "name": "Whispers", "speaker": "Ancora", "bonus": 0 }
+    {
+      "id": "steel",
+      "name": "Steel",
+      "speaker": "The commander",
+      "commander": true,
+      "bonus": 0
+    },
+    {
+      "id": "coin",
+      "name": "Coin",
+      "speaker": "Tehol Beddict",
+      "bonus": 0
+    },
+    {
+      "id": "whispers",
+      "name": "Whispers",
+      "speaker": "Ancora",
+      "bonus": 0
+    }
   ],
-  "matters": []
+  "matters": [
+    {
+      "id": "scadrian-land",
+      "title": "Land for the people of Scadrial",
+      "from": "Ancora",
+      "text": "The Lord Ruler is bringing his people out through Kurald Galain, nobles and skaa alike, before the Chaos Beasts close his world. The Company promised them land on Edar to settle. That debt falls due the moment they arrive, and nothing has been set aside for it.",
+      "trigger": {
+        "kind": "manual"
+      },
+      "deadline": 2,
+      "lapse": {
+        "text": "They come through with nowhere to go. Camps rise on Einhart Island, and the Company feeds them.",
+        "effects": [
+          {
+            "kind": "ledgerLine",
+            "line": {
+              "kind": "contract",
+              "name": "Feeding the people of Scadrial",
+              "amount": 6000,
+              "turnsLeft": 4
+            }
+          }
+        ]
+      },
+      "courses": [
+        {
+          "id": "buy",
+          "voice": "coin",
+          "title": "Buy land from the Letheri crown",
+          "pitch": "Coin settles what promises cannot. A stretch of coast, bought outright, and no one owed for it after.",
+          "cost": {
+            "gold": 40000
+          },
+          "turns": 1,
+          "expect": "Land by the end of next turn, paid in full",
+          "outcome": {
+            "kind": "certain",
+            "text": "The deeds are signed. The people of Scadrial will have ground of their own to stand on, under an ashless sky.",
+            "effects": []
+          }
+        },
+        {
+          "id": "church",
+          "voice": "whispers",
+          "title": "Ask the Church of Einhart for land",
+          "pitch": "The Church holds more of Lether than the crown admits. Erin can be asked, and Erin always names a price.",
+          "cost": {},
+          "turns": 1,
+          "expect": "An answer next turn, and a price to be named",
+          "outcome": {
+            "kind": "roll",
+            "dc": 13,
+            "success": {
+              "text": "Erin grants the land. Her price is a tithe, paid every turn for as long as they stay.",
+              "effects": [
+                {
+                  "kind": "ledgerLine",
+                  "line": {
+                    "kind": "contract",
+                    "name": "Tithe to the Church of Einhart",
+                    "amount": 2000,
+                    "turnsLeft": 10
+                  }
+                }
+              ]
+            },
+            "failure": {
+              "text": "Erin asks more than the Company will give. The people of Scadrial wait in camps on Einhart Island while the haggling goes on.",
+              "effects": [
+                {
+                  "kind": "ledgerLine",
+                  "line": {
+                    "kind": "contract",
+                    "name": "Feeding the people of Scadrial",
+                    "amount": 6000,
+                    "turnsLeft": 3
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "camps",
+          "voice": "steel",
+          "title": "Camp them on Einhart Island, under guard",
+          "pitch": "Keep them close until the war allows better. A legion keeps the order, and the castle feeds them.",
+          "cost": {
+            "gold": 10000,
+            "occupy": [
+              "malazan-legion-3"
+            ]
+          },
+          "turns": 2,
+          "expect": "Crowded but safe; the legion back in two turns",
+          "outcome": {
+            "kind": "certain",
+            "text": "The camps hold. It is not a home, but no one is lost to the road or to each other.",
+            "effects": [
+              {
+                "kind": "ledgerLine",
+                "line": {
+                  "kind": "contract",
+                  "name": "Camps on Einhart Island",
+                  "amount": 3000,
+                  "turnsLeft": 4
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "dmNotes": "Arc XII, Threads Left Open 1–2: the evacuation through Kurald Galain is not yet recorded as done; bring this once they are coming. Every figure is [P]. The Church course assumes Erin would bargain over land: your call. A ledger line from any course shows in the Treasury.",
+      "draft": true
+    },
+    {
+      "id": "rhulad",
+      "title": "What becomes of Rhulad Sengar",
+      "from": "Trull Sengar",
+      "text": "Rhulad Sengar is a prisoner in the Company’s own castle, his sword arm taken by Karsa Orlong with the cursed sword still in its grip. Trull sits as Emperor in his place, and a third Sengar brother, long thought dead, is gathering the Edur against Chaos. Rhulad cannot stay a question for ever.",
+      "trigger": {
+        "kind": "manual"
+      },
+      "deadline": null,
+      "lapse": {
+        "text": "",
+        "effects": []
+      },
+      "courses": [
+        {
+          "id": "keep",
+          "voice": "steel",
+          "title": "Keep him here, under guard",
+          "pitch": "He is safest where we can see him, and so is everyone else.",
+          "cost": {},
+          "turns": 0,
+          "expect": "Nothing changes, and nothing is risked",
+          "outcome": {
+            "kind": "certain",
+            "text": "Rhulad stays in the castle, watched day and night.",
+            "effects": []
+          }
+        },
+        {
+          "id": "brothers",
+          "voice": "whispers",
+          "title": "Send him home to his brothers",
+          "pitch": "Let the Edur judge their own. Trull and the brother who returned may want him more than we do.",
+          "cost": {
+            "occupy": [
+              "trull-sengar"
+            ]
+          },
+          "turns": 1,
+          "expect": "Trull escorts him; back at the end of next turn",
+          "outcome": {
+            "kind": "roll",
+            "dc": 12,
+            "success": {
+              "text": "The Edur take Rhulad back. What they do with him is theirs to say, and they remember who returned him.",
+              "effects": [
+                {
+                  "kind": "morale",
+                  "target": {
+                    "tag": "tiste-edur"
+                  },
+                  "delta": 1
+                }
+              ]
+            },
+            "failure": {
+              "text": "The Edur receive him coldly, and Trull comes back carrying the shame of it.",
+              "effects": [
+                {
+                  "kind": "morale",
+                  "target": {
+                    "resourceId": "trull-sengar"
+                  },
+                  "delta": -1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "dmNotes": "Arc XII: Rhulad is held in the castle (Threads Left Open 11), Trull is Emperor, the third brother is uniting the Edur (12). The archive records no wish of Trull’s either way; both outcomes are [P]. No deadline: a matter that can wait.",
+      "draft": true
+    },
+    {
+      "id": "cursed-sword",
+      "title": "Where is the cursed sword?",
+      "from": "Johanna the Shrike",
+      "text": "When Karsa took Rhulad’s arm, the Crippled God’s sword went with it. The sword that revived its bearer stronger every time he died is off his arm, and no one at this table can say where it is now.",
+      "trigger": {
+        "kind": "manual"
+      },
+      "deadline": null,
+      "lapse": {
+        "text": "",
+        "effects": []
+      },
+      "courses": [
+        {
+          "id": "trace",
+          "voice": "whispers",
+          "title": "Trace it through the Church’s network",
+          "pitch": "Someone carried it out of Letheras. Ancora’s people will find who.",
+          "cost": {
+            "gold": 3000
+          },
+          "turns": 2,
+          "expect": "Word in two turns, if there is any",
+          "outcome": {
+            "kind": "roll",
+            "dc": 14,
+            "success": {
+              "text": "The sword is found.",
+              "effects": [
+                {
+                  "kind": "followUp",
+                  "matterId": "sword-maker",
+                  "inTurns": 1
+                }
+              ]
+            },
+            "failure": {
+              "text": "The trail runs cold in Letheras. Whoever has the sword does not want it found.",
+              "effects": []
+            }
+          }
+        },
+        {
+          "id": "karsa",
+          "voice": "steel",
+          "title": "Send Karsa to fetch it",
+          "pitch": "He took it off the arm. He can go back and take it off whoever has it now.",
+          "cost": {
+            "occupy": [
+              "karsa-orlong"
+            ]
+          },
+          "turns": 1,
+          "expect": "Karsa away until the end of next turn",
+          "outcome": {
+            "kind": "roll",
+            "dc": 12,
+            "success": {
+              "text": "Karsa comes back with the sword, and will not say what it cost him to carry it.",
+              "effects": [
+                {
+                  "kind": "followUp",
+                  "matterId": "sword-maker",
+                  "inTurns": 1
+                }
+              ]
+            },
+            "failure": {
+              "text": "Karsa comes back empty-handed and furious.",
+              "effects": [
+                {
+                  "kind": "morale",
+                  "target": {
+                    "resourceId": "karsa-orlong"
+                  },
+                  "delta": -1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "dmNotes": "Iron Company objective 1: “The sword is now off Rhulad’s arm and unaccounted for in the record — establish where it is.” The archive does not say: decide where it is before bringing this, and say it when the success returns (“The sword is found” is a placeholder for your words). Success brings The smith who forged it.",
+      "draft": true
+    },
+    {
+      "id": "sword-maker",
+      "title": "The smith who forged it",
+      "from": "Morgran",
+      "text": "The dwarf who forged the Crippled God’s sword may know how to destroy it. Now that the sword is in reach, the smith is worth finding.",
+      "trigger": {
+        "kind": "followUp"
+      },
+      "deadline": null,
+      "lapse": {
+        "text": "",
+        "effects": []
+      },
+      "courses": [
+        {
+          "id": "seek",
+          "voice": "whispers",
+          "title": "Seek the smith",
+          "pitch": "A dwarf who made a god’s weapon does not vanish without a trace.",
+          "cost": {
+            "gold": 5000
+          },
+          "turns": 3,
+          "expect": "A long search; back in three turns",
+          "outcome": {
+            "kind": "roll",
+            "dc": 15,
+            "success": {
+              "text": "The smith is found.",
+              "effects": []
+            },
+            "failure": {
+              "text": "The smith is not found, or does not wish to be.",
+              "effects": []
+            }
+          }
+        },
+        {
+          "id": "hold",
+          "voice": "steel",
+          "title": "Lock the sword away and wait",
+          "pitch": "We cannot unmake it yet. We can make sure no one else picks it up.",
+          "cost": {},
+          "turns": 0,
+          "expect": "Kept in the castle, for now",
+          "outcome": {
+            "kind": "certain",
+            "text": "The sword is locked away in the castle, under guard.",
+            "effects": []
+          }
+        }
+      ],
+      "dmNotes": "Iron Company objective 1: the dwarf who forged the sword may know how to destroy it; no smith is named anywhere in the archive. Brought only by Where is the cursed sword? Morgran (a PC) brings it as the Company’s smith-priest: change “from” if you prefer. What the smith says is yours.",
+      "draft": true
+    },
+    {
+      "id": "rat-catchers-bottles",
+      "title": "The Rat Catchers want their bottles",
+      "from": "Julius Julius",
+      "text": "When the winery was overrun, Julius Julius of the Rat Catchers Guild talked the rats out of it, for a fee to be paid in bottles of Tom’s wine. He has come to collect. Every cask is spoken for: the wine is meant for the dam.",
+      "trigger": {
+        "kind": "manual"
+      },
+      "deadline": 2,
+      "lapse": {
+        "text": "Julius goes home unpaid. The Company’s money moves through the guild’s network, and the guild remembers.",
+        "effects": [
+          {
+            "kind": "ledgerLine",
+            "line": {
+              "kind": "contract",
+              "name": "The Rat Catchers’ grievance",
+              "amount": 1000,
+              "turnsLeft": 3
+            }
+          }
+        ]
+      },
+      "courses": [
+        {
+          "id": "bottles",
+          "voice": null,
+          "title": "Pay him in wine, as agreed",
+          "pitch": "A debt is a debt. The dam can wait a little for its casks.",
+          "cost": {},
+          "turns": 0,
+          "expect": "Fewer casks from the winery for a while",
+          "outcome": {
+            "kind": "certain",
+            "text": "Julius takes his bottles, and the Rat Catchers drink to the Iron Company.",
+            "effects": [
+              {
+                "kind": "facility",
+                "facilityId": "winery",
+                "key": "casksPerTurn",
+                "delta": -1,
+                "turns": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "coin",
+          "voice": "coin",
+          "title": "Pay him in gold instead",
+          "pitch": "Tehol manages the guild’s network for us. He can make coin look like wine on paper.",
+          "cost": {
+            "gold": 4000
+          },
+          "turns": 0,
+          "expect": "Settled at once, if Julius will take it",
+          "outcome": {
+            "kind": "roll",
+            "dc": 10,
+            "success": {
+              "text": "Julius takes the gold, and grumbles that it does not sing.",
+              "effects": []
+            },
+            "failure": {
+              "text": "Julius takes the gold and still wants his bottles. Tom gives him two, out of pity.",
+              "effects": [
+                {
+                  "kind": "facility",
+                  "facilityId": "winery",
+                  "key": "casksPerTurn",
+                  "delta": -1,
+                  "turns": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "dmNotes": "Arc VI: Julius Julius cleared the winery “in exchange for future payment in bottles of Tom’s wine”; the payment is never recorded. Arc XI: the wine is meant for Mael’s dam. The Rat Catchers are managed by Tehol (INDEX). Prices and the guild’s grievance line are [P]. A winery boost of −1 is the effect vocabulary’s nearest thing to casks diverted.",
+      "draft": true
+    },
+    {
+      "id": "the-dam",
+      "title": "Bug’s dam",
+      "from": "Tehol Beddict",
+      "text": "The dam between Lenth and Letheras rises under the Emperor’s decree, its royalties flowing to the Church of Einhart. Bug builds it, and the Company knows why: Tom’s wine, poured into Lether’s water, would make every Letheri fight like a hero. It could be finished sooner, with money and hands.",
+      "trigger": {
+        "kind": "manual"
+      },
+      "deadline": null,
+      "lapse": {
+        "text": "",
+        "effects": []
+      },
+      "courses": [
+        {
+          "id": "hasten",
+          "voice": "coin",
+          "title": "Pay to hasten the works",
+          "pitch": "Money buys masons, and masons buy time.",
+          "cost": {
+            "gold": 25000
+          },
+          "turns": 2,
+          "expect": "Finished in two turns",
+          "outcome": {
+            "kind": "certain",
+            "text": "The dam is finished, and the wine flows into Lether’s water.",
+            "effects": [
+              {
+                "kind": "morale",
+                "target": {
+                  "faction": "Letheri Empire"
+                },
+                "delta": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "guard",
+          "voice": "steel",
+          "title": "Set a guard on the works",
+          "pitch": "If Chaos understood what the dam is for, it would come for it. Let it find soldiers there.",
+          "cost": {
+            "occupy": [
+              "letheri-army-2"
+            ]
+          },
+          "turns": 2,
+          "expect": "The army at the works for two turns",
+          "outcome": {
+            "kind": "certain",
+            "text": "No one touches the works while the army stands there.",
+            "effects": []
+          }
+        },
+        {
+          "id": "royalties",
+          "voice": "whispers",
+          "title": "Ask where the royalties go",
+          "pitch": "Erin did not arrange for the royalties to reach her church, and yet they do. Someone did.",
+          "cost": {},
+          "turns": 1,
+          "expect": "An answer next turn, perhaps",
+          "outcome": {
+            "kind": "roll",
+            "dc": 13,
+            "success": {
+              "text": "The arrangement is found, and a share of it turned to the Company’s use.",
+              "effects": [
+                {
+                  "kind": "ledgerLine",
+                  "line": {
+                    "kind": "income",
+                    "name": "A share of the dam’s royalties",
+                    "amount": 1500,
+                    "turnsLeft": null
+                  }
+                }
+              ]
+            },
+            "failure": {
+              "text": "The question is noticed. Erin knows the Company is asking.",
+              "effects": []
+            }
+          }
+        }
+      ],
+      "dmNotes": "Arc X: Erin asked about the dam and its royalties; the party promised to investigate. Arc XI: Bug is Mael, and the dam is to carry Tom’s wine. The DM files have the dam finishing on its own in time, so every course here is a choice, not a need. The +2 Letheri morale stands in for the wine’s effect [P]; the Engine has no “wine” number. Who arranged the royalties is not recorded: the Whispers success text says only that it was found.",
+      "draft": true
+    },
+    {
+      "id": "seguleh-second",
+      "title": "The Seguleh’s Second is in Malazan",
+      "from": "Sanjuro Sawa",
+      "text": "The Seguleh, masked and devastating in single combat, keep their own island and their own counsel. The second of their hierarchy is in Malazan now. An alliance has been sought; it has not been won.",
+      "trigger": {
+        "kind": "manual"
+      },
+      "deadline": 3,
+      "lapse": {
+        "text": "The Second leaves Malazan without an answer from the Company.",
+        "effects": []
+      },
+      "courses": [
+        {
+          "id": "challenge",
+          "voice": "steel",
+          "title": "Answer them in their own way",
+          "pitch": "The Seguleh respect a blade above a word. Send our best to cross swords with theirs.",
+          "cost": {
+            "occupy": [
+              "karsa-orlong"
+            ]
+          },
+          "turns": 1,
+          "expect": "A duel, and Karsa back at the end of next turn",
+          "outcome": {
+            "kind": "roll",
+            "dc": 15,
+            "success": {
+              "text": "The Seguleh have seen what they wished to see. They will stand with the Iron Company.",
+              "effects": [
+                {
+                  "kind": "unlock",
+                  "resourceId": "seguleh"
+                }
+              ]
+            },
+            "failure": {
+              "text": "The Seguleh are unimpressed, and say so in the only way they know.",
+              "effects": [
+                {
+                  "kind": "morale",
+                  "target": {
+                    "resourceId": "karsa-orlong"
+                  },
+                  "delta": -1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "envoy",
+          "voice": "whispers",
+          "title": "Send an envoy through the Malazan court",
+          "pitch": "Johanna is the Empire’s Spymaster. Let the Empire make the introduction.",
+          "cost": {
+            "gold": 5000
+          },
+          "turns": 2,
+          "expect": "Talks for two turns",
+          "outcome": {
+            "kind": "roll",
+            "dc": 17,
+            "success": {
+              "text": "The Second agrees to hear the Company’s case in full.",
+              "effects": [
+                {
+                  "kind": "unlock",
+                  "resourceId": "seguleh"
+                }
+              ]
+            },
+            "failure": {
+              "text": "The Second listens politely, and leaves.",
+              "effects": []
+            }
+          }
+        }
+      ],
+      "dmNotes": "INDEX, Key Factions: “The No. 2 in their hierarchy is currently in Malazan. Their alliance is being sought.” Sanjuro Sawa brings it as the Malazan tactician at the castle: change “from” as you like. Success unlocks the Seguleh resource: this is open question 6 (should matters unlock resources?). All DCs [P].",
+      "draft": true
+    },
+    {
+      "id": "coffers-low",
+      "title": "The coffers run low",
+      "from": "Tehol Beddict",
+      "text": "The Company spends faster than it earns. Tehol has run the numbers twice and does not like either answer.",
+      "trigger": {
+        "kind": "condition",
+        "condition": {
+          "kind": "treasuryBelow",
+          "amount": 30000
+        }
+      },
+      "deadline": 2,
+      "lapse": {
+        "text": "Nothing is done, and the books go on as they are.",
+        "effects": []
+      },
+      "courses": [
+        {
+          "id": "guild-loan",
+          "voice": "coin",
+          "title": "Borrow through the Rat Catchers",
+          "pitch": "The guild’s network is wider than anyone guesses. It will lend, at a price, paid back turn by turn.",
+          "cost": {},
+          "turns": 0,
+          "expect": "Gold now, and a debt after",
+          "outcome": {
+            "kind": "certain",
+            "text": "The guild lends. The coffers fill, and the books carry the debt.",
+            "effects": [
+              {
+                "kind": "gold",
+                "amount": 40000
+              },
+              {
+                "kind": "ledgerLine",
+                "line": {
+                  "kind": "contract",
+                  "name": "The Rat Catchers’ loan",
+                  "amount": 5000,
+                  "turnsLeft": 10
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "tithe",
+          "voice": "whispers",
+          "title": "Ask the Church of Einhart for support",
+          "pitch": "The Church prospers from the war we fight. It can be reminded.",
+          "cost": {},
+          "turns": 1,
+          "expect": "An answer next turn",
+          "outcome": {
+            "kind": "roll",
+            "dc": 14,
+            "success": {
+              "text": "The Church sends gold, with Erin’s compliments.",
+              "effects": [
+                {
+                  "kind": "gold",
+                  "amount": 20000
+                }
+              ]
+            },
+            "failure": {
+              "text": "The Church sends its regrets, with Erin’s compliments.",
+              "effects": []
+            }
+          }
+        }
+      ],
+      "dmNotes": "Not from a recap: a standing matter for the Treasury, ready when the coffers fall below 30,000 gp [P]. Every figure [P]. Open question 2 (the real income lines) may replace it.",
+      "draft": true
+    },
+    {
+      "id": "lether-burns",
+      "title": "Lether asks for help",
+      "from": "Erin Einhart",
+      "text": "A portal in Lether has festered past anything the Letheri can hold. Erin sends word to the castle: the Empire’s prestige will not survive a city lost.",
+      "trigger": {
+        "kind": "condition",
+        "condition": {
+          "kind": "portalCorruption",
+          "atLeast": 4,
+          "regionId": "lether"
+        }
+      },
+      "deadline": 1,
+      "lapse": {
+        "text": "Lether is left to hold alone.",
+        "effects": [
+          {
+            "kind": "morale",
+            "target": {
+              "faction": "Letheri Empire"
+            },
+            "delta": -1
+          }
+        ]
+      },
+      "courses": [
+        {
+          "id": "fleet",
+          "voice": "steel",
+          "title": "Send the fleet up the coast",
+          "pitch": "Ships can be where the roads cannot. Put them between the portals and the cities.",
+          "cost": {
+            "occupy": [
+              "letheri-fleet"
+            ]
+          },
+          "turns": 1,
+          "expect": "The fleet away until the end of next turn",
+          "outcome": {
+            "kind": "certain",
+            "text": "The fleet holds the coast. The portals of Lether press less hard on the cities.",
+            "effects": [
+              {
+                "kind": "portals",
+                "regionId": "lether",
+                "impact": -2
+              }
+            ]
+          }
+        },
+        {
+          "id": "coin",
+          "voice": "coin",
+          "title": "Pay for the Letheri to hold",
+          "pitch": "The Letheri can fight; they cannot pay to. Pay them.",
+          "cost": {
+            "gold": 15000
+          },
+          "turns": 0,
+          "expect": "Gold now, morale with it",
+          "outcome": {
+            "kind": "certain",
+            "text": "Letheri soldiers are paid, fed and sent to the walls.",
+            "effects": [
+              {
+                "kind": "morale",
+                "target": {
+                  "faction": "Letheri Empire"
+                },
+                "delta": 1
+              }
+            ]
+          }
+        }
+      ],
+      "dmNotes": "Not from a recap: a standing matter for when a portal in Lether reaches corruption 4 [P]. Erin brings it as the voice of Lether’s post-war prestige (INDEX, Key Factions). Every figure [P].",
+      "draft": true
+    }
+  ]
 }
